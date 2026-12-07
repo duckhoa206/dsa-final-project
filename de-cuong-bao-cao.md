@@ -12,12 +12,12 @@ Nhân viên điều phối cần tìm lượt giữ theo mã và biết lượt 
 
 | Bản ghi                | Trường dữ liệu tối thiểu                                                                |
 | ----------------------- | --------------------------------------------------------------------------------------------- |
-| Khu khán đài         | Mã khu, tên khu, sức chứa                                                                 |
+| Khu khán đài         | Mã khu và sức chứa |
 | Lượt giữ             | Mã duy nhất, mã khu, mã khách, phút tạo, phút hết hạn, trạng thái                 |
-| Lượt chờ             | Mã khu, mã khách, số thứ tự đăng ký tăng dần                                       |
-| Trạng thái mô phỏng | Phút hiện tại, thời lượng giữ dương, mã giữ kế tiếp, số thứ tự chờ kế tiếp |
+| Hàng chờ theo khu   | Danh sách mã lượt theo thứ tự đăng ký |
+| Trạng thái mô phỏng | Phút hiện tại, thời lượng giữ dương và mã giữ kế tiếp |
 
-Lượt giữ có bốn trạng thái. Tạo lượt mới ở trạng thái `HELD`. Một lượt `HELD` có thể chuyển sang `CONFIRMED`, `CANCELLED` hoặc `EXPIRED`. Ba trạng thái sau là trạng thái kết thúc của lượt. Lịch sử giữ nguyên mã để R1 tra được cả sau khi kết thúc.
+Lượt có năm trạng thái `WAITING`, `HELD`, `CONFIRMED`, `CANCELLED` và `EXPIRED`. Đăng ký chờ có mã ngay, chưa có hạn. Khi được cấp vé, lượt giữ nguyên mã và chuyển sang `HELD`. Lịch sử vẫn tra được sau khi kết thúc. Kiểu dữ liệu chính thức nằm trong [quy ước tích hợp](src/quy-uoc-tich-hop.md).
 
 ### Yêu cầu và tiêu chí nghiệm thu
 
@@ -25,14 +25,14 @@ Lượt giữ có bốn trạng thái. Tạo lượt mới ở trạng thái `HE
 | --------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | R1 / MC1 · Tra lượt giữ             | Mã giữ chỗ                                                                          | Trả đúng bản ghi với trạng thái hiện tại, hoặc báo mã không tồn tại. Kết quả phản ánh lần cập nhật vừa hoàn tất.                                                                                              |
 | R2 / MC2 · Lượt hết hạn sớm nhất | Không cần mã khu                                                                    | Trả lượt `HELD` có hạn gần nhất trên cả hai khu, hòa thì lấy mã giữ nhỏ hơn. Trả rỗng khi đã hết lượt đang giữ. Cùng quy tắc được dùng để xử lý lặp các lượt đến hạn khi tiến đồng hồ. |
-| R3 · Hủy theo mã                     | Mã giữ chỗ                                                                          | Chỉ lượt `HELD` được chuyển sang `CANCELLED` và giải phóng một chỗ. Mã sai hoặc đã kết thúc không làm đổi trạng thái. Kết quả cho biết lượt vừa cấp lại, nếu có.                                 |
-| R4 · Chờ và cấp lại theo khu       | Mã khu và mã khách để đăng ký chờ. Có chỗ trống là tín hiệu cấp lại. | Khi khu đầy, thêm khách hợp lệ vào cuối danh sách. Khi có chỗ, cấp lượt giữ mới cho người chờ lâu nhất của đúng khu. Mỗi lần giải phóng một chỗ cấp tối đa một lượt mới.                          |
+| R3 · Hủy theo mã | Mã giữ chỗ | Hủy lượt đang giữ nhả một vé và trả lượt vừa cấp nếu có. Hủy lượt đang chờ chỉ gỡ khỏi hàng. Mã sai hoặc trạng thái không hợp lệ giữ nguyên dữ liệu. |
+| R4 · Chờ và cấp lại theo khu | Mã khu và mã khách để đăng ký chờ | Khi khu đầy, thêm khách vào cuối hàng và cấp mã. Khi nhả vé, cấp cho người đầu hàng của đúng khu và giữ nguyên mã. |
 
 R3 thay đổi quyền giữ chỗ trước hạn và có tác động đến sức chứa. R4 thực thi thứ tự đăng ký trong từng khu. R2 dùng thứ tự theo hạn trên cả hai khu. Nhóm dùng tạo lượt trực tiếp, xác nhận giả lập và tiến đồng hồ để chạy trọn vòng đời.
 
 ### Quy tắc thời gian và sức chứa
 
-- `giờ tạo + thời lượng giữ = hạn giữ`. Khi đồng hồ bằng hạn, lượt đã hết hạn và xác nhận bị từ chối.
+- Hạn giữ bằng phút bắt đầu giữ vé cộng thời lượng giữ. Khi đồng hồ bằng hạn, lượt đã hết hạn và xác nhận bị từ chối.
 - Sức chứa của mỗi khu luôn bằng **chỗ trống + lượt đang giữ + lượt đã xác nhận**. Xác nhận giữ nguyên số chỗ đã chiếm. Hủy hoặc hết hạn chỉ nhả chỗ một lần.
 - Mỗi khách có tối đa một vị trí trong cả trận ở thời điểm hiện tại, gồm đang chờ, đang giữ hoặc đã xác nhận. Khách có thể yêu cầu lại sau khi lượt cũ bị hủy hoặc hết hạn và sẽ nhận mã mới. Nếu khách đã chờ thì yêu cầu giữ trực tiếp bị từ chối.
 - Lệnh tiến giờ chỉ nhận mốc bằng hoặc lớn hơn giờ hiện tại. Tại mốc đích, xử lý các lượt đến hạn theo cặp **(hạn, mã giữ)**. Mỗi lần nhả chỗ cấp ngay một lượt mới nếu có người chờ ở khu đó. Hạn của lượt mới bắt đầu từ **mốc đích** của lệnh tiến giờ, kể cả khi mô phỏng nhảy qua nhiều phút. Lặp lệnh tại cùng mốc không nhả thêm chỗ đã xử lý.
@@ -93,7 +93,7 @@ Phương án ưu tiên để nghiên cứu là **bảng băm tự cài cho R1 v�
 | DSA Core     | Giữ trạng thái trong bộ nhớ, thực thi R1–R4, xác nhận, tiến đồng hồ và kiểm soát sức chứa. |
 | Persistence  | Đọc và ghi snapshot JSON. Core kiểm tra dữ liệu và dựng lại các chỉ mục từ bản ghi khi nạp.   |
 
-Snapshot lưu cấu hình, đồng hồ, trạng thái từng lượt, thứ tự chờ và các bộ đếm mã kế tiếp. Core tái dựng sức chứa còn lại từ trạng thái lượt giữ và không phụ thuộc thứ tự lưu của bản ghi giữ. Thứ tự chờ được khôi phục theo số thứ tự chờ. Nạp một snapshot hợp lệ phải cho cùng kết quả tra cứu và cùng người được cấp chỗ tiếp theo. Mọi truy vấn R1–R4 chạy trên DSA Core.
+Snapshot lưu cấu hình, đồng hồ, trạng thái từng lượt, thứ tự chờ theo mảng mã của mỗi khu và mã giữ kế tiếp. Core tái dựng sức chứa còn lại từ trạng thái lượt giữ. Nạp một snapshot hợp lệ phải cho cùng kết quả tra cứu và cùng người được cấp chỗ tiếp theo. Mọi truy vấn R1–R4 chạy trên DSA Core.
 
 ### Bằng chứng cần đưa vào D3 và D5
 

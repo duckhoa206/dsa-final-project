@@ -2,11 +2,13 @@
 
 [Trang chính](../README.md) · [Tiến độ bàn giao](../ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
 
-**Phụ trách:** C · **Người duyệt:** B. Đây là nơi C duy trì mã xác nhận, hủy và nhả vé, kiểm thử, bài đọc hiểu và phân tích chi phí khi hủy.
+**Đọc trước khi viết mã:** [Quy ước tích hợp A–D](../src/quy-uoc-tich-hop.md). Phân biệt hủy lượt giữ có nhả vé và hủy lượt chờ chỉ rời hàng.
+
+**Phụ trách:** Nguyễn Ngọc Thiện (C) · **Người duyệt:** Phạm Đức Khoa (B). Đây là nơi C duy trì mã xác nhận, hủy và nhả vé, kiểm thử, bài đọc hiểu và phân tích chi phí khi hủy.
 
 ## Bắt đầu
 
-1. Đối chiếu quy tắc sức chứa và phạm vi hủy trong [kế hoạch](../ke-hoach-trien-khai-chi-tiet.md). Cả nhóm cần chốt cách xử lý hủy lượt đang chờ trước khi viết thao tác này.
+1. Viết test chuyển trạng thái với bản ghi mẫu, gồm xác nhận đúng hạn, hủy lượt đang giữ và hủy lượt đang chờ.
 2. Dùng tra cứu của [A](../A/README.md) để tìm bản ghi. Thống nhất với [B](../B/README.md) lúc gỡ lượt khỏi tập đang giữ và với [D](../D/README.md) cách cấp lại cho người đầu hàng chờ.
 3. Viết một luồng nhả vé để cả hủy và hết hạn dùng chung theo [giao diện dùng chung](../src/README.md).
 

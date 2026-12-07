@@ -5,7 +5,7 @@
 ## Bắt đầu
 
 1. Mở README của vai trò mình trong bảng phân công. Xem [kế hoạch triển khai](ke-hoach-trien-khai-chi-tiet.md) để biết mốc học tiếp theo.
-2. Đối chiếu [đề cương báo cáo](de-cuong-bao-cao.md) với đề chính thức trong [`docs/`](docs/README.md). Thống nhất [giao diện dùng chung](src/README.md) với người sẽ nhận phần mình.
+2. Đọc [quy ước tích hợp A–D](src/quy-uoc-tich-hop.md) trước khi viết mã. Dùng cùng kiểu dữ liệu, chữ ký hàm, mã lỗi và ví dụ kiểm thử trong đó.
 3. Viết mã chính thức trong `src/` của mình và đặt test riêng trong `tests/` cùng cấp. Tự kiểm tra theo [hướng dẫn đóng góp](AGENTS.md) và lưu commit đứng tên mình.
 4. Gửi người duyệt đường dẫn pull request hoặc commit, cách chạy và kết quả kiểm thử. Khi ghép dự án, chương trình chung gọi các mô-đun ngay từ thư mục thành viên. Cập nhật [tiến độ bàn giao](ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao) khi phần của mình đã được duyệt và chạy cùng cả hệ thống.
 
@@ -13,14 +13,14 @@ Dự án đang ở giai đoạn thiết kế. Lệnh cài đặt, chạy chươn
 
 ## Phân công
 
-Khi chốt vai trò, thay dấu **—** bằng họ tên của người phụ trách. Bấm vào vai trò để mở thư mục làm việc. Cột **Người duyệt** dùng vai trò A–D trong cùng bảng.
+Bấm vào vai trò để mở thư mục làm việc. Cột **Người duyệt** dùng vai trò A–D trong cùng bảng.
 
 | Vai trò | Họ và tên | Phần phụ trách | Người duyệt |
 | :---: | --- | --- | :---: |
-| [**A**](A/README.md) | — | **Tra mã vé**, lưu/nạp trạng thái và đo tốc độ tra cứu. | D |
-| [**B**](B/README.md) | — | **Tìm lượt sắp hết hạn**, tiến đồng hồ giả lập và đo tốc độ tìm hạn. | A |
-| [**C**](C/README.md) | — | **Xác nhận và hủy lượt**, cập nhật số vé còn lại. | B |
-| [**D**](D/README.md) | — | **Xếp chờ và cấp lại vé** đúng khu, chuẩn bị demo. | C |
+| [**A**](A/README.md) | Châu Kim Huy | **Tra mã vé**, lưu/nạp trạng thái và đo tốc độ tra cứu. | D |
+| [**B**](B/README.md) | Phạm Đức Khoa | **Tìm lượt sắp hết hạn**, tiến đồng hồ giả lập và đo tốc độ tìm hạn. | A |
+| [**C**](C/README.md) | Nguyễn Ngọc Thiện | **Xác nhận và hủy lượt**, cập nhật số vé còn lại. | B |
+| [**D**](D/README.md) | Nguyễn Hoàng Quân | **Xếp chờ và cấp lại vé** đúng khu, chuẩn bị demo. | C |
 
 B và C thống nhất cách cập nhật lượt đã hủy trong cấu trúc theo dõi hạn. C và D ghép luồng nhả vé với luồng cấp lại. Mỗi thành viên viết test, lưu commit và giải thích quyết định thiết kế cho phần mình.
 

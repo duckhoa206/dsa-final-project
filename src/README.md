@@ -18,13 +18,4 @@ Với Python, tên mô-đun và thư mục nguồn dùng dấu gạch dưới. C
 
 ## Giao diện dùng chung
 
-Dùng bản dự kiến ở phần **Hợp đồng API của DSA Core** trong [kế hoạch kỹ thuật](../ke-hoach-trien-khai-chi-tiet.md). Người sở hữu phần thay đổi cập nhật kế hoạch và báo cho thành viên nhận dữ liệu trước khi ghép mã.
-
-| Điểm ghép | Điều cần thống nhất |
-| --- | --- |
-| A với B và C | Dùng chung `hold_id`, `section_id`, `expires_at` và trạng thái. `lookup(hold_id)` tra cả bản ghi cũ và trả rỗng với mã không tồn tại. |
-| B với C | `next_expiring()` xét lượt đang giữ theo thứ tự `(expires_at, hold_id)`. `advance_clock(to_minute)` và `cancel(hold_id)` dùng chung quy tắc nhả vé một lần. Lượt đã hủy vẫn tra được theo mã. |
-| C với D | Mỗi vé vừa nhả cấp tối đa một lượt mới cho đầu hàng chờ đúng khu. Lệnh đăng ký chờ nhận mã khu và mã khách. |
-| A với D | Lưu thứ tự đăng ký của từng khu. Sau khi nạp, người đầu hàng chờ và kết quả tra gần hạn vẫn đúng. |
-
-Trước khi viết giao diện dòng lệnh, cả nhóm chốt mã lỗi và kết quả trả về, làm rõ phạm vi hủy lượt đang chờ và đồng bộ định dạng lưu với báo cáo. Quy ước mã nguồn hiện ghi JSON.
+Dùng [quy ước tích hợp A–D](quy-uoc-tich-hop.md) để lấy kiểu dữ liệu, chữ ký hàm, mã lỗi, mẫu JSON và ca ghép chuẩn. Mỗi thành viên test phần mình theo quy ước này trước khi nối với mã của người khác.

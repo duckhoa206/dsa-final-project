@@ -2,12 +2,14 @@
 
 [Trang chính](../README.md) · [Tiến độ bàn giao](../ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
 
-**Phụ trách:** B · **Người duyệt:** A. Đây là nơi B duy trì heap, đồng hồ, kiểm thử, số đo và bài đọc hiểu của mình.
+**Đọc trước khi viết mã:** [Quy ước tích hợp A–D](../src/quy-uoc-tich-hop.md). Dùng đúng thứ tự `(expires_at, hold_id)` và các hàm của `ExpiryIndex`.
+
+**Phụ trách:** Phạm Đức Khoa (B) · **Người duyệt:** Châu Kim Huy (A). Đây là nơi B duy trì heap, đồng hồ, kiểm thử, số đo và bài đọc hiểu của mình.
 
 ## Bắt đầu
 
 1. Đọc quy tắc thời gian và trùng hạn trong [đề cương báo cáo](../de-cuong-bao-cao.md).
-2. Dùng cùng kiểu mã giữ với [A](../A/README.md). Thống nhất với [C](../C/README.md) khi nào gỡ lượt khỏi heap và cách gọi luồng nhả vé.
+2. Dùng các mã mẫu để thử gỡ một lượt giữa heap và lấy danh sách lượt đến hạn mà chưa cần gọi mã hủy của C.
 3. Tự cài heap theo cặp `(expires_at, hold_id)`. Nối thao tác xem lượt gần hạn và tiến đồng hồ theo [giao diện dùng chung](../src/README.md).
 
 ## Thư mục theo phần việc

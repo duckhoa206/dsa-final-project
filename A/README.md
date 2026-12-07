@@ -2,12 +2,14 @@
 
 [Trang chính](../README.md) · [Tiến độ bàn giao](../ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
 
-**Phụ trách:** A · **Người duyệt:** D. Đây là nơi A duy trì mã nguồn, kiểm thử, kết quả đo, bài đọc hiểu và nhật ký của mình.
+**Đọc trước khi viết mã:** [Quy ước tích hợp A–D](../src/quy-uoc-tich-hop.md). Dùng mã số nguyên, giao diện tra mã và mẫu JSON trong tài liệu này để test độc lập.
+
+**Phụ trách:** Châu Kim Huy (A) · **Người duyệt:** Nguyễn Hoàng Quân (D). Đây là nơi A duy trì mã nguồn, kiểm thử, kết quả đo, bài đọc hiểu và nhật ký của mình.
 
 ## Bắt đầu
 
 1. Đọc phần tra mã và quy tắc lưu lịch sử trong [đề cương báo cáo](../de-cuong-bao-cao.md).
-2. Thống nhất với [B](../B/README.md) kiểu mã giữ và với [C](../C/README.md) các trạng thái giữ, xác nhận, hủy và hết hạn. Nhận thứ tự chờ từ [D](../D/README.md) để kiểm tra sau khi nạp.
+2. Chuẩn bị dữ liệu mẫu theo quy ước chung, gồm lượt đang chờ, đang giữ, đã xác nhận, đã hủy và hết hạn. Dùng danh sách mã chờ theo khu để kiểm tra sau khi nạp.
 3. Tự cài bảng băm cho tra cứu và phối hợp ghép lưu/nạp JSON theo [giao diện dùng chung](../src/README.md).
 
 ## Thư mục theo phần việc

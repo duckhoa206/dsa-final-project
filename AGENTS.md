@@ -14,7 +14,7 @@ Chạy `rg --files -g '*.md'` từ thư mục gốc để liệt kê các tài l
 
 Tầng giao diện nhận lệnh và hiển thị kết quả. Tầng lõi DSA xử lý quy tắc giữ vé và danh sách chờ. Tầng lưu trữ đọc và ghi trạng thái dưới dạng JSON. Khi nạp trạng thái, tầng lõi dựng lại các chỉ mục trong bộ nhớ. Phân tích các đánh đổi trước khi chốt thiết kế và tự cài đặt ít nhất hai cấu trúc dữ liệu cốt lõi đã chọn.
 
-Dùng tên nhất quán như `hold_id`, `section_id` và `expires_at`. Nếu dùng Python, theo PEP 8 với thụt lề bốn dấu cách, `snake_case` cho hàm và mô-đun, `PascalCase` cho lớp.
+Dùng kiểu dữ liệu, chữ ký và mã lỗi trong [quy ước tích hợp](src/quy-uoc-tich-hop.md). Nếu dùng Python, theo PEP 8 với thụt lề bốn dấu cách, `snake_case` cho hàm và mô-đun, `PascalCase` cho lớp.
 
 ## Kiểm thử và duyệt thay đổi
 

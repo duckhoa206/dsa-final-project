@@ -1,15 +1,15 @@
 # Lộ trình đồ án đặt vé cho nhóm 4 người
 
-**Đọc từ trên xuống theo mốc học.** Mỗi người phụ trách một chức năng và làm đủ bốn việc cho phần mình: viết code, viết test, lưu commit và giải thích cách làm trong báo cáo. Nhóm chỉ cần điền tên thật vào bảng bên dưới. [Báo cáo hiện có](docs/Nhom06_FinalProject1.docx) · [Đề đồ án chính thức](docs/Yêu%20Cầu%20Đề%20Tài%20DSA.docx)
+**Đọc từ trên xuống theo mốc học.** Mỗi người phụ trách một chức năng và làm đủ bốn việc cho phần mình: viết code, viết test, lưu commit và giải thích cách làm trong báo cáo. [Báo cáo hiện có](docs/Nhom06_FinalProject1.docx) · [Đề đồ án chính thức](docs/Yêu%20Cầu%20Đề%20Tài%20DSA.docx)
 
 ## Chia việc cho bốn người
 
 | Thành viên | Việc chính | Việc bàn giao cho cả nhóm |
 | --- | --- | --- |
-| **A · …** | **Tra mã vé.** Tìm được cả lượt đang giữ, đã xác nhận, đã hủy và đã hết hạn. | Tự cài bảng băm, phụ trách lưu/nạp trạng thái và đo tốc độ tra mã. |
-| **B · …** | **Tìm lượt sắp hết hạn.** Xét cả hai khu, xử lý hai lượt cùng hạn và chạy đồng hồ giả lập. | Tự cài heap, nối xử lý hết hạn với C và đo tốc độ tìm lượt gần hạn nhất. |
-| **C · …** | **Hủy lượt và quản lý số vé.** Xử lý xác nhận, hủy theo mã và nhả đúng một vé. | Phụ trách luồng nhả vé dùng chung cho hủy và hết hạn. Cùng B thử hai cách cập nhật heap, rồi giải thích kết quả. |
-| **D · …** | **Xếp chờ và cấp vé lại.** Mỗi khu có hàng riêng, người đăng ký trước được phục vụ trước. | Chuẩn bị luồng lệnh và dữ liệu demo, kiểm thử cấp lại đúng khu. |
+| **A · Châu Kim Huy** | **Tra mã vé.** Tìm được cả lượt đang giữ, đã xác nhận, đã hủy và đã hết hạn. | Tự cài bảng băm, phụ trách lưu/nạp trạng thái và đo tốc độ tra mã. |
+| **B · Phạm Đức Khoa** | **Tìm lượt sắp hết hạn.** Xét cả hai khu, xử lý hai lượt cùng hạn và chạy đồng hồ giả lập. | Tự cài heap, nối xử lý hết hạn với C và đo tốc độ tìm lượt gần hạn nhất. |
+| **C · Nguyễn Ngọc Thiện** | **Hủy lượt và quản lý số vé.** Xử lý xác nhận, hủy theo mã và nhả đúng một vé. | Phụ trách luồng nhả vé dùng chung cho hủy và hết hạn. Cùng B thử hai cách cập nhật heap, rồi giải thích kết quả. |
+| **D · Nguyễn Hoàng Quân** | **Xếp chờ và cấp vé lại.** Mỗi khu có hàng riêng, người đăng ký trước được phục vụ trước. | Chuẩn bị luồng lệnh và dữ liệu demo, kiểm thử cấp lại đúng khu. |
 
 **Ba chỗ cần ghép cùng nhau.** A và B thống nhất dữ liệu của một lượt giữ để vừa tra theo mã vừa tìm theo hạn. B và C thống nhất cách gỡ lượt đã hủy khỏi tập đang giữ nhưng vẫn tra được mã cũ. C và D dùng chung luồng **nhả vé → lấy người đầu hàng đúng khu → tạo lượt giữ mới**.
 
@@ -26,9 +26,9 @@ Chuyển sang **Chờ duyệt** khi đã gửi phần tự kiểm thử. Nếu n
 
 ## Buổi làm việc kế tiếp
 
-- [ ] Điền tên vào bốn vai trò và chọn một người tổng hợp hồ sơ nộp cuối. Mỗi người commit phần mình để có lịch sử đóng góp.
+- [ ] Chọn một người tổng hợp hồ sơ nộp cuối. Mỗi người commit phần mình để có lịch sử đóng góp.
 - [ ] Chốt các trường dữ liệu của một lượt giữ, kiểu đầu vào và kết quả của các lệnh. Có thể dùng một ví dụ mỗi khu một vé để cả nhóm thống nhất kết quả sau từng thao tác.
-- [ ] Đối chiếu báo cáo Word với quy ước dự án. Báo cáo ghi CSV, còn quy ước triển khai hiện dùng JSON. Báo cáo cho phép hủy lượt đang chờ, còn đề cương chỉ mô tả hủy lượt đang giữ. Ghi rõ quyết định vào báo cáo và ca kiểm thử trước khi ghép phần lưu trữ và hủy.
+- [ ] Đọc [quy ước tích hợp A–D](src/quy-uoc-tich-hop.md) và chạy thử ca mẫu của phần mình. Khi cập nhật báo cáo Word, ghi lại định dạng JSON và quy tắc cấp hạn từ mốc đích.
 - [ ] Mỗi người mở nhật ký debug và nhật ký AI cho phần mình để ghi lại lúc làm. Nếu dùng AI, ghi công cụ, mục đích, phần bị ảnh hưởng và cách kiểm chứng.
 
 ## Làm gì theo từng mốc
@@ -101,11 +101,10 @@ benchmarks/             # Bộ sinh dữ liệu và bảng tổng hợp đo
 
 #### 4.1 Mô hình dữ liệu và bất biến
 
-- `HoldStatus = HELD | CONFIRMED | CANCELLED | EXPIRED`; ba trạng thái sau là kết thúc, bản ghi **vẫn giữ mã** để R1 tra được.
+- `HoldStatus = WAITING | HELD | CONFIRMED | CANCELLED | EXPIRED`. Lượt chờ giữ nguyên mã khi được cấp vé. Lượt kết thúc vẫn tra được.
 - `Hold`: `hold_id`, `section_id`, `customer_id`, `created_at`, `expires_at`, `status`.
-- `Section`: `section_id`, `name`, `capacity`.
-- `WaitlistEntry`: `section_id`, `customer_id`, `wait_seq` (tăng dần toàn cục).
-- `SimulationState`: `current_minute`, `hold_duration`, `next_hold_id`, `next_wait_seq`.
+- Khu có mã và sức chứa. Hàng chờ của mỗi khu lưu các mã lượt theo thứ tự đăng ký.
+- Trạng thái mô phỏng có `current_minute`, `hold_duration` và `next_hold_id`.
 
 Bất biến phải đúng sau **mỗi** lệnh (viết thành hàm `check_invariants()` gọi trong test):
 
@@ -116,28 +115,12 @@ Bất biến phải đúng sau **mỗi** lệnh (viết thành hàm `check_invar
 
 #### 4.2 Hợp đồng API của DSA Core — chốt trước khi viết CLI
 
-Mỗi hàm trả một kết quả vỏ thống nhất (thành công/lỗi, mã giữ, trạng thái, mốc hạn, lượt cấp mới nếu có) để CLI chỉ in:
-
-```python
-create_hold(section_id, customer_id)   # R4 chặn: khu hết vé → báo lỗi mời vào chờ
-confirm(hold_id)                        # chỉ khi current_minute < expires_at
-cancel(hold_id)                         # chỉ HELD; trả (lượt hủy, lượt cấp mới?)
-lookup(hold_id)                         # R1: cả lượt đã kết thúc; None nếu mã sai
-next_expiring()                         # R2: min theo (expires_at, hold_id); rỗng → None
-join_waitlist(section_id, customer_id)  # R4: thêm cuối hàng của khu
-advance_clock(to_minute)                # trả (lượt hết hạn, lượt cấp mới)
-save(path) / load(path)
-```
-
-**Hai điểm tích hợp phải chốt sớm:**
-
-1. **B ↔ C — tra mã khi lượt kết thúc:** điều kiện loại lượt khỏi tập đang giữ là đổi `status`, không phải xóa bản ghi. Nếu dùng xóa lười, mục chết trong heap **tuyệt đối không** được nhìn thấy là lượt đang giữ.
-2. **C ↔ D — luồng nhả chỗ dùng chung** cho cả hủy và hết hạn: `nhả chỗ → lấy đầu hàng chờ của đúng khu → tạo lượt mới (hạn tính từ mốc đích)`. Mỗi chỗ nhả cấp tối đa một lượt. Tiến giờ lặp tại cùng mốc không nhả thêm.
+Dùng chữ ký và kết quả trong [quy ước tích hợp](src/quy-uoc-tich-hop.md). Mỗi thành viên dùng dữ liệu mẫu để kiểm thử trước, sau đó người tích hợp nối các mô-đun qua cùng giao diện.
 
 #### 4.3 Cấu trúc tự cài 1 — bảng băm cho R1/MC1 (A sở hữu)
 
 - **Dạng:** bảng băm đóng gói (chaining) trên mảng động tự quản.
-- **Hàm băm:** FNV-1a hoặc multiplicative tự viết trên chuỗi `hold_id`; không gọi `hash()` sẵn để dễ đếm phép toán.
+- **Hàm băm:** Tự viết hàm băm cho `hold_id` dạng số nguyên; không gọi `hash()` sẵn để dễ đếm phép toán.
 - **Thao tác:** `put/get/delete`, resize khi hệ số tải vượt 0.75 (nhân đôi, rehash lại toàn bộ).
 - **Đo được:** số nút đã duyệt cho mỗi `get` (dùng làm "số vị trí kiểm tra" trong MC1).
 - **Đặc điểm nghiệp vụ:** lưu **toàn bộ lịch sử** (kể cả `CANCELLED`/`EXPIRED`) — R1 tra được sau khi kết thúc. Bảng băm không bao giờ xóa bản ghi, chỉ ghi đè khi cập nhật trạng thái.
@@ -147,42 +130,41 @@ save(path) / load(path)
 
 - **Dạng:** heap nhị phân trên mảng, khóa so sánh là cặp `(expires_at, hold_id)`; `sift_up`/`sift_down` tự viết.
 - **Kèm chỉ mục vị trí:** `hold_id → vị trí trong mảng heap`; **mỗi lần đổi chỗ hai phần tử phải cập nhật hai vị trí** — đây là bất biến trọng tâm, viết test riêng kiểm tra `index[id]` luôn khớp vị trí thật sau mỗi thao tác.
-- **API:** `push / peek / pop / remove_by_id / __len__`. `remove_by_id` O(log H): tra vị trí từ chỉ mục, đổi với phần cuối, sift lại.
+- **API tích hợp:** `ExpiryIndex.add / peek / remove / pop_due`. Gỡ theo mã có chi phí O(log H) khi tra vị trí theo thời gian kỳ vọng O(1).
 - **Test bắt buộc:** bất biến heap tại mọi nút sau mỗi thao tác (property test với seed), remove phần giữa, remove rồi peek đúng đỉnh mới, hòa hạn hai khu chọn mã nhỏ hơn.
 
 #### 4.5 Xung đột MC2 × R3 — cài cả hai phương án để so sánh
 
 | Phương án | Cách hủy | Chi phí hủy | Chi phí MC2 | Khi nào tốt |
 | --- | --- | --- | --- | --- |
-| **Xóa ngay + chỉ mục vị trí** (chính) | `remove_by_id` O(log H) | O(log H) mỗi hủy | peek O(1) luôn sạch | Hủy thường xuyên |
+| **Xóa ngay + chỉ mục vị trí** (chính) | `remove` O(log H) | O(log H) mỗi hủy | peek O(1) luôn sạch | Hủy thường xuyên |
 | **Xóa lười** (so sánh) | chỉ đổi `status` bản ghi, O(1) | O(1) | peek phải dọn mục chết trên đỉnh; s mục chết đứng trước tốn O(s log M) | Hủy hiếm |
 
-- Cùng một interface `ExpiryTracker` với hai lớp cài đặt → engine chạy được với cả hai, test đối chiếu hai phương án ra **cùng kết quả** trên cùng chuỗi thao tác.
+- Cùng giao diện `ExpiryIndex` để đối chiếu hai cách trên cùng chuỗi thao tác.
 - Bằng chứng CLO7: đo **độ trễ lần tra hạn đầu tiên sau một đợt hủy** (chi tiết mục 6).
 
 #### 4.6 Hàng chờ theo khu cho R4 (D sở hữu)
 
-- Mặc định dùng `collections.deque` (append/popleft O(1)) và **biện minh trong D3** rằng đây không phải cấu trúc cốt lõi quyết định hiệu năng của nhóm.
-- **Tùy chọn tăng điểm cứng:** tự cài mảng vòng `circular_queue.py` — khi đó phải test thứ tự qua điểm vòng và khi mảng tăng kích thước (theo [đề cương D3](de-cuong-bao-cao.md)).
-- Chống trùng: khách đã có vị trí (cả hai khu) không được vào chờ; `wait_seq` đảm bảo khôi phục đúng thứ tự sau load.
+- Hàng chờ hỗ trợ thêm cuối, lấy đầu và gỡ lượt chờ theo mã. Báo cáo Word chọn danh sách liên kết đôi với chỉ mục nút theo mã để gỡ ở giữa.
+- Chống trùng trên cả hai khu. Khi nạp lại, giữ thứ tự mã theo mảng `waitlists` trong JSON.
 
 #### 4.7 Trạng thái, hủy, xác nhận, sức chứa (C sở hữu)
 
 - `confirm`: chỉ khi `current_minute < expires_at`; xác nhận không đổi số chỗ đang chiếm.
-- `cancel`: chỉ `HELD → CANCELLED`; mã sai hoặc lượt kết thúc là no-op; sau nhả chỗ gọi luồng cấp lại dùng chung (4.2).
+- `cancel`: hủy `HELD` thì nhả một vé và xét cấp lại. Hủy `WAITING` thì gỡ khỏi hàng chờ, giữ bản ghi lịch sử và giữ nguyên sức chứa.
 - Hết hạn do tiến giờ: `HELD → EXPIRED`, cùng luồng nhả chỗ.
 - Hủy cùng mã hai lần, hoặc hủy rồi tiến tới hạn cũ: **không nhả thêm chỗ, không cấp thêm lượt** — test riêng.
 
 #### 4.8 Tiến đồng hồ (C + B thống nhất)
 
 - Nhận `to_minute ≥ current_minute`; xử lý mọi lượt `expires_at ≤ to_minute` theo thứ tự `(expires_at, hold_id)` — chính là lặp `peek/pop` trên heap.
-- Sau mỗi lần nhả chỗ: cấp ngay tối đa một lượt mới cho đầu hàng chờ đúng khu, `expires_at = to_minute + hold_duration` (tính từ **mốc đích**, kể cả khi nhảy nhiều phút).
+- Sau mỗi lần nhả chỗ, cấp ngay tối đa một lượt cho đầu hàng chờ đúng khu, giữ nguyên mã và tính `expires_at = to_minute + hold_duration`.
 - Đến phút đích, dừng: `current_minute = to_minute`.
 
 #### 4.9 Tầng Persistence (A sở hữu phần tích hợp)
 
-- **Snapshot JSON:** `sections`, `current_minute`, `hold_duration`, danh sách holds đầy đủ (kể cả kết thúc), `waitlists` theo khu kèm `wait_seq`, `next_hold_id`, `next_wait_seq`.
-- **Load:** validate bản ghi (khu tồn tại, trạng thái hợp lệ, hạn nhất quán) rồi **dựng lại chỉ mục**: bảng băm từ toàn bộ holds, heap từ các lượt `HELD`, hàng chờ sắp theo `wait_seq`, `available` tính lại từ `capacity − HELD − CONFIRMED`. Không phụ thuộc thứ tự lưu.
+- **Snapshot JSON:** dùng khóa và mẫu trong [quy ước tích hợp](src/quy-uoc-tich-hop.md).
+- **Load:** lõi kiểm tra bản ghi rồi dựng lại bảng băm từ toàn bộ lượt, heap từ lượt `HELD` và hàng chờ theo thứ tự mảng trong JSON. Dựng lại số chỗ trống từ sức chứa và trạng thái.
 - **Nghiệm thu:** save → load giữa kịch bản phải cho cùng kết quả tra mã, cùng lượt sắp hết hạn, cùng người được cấp tiếp theo.
 - Lưu ý rubric: persistence **chỉ** nạp/lưu — không WHERE/ORDER BY thay cho core (không dùng SQL; JSON phẳng là đủ).
 
@@ -198,10 +180,10 @@ Tên tệp `test_*.py`, đủ R1–R4, dùng **đồng hồ giả lập**. Đặ
 
 | Tệp | Phủ tình huống |
 | --- | --- |
-| `test_hash_table.py`, `test_binary_heap.py`, `test_circular_queue.py` | Bất biến cấu trúc, va chạm, resize, remove giữa, điểm vòng |
+| `test_hash_table.py`, `test_binary_heap.py`, `test_wait_queue.py` | Bất biến cấu trúc, va chạm, resize và gỡ giữa theo mã |
 | `test_r1_lookup.py` | Mã đang giữ / đã xác nhận / đã hủy / đã hết hạn / mã sai |
 | `test_r2_next_expiring.py` | Đỉnh rỗng, đỉnh hợp lệ, hòa hạn hai khu chọn mã nhỏ |
-| `test_r3_cancel.py` | Hủy đúng một chỗ; hủy lặp cùng mã không nhả thêm; hủy rồi tới hạn cũ không cấp thêm |
+| `test_r3_cancel.py` | Hủy lượt giữ nhả đúng một chỗ, hủy lượt chờ không nhả vé, hủy lặp hoặc tới hạn cũ không cấp thêm |
 | `test_confirm.py` | Xác nhận trước hạn OK, đúng hạn và sau hạn bị từ chối, chỗ giữ nguyên |
 | `test_r4_waitlist.py` | Khu còn vé, khu hết vé, hàng rỗng, trùng đăng ký cùng khu và khác khu, FIFO đúng khu |
 | `test_clock_advance.py` | Hai khu cùng hết hạn, nhảy nhiều mốc, tick lặp cùng mốc, lượt mới đủ thời lượng từ mốc đích |

@@ -2,12 +2,14 @@
 
 [Trang chính](../README.md) · [Tiến độ bàn giao](../ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
 
-**Phụ trách:** D · **Người duyệt:** C. Đây là nơi D duy trì hàng chờ, giao diện dòng lệnh, kiểm thử, bài đọc hiểu và demo.
+**Đọc trước khi viết mã:** [Quy ước tích hợp A–D](../src/quy-uoc-tich-hop.md). Cài hàng chờ theo mã và dùng kết quả mẫu `Outcome` để thử giao diện lệnh.
+
+**Phụ trách:** Nguyễn Hoàng Quân (D) · **Người duyệt:** Nguyễn Ngọc Thiện (C). Đây là nơi D duy trì hàng chờ, giao diện dòng lệnh, kiểm thử, bài đọc hiểu và demo.
 
 ## Bắt đầu
 
 1. Đọc quy tắc xếp chờ theo khu trong [đề cương báo cáo](../de-cuong-bao-cao.md).
-2. Thống nhất với [C](../C/README.md) cách nhận một vé vừa nhả và cấp đúng cho đầu hàng. Thống nhất với [A](../A/README.md) trường lưu thứ tự chờ để phục hồi sau khi nạp.
+2. Dùng hàng chờ mẫu của hai khu để thử thêm cuối, gỡ theo mã và lấy đầu hàng đúng khu.
 3. Nối các lệnh của [giao diện dùng chung](../src/README.md) với lõi xử lý. Chuẩn bị ví dụ hai khu, mỗi khu một vé.
 
 ## Thư mục theo phần việc
