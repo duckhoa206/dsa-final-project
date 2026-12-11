@@ -1,29 +1,43 @@
-# Môi trường Python cục bộ
+# C++ và CMake
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+CMakeUserPresets.json
+cmake_install.cmake
+compile_commands.json
+CTestTestfile.cmake
+DartConfiguration.tcl
+Testing/
+*.o
+*.obj
+*.exe
+*.pdb
+*.gcno
+*.gcda
+
+# React, Vite và npm
+node_modules/
+dist/
+.vite/
+coverage/
+npm-debug.log*
+
+# Cấu hình môi trường cục bộ
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Cache và môi trường cho công cụ Python
 .venv/
 venv/
-
-# Bytecode, kiểm thử và độ bao phủ
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .coverage
 .coverage.*
 htmlcov/
-
-# Kết quả build C++ và frontend
-build/
-cmake-build-*/
-CMakeFiles/
-CMakeCache.txt
-*.o
-*.obj
-*.exe
-dist/
-node_modules/
-.env.local
-.env.*.local
-
-# Thông tin đóng gói Python
 *.egg-info/
 
 # Dữ liệu sinh lại và gói nộp tạm
@@ -35,4 +49,7 @@ node_modules/
 .claude/settings.local.json
 .DS_Store
 Thumbs.db
+*.swp
+*.swo
 ~$*.docx
+.~lock.*#
