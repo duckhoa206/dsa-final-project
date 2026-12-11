@@ -13,14 +13,14 @@ Dự án đang ở giai đoạn thiết kế. Lệnh cài đặt, chạy chươn
 
 ## Phân công
 
-Bấm vào vai trò để mở thư mục làm việc. Cột **Người duyệt** dùng vai trò A–D trong cùng bảng.
+Bấm vào tên thư mục để mở không gian làm việc. Cột **Người duyệt** dùng vai trò A–D trong cùng bảng.
 
-| Vai trò | Họ và tên | Phần phụ trách | Người duyệt |
+| Thư mục (vai trò) | Họ và tên | Phần phụ trách | Người duyệt |
 | :---: | --- | --- | :---: |
-| [**A**](A/README.md) | Châu Kim Huy | **Tra mã vé**, lưu/nạp trạng thái và đo tốc độ tra cứu. | D |
-| [**B**](B/README.md) | Phạm Đức Khoa | **Tìm lượt sắp hết hạn**, tiến đồng hồ giả lập và đo tốc độ tìm hạn. | A |
-| [**C**](C/README.md) | Nguyễn Ngọc Thiện | **Xác nhận và hủy lượt**, cập nhật số vé còn lại. | B |
-| [**D**](D/README.md) | Nguyễn Hoàng Quân | **Xếp chờ và cấp lại vé** đúng khu, chuẩn bị demo. | C |
+| [`Huy/`](Huy/README.md) (A) | Châu Kim Huy | **Tra mã vé**, lưu/nạp trạng thái và đo tốc độ tra cứu. | D |
+| [`Khoa/`](Khoa/README.md) (B) | Phạm Đức Khoa | **Tìm lượt sắp hết hạn**, tiến đồng hồ giả lập và đo tốc độ tìm hạn. | A |
+| [`Thiện/`](Thiện/README.md) (C) | Nguyễn Ngọc Thiện | **Xác nhận và hủy lượt**, cập nhật số vé còn lại. | B |
+| [`Quân/`](Quân/README.md) (D) | Nguyễn Hoàng Quân | **Xếp chờ và cấp lại vé** đúng khu, chuẩn bị demo. | C |
 
 B và C thống nhất cách cập nhật lượt đã hủy trong cấu trúc theo dõi hạn. C và D ghép luồng nhả vé với luồng cấp lại. Mỗi thành viên viết test, lưu commit và giải thích quyết định thiết kế cho phần mình.
 
@@ -38,7 +38,7 @@ flowchart LR
 | Đường dẫn | Chứa gì |
 | --- | --- |
 | Thư mục gốc | Kế hoạch triển khai, đề cương báo cáo, tài liệu tham khảo và hướng dẫn đóng góp. |
-| `A/`, `B/`, `C/`, `D/` | Không gian chính thức của từng người, gồm mã nguồn, test riêng và tài liệu hoặc kết quả của phần mình. |
+| `Huy/`, `Khoa/`, `Thiện/`, `Quân/` | Không gian chính thức của từng người, gồm mã nguồn, test riêng và tài liệu hoặc kết quả của phần mình. |
 | [`docs/`](docs/README.md) | Bản Word của đề chính thức và báo cáo Nhóm 06 trong bản làm việc của nhóm. |
 | [`src/`](src/README.md) | Mô hình dữ liệu và đầu mối tích hợp mà nhiều phần cùng dùng. |
 | [`tests/`](tests/README.md) | Kiểm thử tích hợp và dữ liệu mẫu dùng chung. |

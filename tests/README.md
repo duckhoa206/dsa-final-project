@@ -11,4 +11,4 @@
 | A, B và C | Hủy xong vẫn tra được mã cũ. Lượt đã hủy không còn là lượt gần hạn và hạn cũ không nhả thêm vé. |
 | Cả nhóm | Chạy kịch bản đầy đủ từ giao diện dòng lệnh và kiểm tra các bất biến sau từng thao tác. |
 
-Test riêng đặt trong [A/tests/](../A/tests/README.md), [B/tests/](../B/tests/README.md), [C/tests/](../C/tests/README.md) và [D/tests/](../D/tests/README.md). Với Python, đặt tên file theo mẫu `test_*.py`. Ghi lệnh chạy cả hai nhóm test vào [README chính](../README.md) khi có bộ kiểm thử.
+Test riêng đặt trong [Huy/tests/](../Huy/tests/README.md), [Khoa/tests/](../Khoa/tests/README.md), [Thiện/tests/](../Thiện/tests/README.md) và [Quân/tests/](../Quân/tests/README.md). Với Python, đặt tên file theo mẫu `test_*.py`. Ghi lệnh chạy cả hai nhóm test vào [README chính](../README.md) khi có bộ kiểm thử.

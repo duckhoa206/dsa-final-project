@@ -17,10 +17,10 @@
 
 | Việc | Người làm | Người duyệt | Vị trí chính thức | Trạng thái |
 | --- | --- | --- | --- | --- |
-| Tra mã, lưu/nạp và đo tra cứu | [A](A/README.md) | D | [Mã A](A/src/README.md), [test A](A/tests/README.md), [số đo A](A/do-hieu-nang/README.md) | Chưa bàn giao |
-| Theo dõi hạn, tiến giờ và đo tìm hạn | [B](B/README.md) | A | [Mã B](B/src/README.md), [test B](B/tests/README.md), [số đo B](B/do-hieu-nang/README.md) | Chưa bàn giao |
-| Hủy, xác nhận, nhả vé và so sánh phương án | [C](C/README.md) | B | [Mã C](C/src/README.md), [test C](C/tests/README.md), [số đo C](C/so-sanh-khi-huy/README.md) | Chưa bàn giao |
-| Hàng chờ, giao diện lệnh và demo | [D](D/README.md) | C | [Mã D](D/src/README.md), [test D](D/tests/README.md), [demo D](D/demo/README.md) | Chưa bàn giao |
+| Tra mã, lưu/nạp và đo tra cứu | [A](Huy/README.md) | D | [Mã A](Huy/src/README.md), [test A](Huy/tests/README.md), [số đo A](Huy/do-hieu-nang/README.md) | Chưa bàn giao |
+| Theo dõi hạn, tiến giờ và đo tìm hạn | [B](Khoa/README.md) | A | [Mã B](Khoa/src/README.md), [test B](Khoa/tests/README.md), [số đo B](Khoa/do-hieu-nang/README.md) | Chưa bàn giao |
+| Hủy, xác nhận, nhả vé và so sánh phương án | [C](Thiện/README.md) | B | [Mã C](Thiện/src/README.md), [test C](Thiện/tests/README.md), [số đo C](Thiện/so-sanh-khi-huy/README.md) | Chưa bàn giao |
+| Hàng chờ, giao diện lệnh và demo | [D](Quân/README.md) | C | [Mã D](Quân/src/README.md), [test D](Quân/tests/README.md), [demo D](Quân/demo/README.md) | Chưa bàn giao |
 
 Chuyển sang **Chờ duyệt** khi đã gửi phần tự kiểm thử. Nếu người duyệt yêu cầu sửa, đổi thành **Cần sửa**. Đánh dấu **Đã bàn giao** khi phần đã được duyệt ở vị trí chính thức của thành viên và chạy được cùng [mã dùng chung](src/README.md).
 
@@ -83,15 +83,15 @@ Chuyển sang **Chờ duyệt** khi đã gửi phần tự kiểm thử. Nếu n
 Dùng cấu trúc bên dưới. Phần triển khai của mỗi người được duy trì trong thư mục thành viên. Bộ điều phối trong `src/` ở gốc sẽ gọi các mô-đun tại các đường dẫn này. Nếu dùng Python theo phương án hiện tại, thống nhất lệnh chạy và kiểm thử từ gốc repo. Quy ước đóng góp nằm trong [AGENTS.md](AGENTS.md) và nghiệp vụ nằm trong [đề cương báo cáo](de-cuong-bao-cao.md).
 
 ```
-A/src/tra_ma/           # Bảng băm và tra mã
-A/src/luu_nap/          # Đọc/ghi trạng thái
-B/src/theo_doi_han/     # Heap và truy vấn hạn gần nhất
-B/src/tien_dong_ho/     # Đồng hồ giả lập và xử lý hết hạn
-C/src/xac_nhan_huy/     # Xác nhận và hủy lượt
-C/src/nha_ve/          # Nhả vé và sức chứa
-D/src/hang_cho/         # Hàng chờ và cấp lại vé
-D/src/giao_dien_lenh/   # Giao diện dòng lệnh
-A/tests/, B/tests/, C/tests/, D/tests/  # Kiểm thử từng phần
+Huy/src/tra_ma/           # Bảng băm và tra mã
+Huy/src/luu_nap/          # Đọc/ghi trạng thái
+Khoa/src/theo_doi_han/     # Heap và truy vấn hạn gần nhất
+Khoa/src/tien_dong_ho/     # Đồng hồ giả lập và xử lý hết hạn
+Thiện/src/xac_nhan_huy/     # Xác nhận và hủy lượt
+Thiện/src/nha_ve/          # Nhả vé và sức chứa
+Quân/src/hang_cho/         # Hàng chờ và cấp lại vé
+Quân/src/giao_dien_lenh/   # Giao diện dòng lệnh
+Huy/tests/, Khoa/tests/, Thiện/tests/, Quân/tests/  # Kiểm thử từng phần
 src/                    # Mô hình chung và bộ điều phối
 tests/                  # Kiểm thử tích hợp và fixture chung
 benchmarks/             # Bộ sinh dữ liệu và bảng tổng hợp đo
@@ -176,7 +176,7 @@ Dùng chữ ký và kết quả trong [quy ước tích hợp](src/quy-uoc-tich-
 
 ### 5. Kế hoạch kiểm thử
 
-Tên tệp `test_*.py`, đủ R1–R4, dùng **đồng hồ giả lập**. Đặt test riêng trong `A/tests/` đến `D/tests/`. Ca lưu/nạp xuyên nhiều mô-đun và ca đối chiếu toàn hệ thống nằm trong [`tests/` dùng chung](tests/README.md).
+Tên tệp `test_*.py`, đủ R1–R4, dùng **đồng hồ giả lập**. Đặt test riêng trong `Huy/tests/` đến `Quân/tests/`. Ca lưu/nạp xuyên nhiều mô-đun và ca đối chiếu toàn hệ thống nằm trong [`tests/` dùng chung](tests/README.md).
 
 | Tệp | Phủ tình huống |
 | --- | --- |

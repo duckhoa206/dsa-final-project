@@ -8,7 +8,7 @@ Dự án đang ở giai đoạn thiết kế. Thư mục [`docs/`](docs/README.m
 
 ## Phát triển và chạy kiểm thử
 
-Chạy `rg --files -g '*.md'` từ thư mục gốc để liệt kê các tài liệu Markdown. Dùng `rg --files --no-ignore docs` để xem cả các file Word trong bản làm việc. Khi có mã nguồn, ghi lại các lệnh cài đặt, chạy giao diện dòng lệnh và kiểm thử. Khi chọn pytest, chạy `python -m pytest --import-mode=importlib A/tests B/tests C/tests D/tests tests` từ gốc repo. Khi chọn unittest, chạy `python -m unittest discover -s <thu-muc-test>` cho từng thư mục test.
+Chạy `rg --files -g '*.md'` từ thư mục gốc để liệt kê các tài liệu Markdown. Dùng `rg --files --no-ignore docs` để xem cả các file Word trong bản làm việc. Khi có mã nguồn, ghi lại các lệnh cài đặt, chạy giao diện dòng lệnh và kiểm thử. Khi chọn pytest, chạy `python -m pytest --import-mode=importlib Huy/tests Khoa/tests Thiện/tests Quân/tests tests` từ gốc repo. Khi chọn unittest, chạy `python -m unittest discover -s <thu-muc-test>` cho từng thư mục test.
 
 ## Kiến trúc và quy ước mã nguồn
 

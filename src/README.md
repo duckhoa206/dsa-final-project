@@ -9,12 +9,12 @@ Cả nhóm dùng chung mô hình lượt giữ, cấu hình khu, trạng thái k
 | Đường dẫn | Trách nhiệm |
 | --- | --- |
 | `src/` ở gốc | Mô hình chung, bộ điều phối, điểm khởi chạy và cấu hình tích hợp nếu cần. |
-| [`A/src/`](../A/src/README.md) | Bảng băm, tra mã và đọc/ghi trạng thái. |
-| [`B/src/`](../B/src/README.md) | Heap, truy vấn hạn gần nhất và đồng hồ giả lập. |
-| [`C/src/`](../C/src/README.md) | Xác nhận, hủy lượt và nhả vé. |
-| [`D/src/`](../D/src/README.md) | Hàng chờ, cấp lại vé và giao diện dòng lệnh. |
+| [`Huy/src/`](../Huy/src/README.md) | Bảng băm, tra mã và đọc/ghi trạng thái. |
+| [`Khoa/src/`](../Khoa/src/README.md) | Heap, truy vấn hạn gần nhất và đồng hồ giả lập. |
+| [`Thiện/src/`](../Thiện/src/README.md) | Xác nhận, hủy lượt và nhả vé. |
+| [`Quân/src/`](../Quân/src/README.md) | Hàng chờ, cấp lại vé và giao diện dòng lệnh. |
 
-Với Python, tên mô-đun và thư mục nguồn dùng dấu gạch dưới. Các import tích hợp xuất phát từ gốc repo, chẳng hạn mô-đun bảng băm dự kiến ở `A.src.tra_ma.hash_table` và mô hình chung ở `src.model`. Chốt lệnh chạy khi có mã thực tế.
+Với Python, tên mô-đun và thư mục nguồn dùng dấu gạch dưới. Các import tích hợp xuất phát từ gốc repo, chẳng hạn mô-đun bảng băm dự kiến ở `Huy.src.tra_ma.hash_table` và mô hình chung ở `src.model`. Chốt lệnh chạy khi có mã thực tế.
 
 ## Giao diện dùng chung
 
