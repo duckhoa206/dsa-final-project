@@ -7,7 +7,7 @@
 | Thành viên | Việc chính | Việc bàn giao cho cả nhóm |
 | --- | --- | --- |
 | **A · Châu Kim Huy** | **Tra mã vé.** Tìm được cả lượt đang giữ, đã xác nhận, đã hủy và đã hết hạn. | Tự cài bảng băm, phụ trách lưu/nạp trạng thái và đo tốc độ tra mã. |
-| **B · Phạm Đức Khoa** | **Tìm lượt sắp hết hạn.** Xét cả hai khu, xử lý hai lượt cùng hạn và chạy đồng hồ giả lập. | Tự cài heap, nối xử lý hết hạn với C và đo tốc độ tìm lượt gần hạn nhất. |
+| **B · Phạm Đức Khoa** | **Tìm lượt sắp hết hạn và làm frontend.** Xét cả hai khu, xử lý hai lượt cùng hạn và chạy đồng hồ giả lập. | Tự cài heap, nối xử lý hết hạn với C, đo tốc độ tìm lượt gần hạn và làm [giao diện React + Vite](Khoa/src/frontend/ke-hoach-frontend.md). |
 | **C · Nguyễn Ngọc Thiện** | **Hủy lượt và quản lý số vé.** Xử lý xác nhận, hủy theo mã và nhả đúng một vé. | Phụ trách luồng nhả vé dùng chung cho hủy và hết hạn. Cùng B thử hai cách cập nhật heap, rồi giải thích kết quả. |
 | **D · Nguyễn Hoàng Quân** | **Xếp chờ và cấp vé lại.** Mỗi khu có hàng riêng, người đăng ký trước được phục vụ trước. | Chuẩn bị luồng lệnh và dữ liệu demo, kiểm thử cấp lại đúng khu. |
 
@@ -17,18 +17,19 @@
 
 | Việc | Người làm | Người duyệt | Vị trí chính thức | Trạng thái |
 | --- | --- | --- | --- | --- |
-| Tra mã, lưu/nạp và đo tra cứu | [A](Huy/README.md) | D | [Mã A](Huy/src/README.md), [test A](Huy/tests/README.md), [số đo A](Huy/do-hieu-nang/README.md) | Chưa bàn giao |
-| Theo dõi hạn, tiến giờ và đo tìm hạn | [B](Khoa/README.md) | A | [Mã B](Khoa/src/README.md), [test B](Khoa/tests/README.md), [số đo B](Khoa/do-hieu-nang/README.md) | Chưa bàn giao |
-| Hủy, xác nhận, nhả vé và so sánh phương án | [C](Thiện/README.md) | B | [Mã C](Thiện/src/README.md), [test C](Thiện/tests/README.md), [số đo C](Thiện/so-sanh-khi-huy/README.md) | Chưa bàn giao |
-| Hàng chờ, giao diện lệnh và demo | [D](Quân/README.md) | C | [Mã D](Quân/src/README.md), [test D](Quân/tests/README.md), [demo D](Quân/demo/README.md) | Chưa bàn giao |
+| Tra mã, lưu/nạp và đo tra cứu | [A](Huy/README.md) | D | [Mã A](Huy/src/backend/README.md), [test A](Huy/tests/README.md), [số đo A](Huy/do-hieu-nang/README.md) | Chưa bàn giao |
+| Theo dõi hạn, tiến giờ và đo tìm hạn | [B](Khoa/README.md) | A | [Mã B](Khoa/src/backend/README.md), [test B](Khoa/tests/README.md), [số đo B](Khoa/do-hieu-nang/README.md) | Chưa bàn giao |
+| Giao diện đặt vé 2D/3D | [Khoa](Khoa/README.md) | A | [Frontend](Khoa/src/frontend/README.md), [kế hoạch](Khoa/src/frontend/ke-hoach-frontend.md) | Đã có khung, chưa bàn giao luồng đặt vé |
+| Hủy, xác nhận, nhả vé và so sánh phương án | [C](Thiện/README.md) | B | [Mã C](Thiện/src/backend/README.md), [test C](Thiện/tests/README.md), [số đo C](Thiện/so-sanh-khi-huy/README.md) | Chưa bàn giao |
+| Hàng chờ, giao diện lệnh và demo | [D](Quân/README.md) | C | [Mã D](Quân/src/backend/README.md), [test D](Quân/tests/README.md), [demo D](Quân/demo/README.md) | Chưa bàn giao |
 
-Chuyển sang **Chờ duyệt** khi đã gửi phần tự kiểm thử. Nếu người duyệt yêu cầu sửa, đổi thành **Cần sửa**. Đánh dấu **Đã bàn giao** khi phần đã được duyệt ở vị trí chính thức của thành viên và chạy được cùng [mã dùng chung](src/README.md).
+Chuyển sang **Chờ duyệt** khi đã gửi phần tự kiểm thử. Nếu người duyệt yêu cầu sửa, đổi thành **Cần sửa**. Đánh dấu **Đã bàn giao** khi phần đã được duyệt ở vị trí chính thức của thành viên và chạy được cùng [mã dùng chung](src/backend/README.md).
 
 ## Buổi làm việc kế tiếp
 
 - [ ] Chọn một người tổng hợp hồ sơ nộp cuối. Mỗi người commit phần mình để có lịch sử đóng góp.
 - [ ] Chốt các trường dữ liệu của một lượt giữ, kiểu đầu vào và kết quả của các lệnh. Có thể dùng một ví dụ mỗi khu một vé để cả nhóm thống nhất kết quả sau từng thao tác.
-- [ ] Đọc [quy ước tích hợp A–D](src/quy-uoc-tich-hop.md) và chạy thử ca mẫu của phần mình. Khi cập nhật báo cáo Word, ghi lại định dạng JSON và quy tắc cấp hạn từ mốc đích.
+- [ ] Đọc [quy ước tích hợp A–D](src/backend/quy-uoc-tich-hop.md) và chạy thử ca mẫu của phần mình. Khi cập nhật báo cáo Word, ghi lại định dạng JSON và quy tắc cấp hạn từ mốc đích.
 - [ ] Mỗi người mở nhật ký debug và nhật ký AI cho phần mình để ghi lại lúc làm. Nếu dùng AI, ghi công cụ, mục đích, phần bị ảnh hưởng và cách kiểm chứng.
 
 ## Làm gì theo từng mốc
@@ -44,7 +45,7 @@ Chuyển sang **Chờ duyệt** khi đã gửi phần tự kiểm thử. Nếu n
 | Người | Việc cần xong |
 | --- | --- |
 | **A** | Tra được một mã có thật và báo đúng khi mã không tồn tại. Có khung nạp/lưu một trạng thái mẫu. |
-| **B** | Tìm được lượt đang giữ gần hạn nhất trên cả hai khu. Hai lượt cùng hạn thì chọn mã nhỏ hơn. |
+| **B** | Tìm được lượt đang giữ gần hạn nhất trên cả hai khu. Hai lượt cùng hạn thì chọn mã nhỏ hơn. Khởi tạo frontend và dựng sơ đồ 2D với dữ liệu mẫu. |
 | **C** | Chuẩn bị quy tắc tạo lượt, xác nhận và nhả vé để B có thể gọi khi tiến đồng hồ. |
 | **D** | Nối lệnh tra mã và xem hạn vào giao diện dòng lệnh. Chuẩn bị dữ liệu hai khu để cả nhóm chạy chung. |
 
@@ -55,9 +56,9 @@ Chuyển sang **Chờ duyệt** khi đã gửi phần tự kiểm thử. Nếu n
 | Người | Việc cần xong |
 | --- | --- |
 | **A** | Ghép nạp/lưu với bản chạy chung. Sau khi nạp, mã cũ vẫn tra được, người đầu hàng chờ và lượt gần hạn nhất vẫn đúng. Chuẩn bị phép đo tra mã. |
-| **B** | Ghép tiến giờ với phần nhả vé của C. Kiểm tra hai khu cùng hết hạn và lượt đã hủy không còn được trả về khi hỏi hạn gần nhất. Chuẩn bị phép đo tìm hạn. |
+| **B** | Ghép tiến giờ với phần nhả vé của C. Kiểm tra hai khu cùng hết hạn và lượt đã hủy không còn được trả về khi hỏi hạn gần nhất. Chuẩn bị phép đo tìm hạn và nối luồng 2D với HTTP API C++. |
 | **C** | Hoàn tất xác nhận và hủy theo mã. Hủy lặp không nhả thêm vé. Xác nhận đúng lúc hết hạn bị từ chối. Cùng B chạy phương án gỡ ngay khỏi heap trước, rồi thử đối chứng trì hoãn việc dọn để so sánh. |
-| **D** | Hoàn tất đăng ký chờ và cấp lại đúng người, đúng khu. Ghép các lệnh với bản chạy chung và chạy thử kịch bản demo. |
+| **D** | Hoàn tất đăng ký chờ và cấp lại đúng người, đúng khu. Ghép công cụ chạy lệnh với lõi và chuẩn bị dữ liệu để Khoa chạy thử demo web. |
 
 - [ ] **Cả nhóm** chạy bộ test tự động, lưu nhật ký debug và kiểm tra lịch sử commit. Nghiệm thu ít nhất hai cấu trúc tự cài có test và ba tầng tách rõ: giao diện nhận lệnh, lõi xử lý nghiệp vụ, tầng lưu trữ đọc và ghi.
 - [ ] **A và B** chuẩn bị so sánh với quét tuyến tính ở **10.000 và 100.000 bản ghi giả lập**. Cả nhóm xác nhận quy mô đo với giảng viên ở mốc này.
@@ -80,19 +81,20 @@ Chuyển sang **Chờ duyệt** khi đã gửi phần tự kiểm thử. Nếu n
 <details>
 <summary>Mở hướng dẫn kỹ thuật khi bắt đầu cài đặt</summary>
 
-Dùng cấu trúc bên dưới. Phần triển khai của mỗi người được duy trì trong thư mục thành viên. Bộ điều phối trong `src/` ở gốc sẽ gọi các mô-đun tại các đường dẫn này. Nếu dùng Python theo phương án hiện tại, thống nhất lệnh chạy và kiểm thử từ gốc repo. Quy ước đóng góp nằm trong [AGENTS.md](AGENTS.md) và nghiệp vụ nằm trong [đề cương báo cáo](de-cuong-bao-cao.md).
+Dùng cấu trúc bên dưới. Bộ điều phối C++ trong `src/backend/` gọi các mô-đun của từng thành viên. React + Vite ở `Khoa/src/frontend/` gọi lớp HTTP của backend. Quy ước nằm trong [hướng dẫn đóng góp](AGENTS.md) và [đề cương báo cáo](de-cuong-bao-cao.md).
 
 ```
-Huy/src/tra_ma/           # Bảng băm và tra mã
-Huy/src/luu_nap/          # Đọc/ghi trạng thái
-Khoa/src/theo_doi_han/     # Heap và truy vấn hạn gần nhất
-Khoa/src/tien_dong_ho/     # Đồng hồ giả lập và xử lý hết hạn
-Thiện/src/xac_nhan_huy/     # Xác nhận và hủy lượt
-Thiện/src/nha_ve/          # Nhả vé và sức chứa
-Quân/src/hang_cho/         # Hàng chờ và cấp lại vé
-Quân/src/giao_dien_lenh/   # Giao diện dòng lệnh
+Huy/src/backend/tra_ma/           # Bảng băm và tra mã
+Huy/src/backend/luu_nap/          # Đọc/ghi trạng thái
+Khoa/src/backend/theo_doi_han/     # Heap và truy vấn hạn gần nhất
+Khoa/src/backend/tien_dong_ho/     # Đồng hồ giả lập và xử lý hết hạn
+Thiện/src/backend/xac_nhan_huy/     # Xác nhận và hủy lượt
+Thiện/src/backend/nha_ve/          # Nhả vé và sức chứa
+Quân/src/backend/hang_cho/         # Hàng chờ và cấp lại vé
+Quân/src/backend/giao_dien_lenh/   # Giao diện dòng lệnh
+Khoa/src/frontend/               # React + Vite, 2D và tùy chọn 3D
 Huy/tests/, Khoa/tests/, Thiện/tests/, Quân/tests/  # Kiểm thử từng phần
-src/                    # Mô hình chung và bộ điều phối
+src/backend/            # Mô hình chung, bộ điều phối và HTTP
 tests/                  # Kiểm thử tích hợp và fixture chung
 benchmarks/             # Bộ sinh dữ liệu và bảng tổng hợp đo
 ```
@@ -113,9 +115,9 @@ Bất biến phải đúng sau **mỗi** lệnh (viết thành hàm `check_invar
 3. Khách đang chờ không được giữ trực tiếp; yêu cầu lại sau khi kết thúc nhận mã mới.
 4. Tiến giờ chỉ nhận mốc ≥ phút hiện tại.
 
-#### 4.2 Hợp đồng API của DSA Core — chốt trước khi viết CLI
+#### 4.2 Hợp đồng API của DSA Core
 
-Dùng chữ ký và kết quả trong [quy ước tích hợp](src/quy-uoc-tich-hop.md). Mỗi thành viên dùng dữ liệu mẫu để kiểm thử trước, sau đó người tích hợp nối các mô-đun qua cùng giao diện.
+Dùng chữ ký và kết quả trong [quy ước tích hợp](src/backend/quy-uoc-tich-hop.md). Mỗi thành viên dùng dữ liệu mẫu để kiểm thử trước, sau đó người tích hợp nối các mô-đun qua cùng giao diện.
 
 #### 4.3 Cấu trúc tự cài 1 — bảng băm cho R1/MC1 (A sở hữu)
 
@@ -163,33 +165,33 @@ Dùng chữ ký và kết quả trong [quy ước tích hợp](src/quy-uoc-tich-
 
 #### 4.9 Tầng Persistence (A sở hữu phần tích hợp)
 
-- **Snapshot JSON:** dùng khóa và mẫu trong [quy ước tích hợp](src/quy-uoc-tich-hop.md).
+- **Snapshot JSON:** dùng khóa và mẫu trong [quy ước tích hợp](src/backend/quy-uoc-tich-hop.md).
 - **Load:** lõi kiểm tra bản ghi rồi dựng lại bảng băm từ toàn bộ lượt, heap từ lượt `HELD` và hàng chờ theo thứ tự mảng trong JSON. Dựng lại số chỗ trống từ sức chứa và trạng thái.
 - **Nghiệm thu:** save → load giữa kịch bản phải cho cùng kết quả tra mã, cùng lượt sắp hết hạn, cùng người được cấp tiếp theo.
 - Lưu ý rubric: persistence **chỉ** nạp/lưu — không WHERE/ORDER BY thay cho core (không dùng SQL; JSON phẳng là đủ).
 
-#### 4.10 Tầng CLI (Presentation)
+#### 4.10 Giao diện web và công cụ kiểm tra
 
-- Lệnh: `config <khu> <sức chứa>`, `hold <khu> <khách>`, `wait <khu> <khách>`, `confirm <mã>`, `cancel <mã>`, `lookup <mã>`, `next`, `tick <phút>`, `save <file>`, `load <file>`.
-- Chỉ parse và in; **không chứa logic cấu trúc dữ liệu** (rubric thành phần C kiểm tra kỹ điểm này).
-- Chạy theo chế độ đọc lệnh từ stdin để demo và để test tích hợp cùng dùng một đường.
+- Web dành cho người đặt vé. Khoa làm luồng chọn khu 2D, nối với HTTP rồi thêm tùy chọn 3D. [Kế hoạch frontend](Khoa/src/frontend/ke-hoach-frontend.md)
+- Lớp HTTP chỉ chuyển tham số và kết quả giữa React và lõi C++. Quy tắc giữ vé và cấp lại thuộc lõi.
+- Quân duy trì công cụ dòng lệnh để kiểm tra các thao tác nội bộ như tra mã, xem hạn, tiến đồng hồ và lưu/nạp.
 
 ### 5. Kế hoạch kiểm thử
 
-Tên tệp `test_*.py`, đủ R1–R4, dùng **đồng hồ giả lập**. Đặt test riêng trong `Huy/tests/` đến `Quân/tests/`. Ca lưu/nạp xuyên nhiều mô-đun và ca đối chiếu toàn hệ thống nằm trong [`tests/` dùng chung](tests/README.md).
+Tên tệp C++ theo mẫu `test_*.cpp`. Dùng đồng hồ giả lập và chạy đủ R1–R4. Đặt test riêng trong `Huy/tests/` đến `Quân/tests/`. Các ca lưu/nạp qua nhiều mô-đun và đối chiếu toàn hệ thống nằm trong [`tests/` dùng chung](tests/README.md).
 
 | Tệp | Phủ tình huống |
 | --- | --- |
-| `test_hash_table.py`, `test_binary_heap.py`, `test_wait_queue.py` | Bất biến cấu trúc, va chạm, resize và gỡ giữa theo mã |
-| `test_r1_lookup.py` | Mã đang giữ / đã xác nhận / đã hủy / đã hết hạn / mã sai |
-| `test_r2_next_expiring.py` | Đỉnh rỗng, đỉnh hợp lệ, hòa hạn hai khu chọn mã nhỏ |
-| `test_r3_cancel.py` | Hủy lượt giữ nhả đúng một chỗ, hủy lượt chờ không nhả vé, hủy lặp hoặc tới hạn cũ không cấp thêm |
-| `test_confirm.py` | Xác nhận trước hạn OK, đúng hạn và sau hạn bị từ chối, chỗ giữ nguyên |
-| `test_r4_waitlist.py` | Khu còn vé, khu hết vé, hàng rỗng, trùng đăng ký cùng khu và khác khu, FIFO đúng khu |
-| `test_clock_advance.py` | Hai khu cùng hết hạn, nhảy nhiều mốc, tick lặp cùng mốc, lượt mới đủ thời lượng từ mốc đích |
-| `test_snapshot_roundtrip.py` | Lưu → nạp → cùng tra cứu, cùng thứ tự chờ, cùng lượt kế tiếp |
-| `test_reference_model.py` | **Mô hình tham chiếu quét tuyến tính**: cùng chuỗi thao tác sinh từ seed cố định, so kết quả sau **từng thao tác**; lỗi thì lưu seed + chuỗi rút gọn |
-| `test_invariants.py` | Hai bất biến sức chứa/khách-đơn-vị sau mỗi lệnh của kịch bản dài |
+| `test_hash_table.cpp`, `test_binary_heap.cpp`, `test_wait_queue.cpp` | Bất biến cấu trúc, va chạm, resize và gỡ giữa theo mã |
+| `test_r1_lookup.cpp` | Mã đang giữ / đã xác nhận / đã hủy / đã hết hạn / mã sai |
+| `test_r2_next_expiring.cpp` | Đỉnh rỗng, đỉnh hợp lệ, hòa hạn hai khu chọn mã nhỏ |
+| `test_r3_cancel.cpp` | Hủy lượt giữ nhả đúng một chỗ, hủy lượt chờ không nhả vé, hủy lặp hoặc tới hạn cũ không cấp thêm |
+| `test_confirm.cpp` | Xác nhận trước hạn OK, đúng hạn và sau hạn bị từ chối, chỗ giữ nguyên |
+| `test_r4_waitlist.cpp` | Khu còn vé, khu hết vé, hàng rỗng, trùng đăng ký cùng khu và khác khu, FIFO đúng khu |
+| `test_clock_advance.cpp` | Hai khu cùng hết hạn, nhảy nhiều mốc, tick lặp cùng mốc, lượt mới đủ thời lượng từ mốc đích |
+| `test_snapshot_roundtrip.cpp` | Lưu → nạp → cùng tra cứu, cùng thứ tự chờ, cùng lượt kế tiếp |
+| `test_reference_model.cpp` | **Mô hình tham chiếu quét tuyến tính**: cùng chuỗi thao tác sinh từ seed cố định, so kết quả sau **từng thao tác**; lỗi thì lưu seed + chuỗi rút gọn |
+| `test_invariants.cpp` | Hai bất biến sức chứa/khách-đơn-vị sau mỗi lệnh của kịch bản dài |
 
 ### 6. Kế hoạch đo hiệu năng
 

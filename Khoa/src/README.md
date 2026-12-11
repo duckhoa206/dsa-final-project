@@ -1,12 +1,10 @@
-# Mã nguồn của B
+# Mã nguồn của Phạm Đức Khoa
 
-[Không gian B](../README.md) · [Giao diện dùng chung](../../src/README.md)
+[Không gian Khoa](../README.md) · [Backend dùng chung](../../src/backend/README.md)
 
-B duy trì mã chính thức tại đây. A duyệt. Chương trình chung dùng từng mô-đun tại vị trí của nó.
-
-| Phần việc | Mã cần đặt ở đây |
+| Thư mục | Việc của Khoa |
 | --- | --- |
-| [theo_doi_han/](theo_doi_han/README.md) | Heap và truy vấn hạn gần nhất. |
-| [tien_dong_ho/](tien_dong_ho/README.md) | Đồng hồ giả lập và xử lý lượt đến hạn. |
+| [backend/](backend/README.md) | Heap, hạn gần nhất và tiến đồng hồ bằng C++. Châu Kim Huy duyệt. |
+| [frontend/](frontend/README.md) | React + Vite, sơ đồ đặt vé 2D và chế độ 3D tải theo yêu cầu. Bắt đầu từ [kế hoạch frontend](frontend/ke-hoach-frontend.md). |
 
-Bắt đầu từ README của phần việc cần làm. Đặt kiểm thử riêng trong [Khoa/tests/](../tests/README.md).
+Kiểm thử riêng của phần backend đặt trong [Khoa/tests/](../tests/README.md).

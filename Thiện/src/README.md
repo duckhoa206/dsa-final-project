@@ -1,12 +1,5 @@
-# Mã nguồn của C
+# Mã nguồn của Nguyễn Ngọc Thiện
 
-[Không gian C](../README.md) · [Giao diện dùng chung](../../src/README.md)
+[Không gian Thiện](../README.md) · [Backend dùng chung](../../src/backend/README.md)
 
-C duy trì mã chính thức tại đây. B duyệt. Chương trình chung dùng từng mô-đun tại vị trí của nó.
-
-| Phần việc | Mã cần đặt ở đây |
-| --- | --- |
-| [xac_nhan_huy/](xac_nhan_huy/README.md) | Xác nhận và hủy lượt. |
-| [nha_ve/](nha_ve/README.md) | Nhả vé và cập nhật sức chứa. |
-
-Bắt đầu từ README của phần việc cần làm. Đặt kiểm thử riêng trong [Thiện/tests/](../tests/README.md).
+Mở [backend/](backend/README.md) để làm phần xác nhận, hủy và nhả vé bằng C++. Phạm Đức Khoa duyệt. Kiểm thử riêng đặt trong [Thiện/tests/](../tests/README.md).

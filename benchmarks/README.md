@@ -1,6 +1,6 @@
 # Dữ liệu và quy trình đo dùng chung
 
-[Trang chính](../README.md) · [Mã dùng chung](../src/README.md) · [Kế hoạch đo](../ke-hoach-trien-khai-chi-tiet.md)
+[Trang chính](../README.md) · [Mã dùng chung](../src/backend/README.md) · [Kế hoạch đo](../ke-hoach-trien-khai-chi-tiet.md)
 
 Thư mục này lưu bộ sinh dữ liệu, cấu hình và bảng tóm tắt dùng chung. Mã đo và số liệu từng phép đo nằm tại [Huy/do-hieu-nang/](../Huy/do-hieu-nang/README.md), [Khoa/do-hieu-nang/](../Khoa/do-hieu-nang/README.md) và [Thiện/so-sanh-khi-huy/](../Thiện/so-sanh-khi-huy/README.md). Bảng tóm tắt của nhóm dẫn đến các kết quả đó.
 

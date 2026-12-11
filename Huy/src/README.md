@@ -1,12 +1,5 @@
-# Mã nguồn của A
+# Mã nguồn của Châu Kim Huy
 
-[Không gian A](../README.md) · [Giao diện dùng chung](../../src/README.md)
+[Không gian Huy](../README.md) · [Backend dùng chung](../../src/backend/README.md)
 
-A duy trì mã chính thức tại đây. D duyệt. Chương trình chung dùng từng mô-đun tại vị trí của nó.
-
-| Phần việc | Mã cần đặt ở đây |
-| --- | --- |
-| [tra_ma/](tra_ma/README.md) | Bảng băm và thao tác tra mã. |
-| [luu_nap/](luu_nap/README.md) | Đọc và ghi trạng thái. |
-
-Bắt đầu từ README của phần việc cần làm. Đặt kiểm thử riêng trong [Huy/tests/](../tests/README.md).
+Mở [backend/](backend/README.md) để làm phần bảng băm, tra mã và lưu/nạp JSON bằng C++. Nguyễn Hoàng Quân duyệt. Kiểm thử riêng đặt trong [Huy/tests/](../tests/README.md).

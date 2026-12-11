@@ -17,7 +17,7 @@ Nhân viên điều phối cần tìm lượt giữ theo mã và biết lượt 
 | Hàng chờ theo khu   | Danh sách mã lượt theo thứ tự đăng ký |
 | Trạng thái mô phỏng | Phút hiện tại, thời lượng giữ dương và mã giữ kế tiếp |
 
-Lượt có năm trạng thái `WAITING`, `HELD`, `CONFIRMED`, `CANCELLED` và `EXPIRED`. Đăng ký chờ có mã ngay, chưa có hạn. Khi được cấp vé, lượt giữ nguyên mã và chuyển sang `HELD`. Lịch sử vẫn tra được sau khi kết thúc. Kiểu dữ liệu chính thức nằm trong [quy ước tích hợp](src/quy-uoc-tich-hop.md).
+Lượt có năm trạng thái `WAITING`, `HELD`, `CONFIRMED`, `CANCELLED` và `EXPIRED`. Đăng ký chờ có mã ngay, chưa có hạn. Khi được cấp vé, lượt giữ nguyên mã và chuyển sang `HELD`. Lịch sử vẫn tra được sau khi kết thúc. Kiểu dữ liệu chính thức nằm trong [quy ước tích hợp](src/backend/quy-uoc-tich-hop.md).
 
 ### Yêu cầu và tiêu chí nghiệm thu
 

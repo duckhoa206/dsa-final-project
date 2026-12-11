@@ -10,9 +10,20 @@ __pycache__/
 .coverage.*
 htmlcov/
 
-# Kết quả đóng gói Python
+# Kết quả build C++ và frontend
 build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+*.o
+*.obj
+*.exe
 dist/
+node_modules/
+.env.local
+.env.*.local
+
+# Thông tin đóng gói Python
 *.egg-info/
 
 # Dữ liệu sinh lại và gói nộp tạm
