@@ -5,18 +5,33 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+include(FetchContent)
+find_package(nlohmann_json 3.12 CONFIG QUIET)
+if(NOT nlohmann_json_FOUND)
+    FetchContent_Declare(nlohmann_json
+        GIT_REPOSITORY https://github.com/nlohmann/json.git
+        GIT_TAG v3.12.0
+        GIT_SHALLOW TRUE
+    )
+    FetchContent_MakeAvailable(nlohmann_json)
+endif()
+
 add_library(ticket_core
     src/backend/ticket_service.cpp
+    src/backend/ticket_service_snapshot.cpp
     Huy/src/backend/tra_ma/hold_index.cpp
+    Huy/src/backend/luu_nap/snapshot.cpp
     Khoa/src/backend/theo_doi_han/expiry_index.cpp
     "Thiện/src/backend/nha_ve/hold_rules.cpp"
 )
 target_include_directories(ticket_core PUBLIC
     src/backend
     Huy/src/backend/tra_ma
+    Huy/src/backend/luu_nap
     Khoa/src/backend/theo_doi_han
     "Thiện/src/backend/nha_ve"
 )
+target_link_libraries(ticket_core PRIVATE nlohmann_json::nlohmann_json)
 
 add_executable(ticket_cli "Quân/src/backend/giao_dien_lenh/ticket_cli.cpp")
 target_link_libraries(ticket_cli PRIVATE ticket_core)
@@ -25,7 +40,6 @@ option(TICKETING_BUILD_HTTP "Build the local Crow API" ON)
 if(TICKETING_BUILD_HTTP)
     find_package(Crow 1.3 CONFIG QUIET)
     if(NOT Crow_FOUND)
-        include(FetchContent)
         set(CROW_BUILD_EXAMPLES OFF)
         set(CROW_BUILD_TESTS OFF)
         set(CROW_INSTALL OFF)
@@ -47,4 +61,18 @@ if(BUILD_TESTING)
     add_executable(test_direct_hold tests/test_direct_hold.cpp)
     target_link_libraries(test_direct_hold PRIVATE ticket_core)
     add_test(NAME direct_hold COMMAND test_direct_hold)
+
+    add_executable(test_hash_table Huy/tests/test_hash_table.cpp)
+    target_link_libraries(test_hash_table PRIVATE ticket_core)
+    add_test(NAME hash_table COMMAND test_hash_table)
+
+    add_executable(test_snapshot tests/test_snapshot_roundtrip.cpp)
+    target_link_libraries(test_snapshot PRIVATE ticket_core)
+    configure_file(Huy/tests/snapshot_v1.json snapshot-tests/snapshot_v1.json COPYONLY)
+    add_test(NAME snapshot_roundtrip COMMAND test_snapshot)
+    set_tests_properties(snapshot_roundtrip PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/snapshot-tests")
 endif()
+
+add_executable(benchmark_lookup EXCLUDE_FROM_ALL Huy/do-hieu-nang/benchmark_lookup.cpp)
+target_link_libraries(benchmark_lookup PRIVATE ticket_core)

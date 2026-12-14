@@ -23,8 +23,14 @@
 
 ## Nghiệm thu và bàn giao
 
-- [ ] Tra đúng mã còn hiệu lực, mã đã kết thúc và mã không tồn tại. Test va chạm và tăng kích thước bảng băm.
-- [ ] Lưu rồi nạp lại vẫn tra được mã cũ, xem đúng lượt sắp hết hạn và giữ nguyên thứ tự chờ.
-- [ ] Đo tra cứu ở 10.000 và 100.000 bản ghi so với quét tuyến tính. Viết phần giải thích lựa chọn bảng băm cho báo cáo.
+- [x] Tra đúng mã còn hiệu lực, mã đã kết thúc và mã không tồn tại. Kiểm thử va chạm, tăng kích thước và số nút đã duyệt.
+- [x] Qua `TicketService`, lưu/nạp giữ nguyên mã cũ, lượt sắp hết hạn và thứ tự chờ trong fixture.
+- [x] Đo MC1 trên 10.000 và 100.000 bản ghi so với quét tuyến tính. [Kết quả và cách chạy](do-hieu-nang/README.md).
 
-Gửi D đường dẫn pull request hoặc commit, lệnh chạy test và kết quả. Khi ghép, chương trình chung dùng trực tiếp [`Huy/src/backend/`](src/backend/README.md) và liên kết tới số đo của A trong báo cáo nhóm.
+Phần A bàn giao MC1/R1 và lưu/nạp JSON v1 cho Nguyễn Hoàng Quân (D) duyệt. Mã chính là [`HoldIndex`](src/backend/tra_ma/hold_index.cpp), [bộ đọc/ghi JSON](src/backend/luu_nap/snapshot.cpp) và [ghép vào `TicketService`](../src/backend/ticket_service_snapshot.cpp). Lõi dựng lại bảng tra, heap của B, số vé còn lại và danh sách chờ từng khu. Fixture kiểm tra thứ tự của danh sách sau khi lưu/nạp. D sẽ ghép thao tác cấp vé từ đầu hàng khi có `WaitQueue`.
+
+[Lệnh chạy kiểm thử](tests/README.md). Bản Release trên Windows với MSVC chạy đạt 3/3 ca CTest.
+
+## Nhật ký AI
+
+Dùng Codex để hỗ trợ hoàn thiện bảng băm, lưu/nạp JSON, kiểm thử và benchmark. Kiểm chứng bằng CTest, đối chiếu từng kết quả tra của bảng băm với quét tuyến tính và lưu số liệu thô của cả hai cách.

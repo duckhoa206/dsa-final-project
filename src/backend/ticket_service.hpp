@@ -10,6 +10,7 @@ Nội dung: Luồng giữ vé trực tiếp cho đồ án Cấu trúc dữ liệ
 #include "expiry_index.hpp"
 #include "hold_index.hpp"
 
+#include <filesystem>
 #include <map>
 #include <unordered_set>
 #include <vector>
@@ -28,9 +29,12 @@ public:
     std::optional<Hold> next_expiring() const;
     std::vector<Section> sections() const;
     Minute current_minute() const;
+    Outcome<bool> save(const std::filesystem::path& path) const;
+    Outcome<bool> load(const std::filesystem::path& path);
 
 private:
     std::map<std::string, Section> sections_;
+    std::map<std::string, std::vector<HoldId>> waitlists_;
     std::unordered_set<std::string> active_customers_;
     HoldIndex holds_;
     ExpiryIndex expiry_;

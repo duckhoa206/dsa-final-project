@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "sections": {"A": 2, "B": 2},
+  "current_minute": 7,
+  "hold_duration": 6,
+  "next_hold_id": 12,
+  "holds": [
+    {"hold_id": 9, "section_id": "A", "customer_id": "Khách đến sau", "created_at": 2, "expires_at": null, "status": "WAITING"},
+    {"hold_id": 7, "section_id": "B", "customer_id": "Expired", "created_at": 0, "expires_at": 6, "status": "EXPIRED"},
+    {"hold_id": 2, "section_id": "B", "customer_id": "Second", "created_at": 4, "expires_at": 10, "status": "HELD"},
+    {"hold_id": 4, "section_id": "A", "customer_id": "First in line", "created_at": 1, "expires_at": null, "status": "WAITING"},
+    {"hold_id": 1, "section_id": "A", "customer_id": "Held", "created_at": 0, "expires_at": 10, "status": "HELD"},
+    {"hold_id": 3, "section_id": "A", "customer_id": "Confirmed", "created_at": 0, "expires_at": 6, "status": "CONFIRMED"},
+    {"hold_id": 5, "section_id": "A", "customer_id": "Cancelled", "created_at": 1, "expires_at": null, "status": "CANCELLED"},
+    {"hold_id": 6, "section_id": "B", "customer_id": "First in line", "created_at": 0, "expires_at": 6, "status": "CANCELLED"}
+  ],
+  "waitlists": {"A": [4, 9], "B": []}
+}

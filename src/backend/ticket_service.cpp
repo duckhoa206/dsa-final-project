@@ -38,7 +38,8 @@ Outcome<Hold> TicketService::create_hold(std::string section_id, std::string cus
                                             available);
     if (rejection) return {false, rejection, std::nullopt};
 
-    if (next_id_ == std::numeric_limits<HoldId>::max()) {
+    if (next_id_ == std::numeric_limits<HoldId>::max() ||
+        current_minute_ > std::numeric_limits<Minute>::max() - hold_duration_) {
         return {false, "INTERNAL_ERROR", std::nullopt};
     }
     Hold hold{next_id_, std::move(section_id), std::move(customer_id), current_minute_,

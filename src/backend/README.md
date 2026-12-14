@@ -22,7 +22,7 @@ Dùng [quy ước tích hợp A–D](../../docs/quy-uoc-tich-hop.md) để lấy
 
 ## Chạy mốc giữ vé trực tiếp
 
-Cài trình biên dịch C++17, CMake 3.18 trở lên và Asio standalone (đã kiểm với 1.30.2). Khi chưa có gói Crow CMake, lần cấu hình đầu lấy Crow 1.3.0 qua Git. Chạy từ thư mục gốc.
+Cài trình biên dịch C++17 và CMake 3.18 trở lên. Tầng lưu/nạp dùng nlohmann/json 3.12.0. HTTP cần Asio standalone (đã kiểm với 1.30.2) và Crow 1.3.0. Nếu CMake chưa tìm thấy các gói nlohmann/json hoặc Crow đã cài, lần cấu hình đầu sẽ tải chúng qua Git. Chạy từ thư mục gốc.
 
 ```sh
 cmake -S . -B build
