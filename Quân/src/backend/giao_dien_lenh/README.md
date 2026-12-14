@@ -1,6 +1,6 @@
 # Giao diện dòng lệnh
 
-[Mã nguồn D](../README.md) · [Không gian D](../../../README.md) · [Tiến độ](../../../../ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
+[Mã nguồn D](../README.md) · [Không gian D](../../../README.md) · [Tiến độ](../../../../docs/ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
 
 D phụ trách và C duyệt. Đây là công cụ nội bộ đọc lệnh và hiển thị kết quả để kiểm tra lõi C++.
 

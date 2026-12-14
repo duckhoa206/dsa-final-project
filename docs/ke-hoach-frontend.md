@@ -1,6 +1,6 @@
 # Kế hoạch frontend đặt vé
 
-[Cách chạy frontend](README.md) · [Phân công của Khoa](../../README.md) · [Quy ước backend](../../../src/backend/quy-uoc-tich-hop.md)
+[Cách chạy frontend](../Khoa/src/frontend/README.md) · [Phân công của Khoa](../Khoa/README.md) · [Quy ước backend](quy-uoc-tich-hop.md)
 
 **Phạm Đức Khoa** phụ trách giao diện React + Vite. Mục tiêu là một trang cho khán giả xem trận đấu, chọn khu khán đài và đặt vé. Bản đầu chọn theo khu A/B và dùng sức chứa của backend C++.
 

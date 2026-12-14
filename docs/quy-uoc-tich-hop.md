@@ -1,6 +1,6 @@
 # Quy ước tích hợp cho A–D
 
-[README chính](../../README.md) · [Mã dùng chung](README.md) · [Kiểm thử tích hợp](../../tests/README.md)
+[README chính](../README.md) · [Mã dùng chung](../src/backend/README.md) · [Kiểm thử tích hợp](../tests/README.md)
 
 **Toàn bộ backend viết bằng C++**, gồm lõi DSA, bộ điều phối, lớp HTTP và phần đọc/ghi JSON. React + Vite dùng cho frontend. Mỗi người cài và kiểm thử phần mình trong thư mục thành viên. Người tích hợp dùng trực tiếp các mô-đun tại đó. Khi đổi chữ ký hàm, kiểu dữ liệu hoặc mã lỗi, cập nhật quy ước này và báo cho người dùng phần đó.
 

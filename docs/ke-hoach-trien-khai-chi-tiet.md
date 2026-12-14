@@ -1,13 +1,13 @@
 # Lộ trình đồ án đặt vé cho nhóm 4 người
 
-**Đọc từ trên xuống theo mốc học.** Mỗi người phụ trách một chức năng và làm đủ bốn việc cho phần mình: viết code, viết test, lưu commit và giải thích cách làm trong báo cáo. [Báo cáo hiện có](docs/Nhom06_FinalProject1.docx) · [Đề đồ án chính thức](docs/Yêu%20Cầu%20Đề%20Tài%20DSA.docx)
+**Đọc từ trên xuống theo mốc học.** Mỗi người phụ trách một chức năng và làm đủ bốn việc cho phần mình: viết code, viết test, lưu commit và giải thích cách làm trong báo cáo. [Báo cáo hiện có](Nhom06_FinalProject1.docx) · [Đề đồ án chính thức](Yêu%20Cầu%20Đề%20Tài%20DSA.docx)
 
 ## Chia việc cho bốn người
 
 | Thành viên | Việc chính | Việc bàn giao cho cả nhóm |
 | --- | --- | --- |
 | **A · Châu Kim Huy** | **Tra mã vé.** Tìm được cả lượt đang giữ, đã xác nhận, đã hủy và đã hết hạn. | Tự cài bảng băm, phụ trách lưu/nạp trạng thái và đo tốc độ tra mã. |
-| **B · Phạm Đức Khoa** | **Tìm lượt sắp hết hạn và làm frontend.** Xét cả hai khu, xử lý hai lượt cùng hạn và chạy đồng hồ giả lập. | Tự cài heap, nối xử lý hết hạn với C, đo tốc độ tìm lượt gần hạn và làm [giao diện React + Vite](Khoa/src/frontend/ke-hoach-frontend.md). |
+| **B · Phạm Đức Khoa** | **Tìm lượt sắp hết hạn và làm frontend.** Xét cả hai khu, xử lý hai lượt cùng hạn và chạy đồng hồ giả lập. | Tự cài heap, nối xử lý hết hạn với C, đo tốc độ tìm lượt gần hạn và làm [giao diện React + Vite](ke-hoach-frontend.md). |
 | **C · Nguyễn Ngọc Thiện** | **Hủy lượt và quản lý số vé.** Xử lý xác nhận, hủy theo mã và nhả đúng một vé. | Phụ trách luồng nhả vé dùng chung cho hủy và hết hạn. Cùng B thử hai cách cập nhật heap, rồi giải thích kết quả. |
 | **D · Nguyễn Hoàng Quân** | **Xếp chờ và cấp vé lại.** Mỗi khu có hàng riêng, người đăng ký trước được phục vụ trước. | Chuẩn bị luồng lệnh và dữ liệu demo, kiểm thử cấp lại đúng khu. |
 
@@ -17,19 +17,19 @@
 
 | Việc | Người làm | Người duyệt | Vị trí chính thức | Trạng thái |
 | --- | --- | --- | --- | --- |
-| Tra mã, lưu/nạp và đo tra cứu | [A](Huy/README.md) | D | [Mã A](Huy/src/backend/README.md), [test A](Huy/tests/README.md), [số đo A](Huy/do-hieu-nang/README.md) | Chưa bàn giao |
-| Theo dõi hạn, tiến giờ và đo tìm hạn | [B](Khoa/README.md) | A | [Mã B](Khoa/src/backend/README.md), [test B](Khoa/tests/README.md), [số đo B](Khoa/do-hieu-nang/README.md) | Chưa bàn giao |
-| Giao diện đặt vé 2D/3D | [Khoa](Khoa/README.md) | A | [Frontend](Khoa/src/frontend/README.md), [kế hoạch](Khoa/src/frontend/ke-hoach-frontend.md) | Đã có khung, chưa bàn giao luồng đặt vé |
-| Hủy, xác nhận, nhả vé và so sánh phương án | [C](Thiện/README.md) | B | [Mã C](Thiện/src/backend/README.md), [test C](Thiện/tests/README.md), [số đo C](Thiện/so-sanh-khi-huy/README.md) | Chưa bàn giao |
-| Hàng chờ, giao diện lệnh và demo | [D](Quân/README.md) | C | [Mã D](Quân/src/backend/README.md), [test D](Quân/tests/README.md), [demo D](Quân/demo/README.md) | Chưa bàn giao |
+| Tra mã, lưu/nạp và đo tra cứu | [A](../Huy/README.md) | D | [Mã A](../Huy/src/backend/README.md), [test A](../Huy/tests/README.md), [số đo A](../Huy/do-hieu-nang/README.md) | Chưa bàn giao |
+| Theo dõi hạn, tiến giờ và đo tìm hạn | [B](../Khoa/README.md) | A | [Mã B](../Khoa/src/backend/README.md), [test B](../Khoa/tests/README.md), [số đo B](../Khoa/do-hieu-nang/README.md) | Chưa bàn giao |
+| Giao diện đặt vé 2D/3D | [Khoa](../Khoa/README.md) | A | [Frontend](../Khoa/src/frontend/README.md), [kế hoạch](ke-hoach-frontend.md) | Đã có khung, chưa bàn giao luồng đặt vé |
+| Hủy, xác nhận, nhả vé và so sánh phương án | [C](../Thiện/README.md) | B | [Mã C](../Thiện/src/backend/README.md), [test C](../Thiện/tests/README.md), [số đo C](../Thiện/so-sanh-khi-huy/README.md) | Chưa bàn giao |
+| Hàng chờ, giao diện lệnh và demo | [D](../Quân/README.md) | C | [Mã D](../Quân/src/backend/README.md), [test D](../Quân/tests/README.md), [demo D](../Quân/demo/README.md) | Chưa bàn giao |
 
-Chuyển sang **Chờ duyệt** khi đã gửi phần tự kiểm thử. Nếu người duyệt yêu cầu sửa, đổi thành **Cần sửa**. Đánh dấu **Đã bàn giao** khi phần đã được duyệt ở vị trí chính thức của thành viên và chạy được cùng [mã dùng chung](src/backend/README.md).
+Chuyển sang **Chờ duyệt** khi đã gửi phần tự kiểm thử. Nếu người duyệt yêu cầu sửa, đổi thành **Cần sửa**. Đánh dấu **Đã bàn giao** khi phần đã được duyệt ở vị trí chính thức của thành viên và chạy được cùng [mã dùng chung](../src/backend/README.md).
 
 ## Buổi làm việc kế tiếp
 
 - [ ] Chọn một người tổng hợp hồ sơ nộp cuối. Mỗi người commit phần mình để có lịch sử đóng góp.
 - [ ] Chốt các trường dữ liệu của một lượt giữ, kiểu đầu vào và kết quả của các lệnh. Có thể dùng một ví dụ mỗi khu một vé để cả nhóm thống nhất kết quả sau từng thao tác.
-- [ ] Đọc [quy ước tích hợp A–D](src/backend/quy-uoc-tich-hop.md) và chạy thử ca mẫu của phần mình. Khi cập nhật báo cáo Word, ghi lại định dạng JSON và quy tắc cấp hạn từ mốc đích.
+- [ ] Đọc [quy ước tích hợp A–D](quy-uoc-tich-hop.md) và chạy thử ca mẫu của phần mình. Khi cập nhật báo cáo Word, ghi lại định dạng JSON và quy tắc cấp hạn từ mốc đích.
 - [ ] Mỗi người mở nhật ký debug và nhật ký AI cho phần mình để ghi lại lúc làm. Nếu dùng AI, ghi công cụ, mục đích, phần bị ảnh hưởng và cách kiểm chứng.
 
 ## Làm gì theo từng mốc
@@ -81,7 +81,7 @@ Chuyển sang **Chờ duyệt** khi đã gửi phần tự kiểm thử. Nếu n
 <details>
 <summary>Mở hướng dẫn kỹ thuật khi bắt đầu cài đặt</summary>
 
-Dùng cấu trúc bên dưới. Bộ điều phối C++ trong `src/backend/` gọi các mô-đun của từng thành viên. React + Vite ở `Khoa/src/frontend/` gọi lớp HTTP của backend. Quy ước nằm trong [hướng dẫn đóng góp](AGENTS.md) và [đề cương báo cáo](de-cuong-bao-cao.md).
+Dùng cấu trúc bên dưới. Bộ điều phối C++ trong `src/backend/` gọi các mô-đun của từng thành viên. React + Vite ở `Khoa/src/frontend/` gọi lớp HTTP của backend. Quy ước nằm trong [hướng dẫn đóng góp](../AGENTS.md) và [đề cương báo cáo](de-cuong-bao-cao.md).
 
 ```
 Huy/src/backend/tra_ma/           # Bảng băm và tra mã
@@ -117,7 +117,7 @@ Bất biến phải đúng sau **mỗi** lệnh (viết thành hàm `check_invar
 
 #### 4.2 Hợp đồng API của DSA Core
 
-Dùng chữ ký và kết quả trong [quy ước tích hợp](src/backend/quy-uoc-tich-hop.md). Mỗi thành viên dùng dữ liệu mẫu để kiểm thử trước, sau đó người tích hợp nối các mô-đun qua cùng giao diện.
+Dùng chữ ký và kết quả trong [quy ước tích hợp](quy-uoc-tich-hop.md). Mỗi thành viên dùng dữ liệu mẫu để kiểm thử trước, sau đó người tích hợp nối các mô-đun qua cùng giao diện.
 
 #### 4.3 Cấu trúc tự cài 1 — bảng băm cho R1/MC1 (A sở hữu)
 
@@ -165,20 +165,20 @@ Dùng chữ ký và kết quả trong [quy ước tích hợp](src/backend/quy-u
 
 #### 4.9 Tầng Persistence (A sở hữu phần tích hợp)
 
-- **Snapshot JSON:** dùng khóa và mẫu trong [quy ước tích hợp](src/backend/quy-uoc-tich-hop.md).
+- **Snapshot JSON:** dùng khóa và mẫu trong [quy ước tích hợp](quy-uoc-tich-hop.md).
 - **Load:** lõi kiểm tra bản ghi rồi dựng lại bảng băm từ toàn bộ lượt, heap từ lượt `HELD` và hàng chờ theo thứ tự mảng trong JSON. Dựng lại số chỗ trống từ sức chứa và trạng thái.
 - **Nghiệm thu:** save → load giữa kịch bản phải cho cùng kết quả tra mã, cùng lượt sắp hết hạn, cùng người được cấp tiếp theo.
 - Lưu ý rubric: persistence **chỉ** nạp/lưu — không WHERE/ORDER BY thay cho core (không dùng SQL; JSON phẳng là đủ).
 
 #### 4.10 Giao diện web và công cụ kiểm tra
 
-- Web dành cho người đặt vé. Khoa làm luồng chọn khu 2D, nối với HTTP rồi thêm tùy chọn 3D. [Kế hoạch frontend](Khoa/src/frontend/ke-hoach-frontend.md)
+- Web dành cho người đặt vé. Khoa làm luồng chọn khu 2D, nối với HTTP rồi thêm tùy chọn 3D. [Kế hoạch frontend](ke-hoach-frontend.md)
 - Lớp HTTP chỉ chuyển tham số và kết quả giữa React và lõi C++. Quy tắc giữ vé và cấp lại thuộc lõi.
 - Quân duy trì công cụ dòng lệnh để kiểm tra các thao tác nội bộ như tra mã, xem hạn, tiến đồng hồ và lưu/nạp.
 
 ### 5. Kế hoạch kiểm thử
 
-Tên tệp C++ theo mẫu `test_*.cpp`. Dùng đồng hồ giả lập và chạy đủ R1–R4. Đặt test riêng trong `Huy/tests/` đến `Quân/tests/`. Các ca lưu/nạp qua nhiều mô-đun và đối chiếu toàn hệ thống nằm trong [`tests/` dùng chung](tests/README.md).
+Tên tệp C++ theo mẫu `test_*.cpp`. Dùng đồng hồ giả lập và chạy đủ R1–R4. Đặt test riêng trong `Huy/tests/` đến `Quân/tests/`. Các ca lưu/nạp qua nhiều mô-đun và đối chiếu toàn hệ thống nằm trong [`tests/` dùng chung](../tests/README.md).
 
 | Tệp | Phủ tình huống |
 | --- | --- |

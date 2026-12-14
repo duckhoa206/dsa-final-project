@@ -1,6 +1,6 @@
 # So sánh hai cách xử lý lượt đã hủy
 
-[Thư mục C](../README.md) · [Trang chính](../../README.md) · [Tiến độ](../../ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
+[Thư mục C](../README.md) · [Trang chính](../../README.md) · [Tiến độ](../../docs/ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
 
 C phụ trách, B phối hợp triển khai và duyệt. Lưu kịch bản hủy theo lô, mã đo, kết quả và phần giải thích đánh đổi tại đây.
 

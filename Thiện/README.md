@@ -1,8 +1,8 @@
 # C · Hủy lượt và quản lý sức chứa
 
-[Trang chính](../README.md) · [Tiến độ bàn giao](../ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
+[Trang chính](../README.md) · [Tiến độ bàn giao](../docs/ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
 
-**Đọc trước khi viết mã:** [Quy ước tích hợp A–D](../src/backend/quy-uoc-tich-hop.md). Phân biệt hủy lượt giữ có nhả vé và hủy lượt chờ chỉ rời hàng.
+**Đọc trước khi viết mã:** [Quy ước tích hợp A–D](../docs/quy-uoc-tich-hop.md). Phân biệt hủy lượt giữ có nhả vé và hủy lượt chờ chỉ rời hàng.
 
 **Phụ trách:** Nguyễn Ngọc Thiện (C) · **Người duyệt:** Phạm Đức Khoa (B). Đây là nơi C duy trì mã xác nhận, hủy và nhả vé, kiểm thử, bài đọc hiểu và phân tích chi phí khi hủy.
 

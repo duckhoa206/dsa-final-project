@@ -1,6 +1,6 @@
 # Lưu và nạp trạng thái
 
-[Mã nguồn A](../README.md) · [Không gian A](../../../README.md) · [Tiến độ](../../../../ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
+[Mã nguồn A](../README.md) · [Không gian A](../../../README.md) · [Tiến độ](../../../../docs/ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
 
 A phụ trách và D duyệt. Mã đọc và ghi trạng thái chính thức nằm ở đây.
 

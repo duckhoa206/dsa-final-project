@@ -1,6 +1,6 @@
 # Backend C++ dùng chung
 
-[Trang chính](../../README.md) · [Bộ kiểm thử chung](../../tests/README.md) · [Kế hoạch kỹ thuật](../../ke-hoach-trien-khai-chi-tiet.md)
+[Trang chính](../../README.md) · [Bộ kiểm thử chung](../../tests/README.md) · [Kế hoạch kỹ thuật](../../docs/ke-hoach-trien-khai-chi-tiet.md)
 
 Cả nhóm dùng chung mô hình lượt giữ, cấu hình khu, trạng thái kết quả và bộ điều phối luồng đặt vé. Đây là nơi thống nhất giao diện giữa các phần. Bộ điều phối gọi các mô-đun do thành viên duy trì tại đường dẫn chính thức của họ.
 
@@ -14,8 +14,38 @@ Cả nhóm dùng chung mô hình lượt giữ, cấu hình khu, trạng thái k
 | [`Thiện/src/backend/`](../../Thiện/src/backend/README.md) | Xác nhận, hủy lượt và nhả vé. |
 | [`Quân/src/backend/`](../../Quân/src/backend/README.md) | Hàng chờ, cấp lại vé và công cụ dòng lệnh kiểm tra lõi. |
 
-Backend dùng C++. Khi ghép, cấu hình build trỏ trực tiếp tới các tệp nguồn `.cpp` và header `.hpp` ở vị trí của từng người. Nhóm có thể dùng Crow cho lớp HTTP. Ghi lệnh build và chạy vào đây khi có backend thực thi.
+Backend dùng C++17. CMake build trực tiếp các mô-đun trong workspace thành viên. Lớp HTTP dùng Crow.
 
 ## Giao diện dùng chung
 
-Dùng [quy ước tích hợp A–D](quy-uoc-tich-hop.md) để lấy kiểu dữ liệu C++, giao diện HTTP, mã lỗi, mẫu JSON và ca ghép chuẩn. [Frontend](../../Khoa/src/frontend/README.md) gọi HTTP qua `/api`.
+Dùng [quy ước tích hợp A–D](../../docs/quy-uoc-tich-hop.md) để lấy kiểu dữ liệu C++, giao diện HTTP, mã lỗi, mẫu JSON và ca ghép chuẩn. [Frontend](../../Khoa/src/frontend/README.md) gọi HTTP qua `/api`.
+
+## Chạy mốc giữ vé trực tiếp
+
+Cài trình biên dịch C++17, CMake 3.18 trở lên và Asio standalone (đã kiểm với 1.30.2). Khi chưa có gói Crow CMake, lần cấu hình đầu lấy Crow 1.3.0 qua Git. Chạy từ thư mục gốc.
+
+```sh
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+./build/ticket_http
+```
+
+Nếu Asio nằm ngoài đường dẫn hệ thống, truyền `-DASIO_INCLUDE_DIR=<thư-mục-chứa-asio.hpp>`. Để chỉ build CLI và kiểm thử lõi, thêm `-DTICKETING_BUILD_HTTP=OFF` khi cấu hình.
+
+HTTP lắng nghe tại `127.0.0.1:8080`. Mỗi lần khởi động có hai khu A/B, mỗi khu một vé, đồng hồ ở phút 0 và thời lượng giữ 5 phút. Lượt giữ tồn tại trong bộ nhớ của tiến trình.
+
+```sh
+curl -i http://127.0.0.1:8080/api/sections
+curl -i http://127.0.0.1:8080/api/holds \
+  -H 'Content-Type: application/json' \
+  -d '{"section_id":"A","customer_id":"an"}'
+curl -i http://127.0.0.1:8080/api/holds/1
+curl -i http://127.0.0.1:8080/api/sections
+```
+
+Lần giữ đầu trả HTTP 201, mã 1 và hạn phút 5. Khu A còn 0 vé, khu B còn 1 vé. CLI dùng cùng lõi, với phiên dữ liệu riêng.
+
+```sh
+printf 'next\nhold A an\nlookup 1\nhold B binh\nnext\n' | ./build/ticket_cli
+```

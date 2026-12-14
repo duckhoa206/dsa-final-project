@@ -1,6 +1,6 @@
 # Nhả vé và cập nhật sức chứa
 
-[Mã nguồn C](../README.md) · [Không gian C](../../../README.md) · [Tiến độ](../../../../ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
+[Mã nguồn C](../README.md) · [Không gian C](../../../README.md) · [Tiến độ](../../../../docs/ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
 
 C phụ trách và B duyệt. Mã nhả vé và cập nhật sức chứa nằm ở đây. C cung cấp thao tác này cho luồng hủy và hết hạn.
 

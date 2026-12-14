@@ -1,6 +1,6 @@
 # Tra lượt giữ theo mã
 
-[Mã nguồn A](../README.md) · [Không gian A](../../../README.md) · [Tiến độ](../../../../ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
+[Mã nguồn A](../README.md) · [Không gian A](../../../README.md) · [Tiến độ](../../../../docs/ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
 
 A phụ trách và D duyệt. Bảng băm và hàm tra mã chính thức của A nằm ở đây.
 

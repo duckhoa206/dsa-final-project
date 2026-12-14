@@ -1,6 +1,6 @@
 # Kịch bản demo
 
-[Thư mục D](../README.md) · [Trang chính](../../README.md) · [Tiến độ](../../ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
+[Thư mục D](../README.md) · [Trang chính](../../README.md) · [Tiến độ](../../docs/ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
 
 D phụ trách và C duyệt. Lưu thứ tự thao tác, mẫu hai khu và ghi chú kết quả mong đợi cho demo nhóm khoảng ba phút.
 

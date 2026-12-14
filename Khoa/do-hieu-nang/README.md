@@ -1,6 +1,6 @@
 # Đo tốc độ tìm lượt gần hạn
 
-[Thư mục B](../README.md) · [Trang chính](../../README.md) · [Tiến độ](../../ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
+[Thư mục B](../README.md) · [Trang chính](../../README.md) · [Tiến độ](../../docs/ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
 
 B phụ trách và A duyệt. Lưu mã đo thời gian xem lượt gần hạn, xử lý lượt đến hạn và kết quả của B tại đây.
 

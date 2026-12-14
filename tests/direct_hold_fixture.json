@@ -1,0 +1,31 @@
+{
+  "sections": {
+    "ok": true,
+    "code": "OK",
+    "value": {
+      "current_minute": 0,
+      "sections": [
+        { "section_id": "A", "capacity": 1, "available": 1 },
+        { "section_id": "B", "capacity": 1, "available": 1 }
+      ]
+    }
+  },
+  "first_hold": {
+    "ok": true,
+    "code": "OK",
+    "value": {
+      "hold_id": 1,
+      "section_id": "A",
+      "customer_id": "an",
+      "created_at": 0,
+      "expires_at": 5,
+      "status": "HELD"
+    }
+  },
+  "errors": {
+    "INVALID_INPUT": { "ok": false, "code": "INVALID_INPUT", "value": null },
+    "UNKNOWN_SECTION": { "ok": false, "code": "UNKNOWN_SECTION", "value": null },
+    "CUSTOMER_ACTIVE": { "ok": false, "code": "CUSTOMER_ACTIVE", "value": null },
+    "SECTION_FULL": { "ok": false, "code": "SECTION_FULL", "value": null }
+  }
+}

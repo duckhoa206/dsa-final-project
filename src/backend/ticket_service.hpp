@@ -1,0 +1,42 @@
+/*
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 14/12/2026
+Nội dung: Luồng giữ vé trực tiếp cho đồ án Cấu trúc dữ liệu và Giải thuật
+*/
+
+#pragma once
+
+#include "expiry_index.hpp"
+#include "hold_index.hpp"
+
+#include <map>
+#include <unordered_set>
+#include <vector>
+
+struct Section {
+    std::string section_id;
+    int capacity;
+    int available;
+};
+
+class TicketService {
+public:
+    Outcome<bool> configure_section(std::string section_id, int capacity);
+    Outcome<Hold> create_hold(std::string section_id, std::string customer_id);
+    std::optional<Hold> lookup(HoldId id) const;
+    std::optional<Hold> next_expiring() const;
+    std::vector<Section> sections() const;
+    Minute current_minute() const;
+
+private:
+    std::map<std::string, Section> sections_;
+    std::unordered_set<std::string> active_customers_;
+    HoldIndex holds_;
+    ExpiryIndex expiry_;
+    HoldId next_id_ = 1;
+    Minute current_minute_ = 0;
+    Minute hold_duration_ = 5;
+};
+
+TicketService make_demo_service();

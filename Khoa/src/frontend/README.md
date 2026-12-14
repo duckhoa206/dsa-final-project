@@ -1,8 +1,8 @@
 # Frontend đặt vé
 
-[Không gian Khoa](../../README.md) · [Kế hoạch frontend](ke-hoach-frontend.md) · [Giao diện HTTP C++](../../../src/backend/quy-uoc-tich-hop.md#giao-diện-http-cho-react)
+[Không gian Khoa](../../README.md) · [Kế hoạch frontend](../../../docs/ke-hoach-frontend.md) · [Giao diện HTTP C++](../../../docs/quy-uoc-tich-hop.md#giao-diện-http-cho-react)
 
-Phạm Đức Khoa phụ trách frontend React + Vite. Chạy trang khởi tạo trước, rồi triển khai sơ đồ 2D bằng dữ liệu mẫu theo kế hoạch. Khi ghép với backend, dùng đường dẫn `/api` và giữ trạng thái vé theo kết quả máy chủ.
+Phạm Đức Khoa phụ trách frontend React + Vite. Màn hình 2D cho phép chọn khu, giữ chỗ và xem mã vé cùng hạn do C++ trả về.
 
 ## Chạy lần đầu
 
@@ -14,9 +14,13 @@ npm ci
 npm run dev
 ```
 
-Mở địa chỉ Vite in trong terminal, thường là `http://localhost:5173`. Thử sửa dòng tiêu đề trong [`App.jsx`](src/App.jsx) để thấy trang cập nhật. Chạy `npm run build` để tạo `dist/` rồi dùng `npm run preview` nếu cần xem bản build.
+Mở địa chỉ Vite in trong terminal, thường là `http://localhost:5173`. Chạy `npm run build` để tạo `dist/` rồi dùng `npm run preview` nếu cần xem bản build.
 
-Proxy phát triển chuyển `/api` tới `http://127.0.0.1:8080`. Nếu backend dùng cổng khác, đặt biến môi trường `BACKEND_URL` khi chạy Vite.
+Khởi động [backend C++](../../../src/backend/README.md#chạy-mốc-giữ-vé-trực-tiếp) trước khi thử giữ chỗ. Proxy Vite chuyển `/api` tới `http://127.0.0.1:8080`. Nếu backend ở địa chỉ khác, đặt `BACKEND_URL` khi chạy Vite.
+
+Để thử độc lập, chạy `VITE_TICKET_MODE=mock npm run dev` từ thư mục frontend. Trang có nhãn **Dữ liệu mẫu**, đọc fixture chung và đặt lại dữ liệu khi tải lại trang. Trong chế độ mặc định, tải lại trang giữ kết quả sức chứa khi backend vẫn chạy.
+
+Để lần theo thao tác, xem `submitHold` trong [App.jsx](src/App.jsx), request trong [tickets.js](src/api/tickets.js) và kết quả tại phần hiển thị mã giữ vé trong App.
 
 ## Mở file nào
 

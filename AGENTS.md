@@ -1,23 +1,38 @@
 # Hướng dẫn đóng góp cho dự án
 
-## Cấu trúc dự án
+Đồ án nhóm DASA230179 mô phỏng giữ vé có thời hạn cho trận chung kết thể thao. Mỗi khu có sức chứa và hàng chờ riêng, phục vụ theo thứ tự đến. Backend dùng C++17 và CMake, frontend dùng React + Vite.
 
-Đồ án nhóm DASA230179 mô phỏng việc giữ vé có thời hạn cho một trận chung kết thể thao. Mỗi khu khán đài có sức chứa và danh sách chờ riêng, phục vụ theo thứ tự đến.
+## Bắt đầu
 
-Dự án dùng C++ cho backend và React + Vite cho frontend. Xem [đề cương](de-cuong-bao-cao.md) và [kế hoạch triển khai](ke-hoach-trien-khai-chi-tiet.md) để nắm phần việc. Mỗi thành viên đặt mã C++ trong `src/backend/` và test riêng trong `tests/` dưới thư mục của mình. [`src/backend/` ở gốc](src/backend/README.md) chứa mã dùng chung và lớp HTTP. Khoa phụ trách [frontend](Khoa/src/frontend/README.md). [`tests/` ở gốc](tests/README.md) chứa ca kiểm thử xuyên nhiều phần.
+1. Đọc [README](README.md), [đề cương](docs/de-cuong-bao-cao.md) và phần việc liên quan trong [kế hoạch triển khai](docs/ke-hoach-trien-khai-chi-tiet.md). Tra phân công, mốc và trạng thái bàn giao trong kế hoạch.
+2. Kiểm tra `git status --short`, mã và test liên quan. Đọc hướng dẫn module trước khi sửa. Đối chiếu kiểu dữ liệu, chữ ký, API và mã lỗi với [quy ước tích hợp](docs/quy-uoc-tich-hop.md).
+3. Ghi mã việc, kết quả cần thấy, người phụ trách, phạm vi file, phần phụ thuộc, người duyệt và tiêu chí nghiệm thu. Nếu một phần phụ thuộc chưa sẵn sàng, làm phần độc lập hoặc kiểm bằng fixture theo hợp đồng chung.
 
-## Phát triển và chạy kiểm thử
+## Sơ đồ repo và trách nhiệm
 
-Chạy `rg --files -g '*.md'` từ gốc để liệt kê các tài liệu Markdown. [README frontend](Khoa/src/frontend/README.md) có lệnh cài, chạy và build React. Ghi lệnh build và kiểm thử C++ vào [README backend](src/backend/README.md) khi có cấu hình thực thi.
+| Khu vực | Phạm vi |
+| --- | --- |
+| [`src/backend/`](src/backend/AGENTS.md) | Mô hình, bộ điều phối và HTTP dùng chung. CMake ở gốc ghép mã từ các workspace thành viên. |
+| [`Khoa/src/frontend/`](Khoa/src/frontend/AGENTS.md) | React, sơ đồ khu, biểu mẫu giữ chỗ và giao tiếp HTTP. |
+| [Huy](Huy/README.md), [Khoa](Khoa/README.md), [Thiện](Thiện/README.md), [Quân](Quân/README.md) | Theo thứ tự, tra mã và lưu/nạp, theo dõi hạn và frontend, nghiệp vụ vé, hàng chờ và CLI. Đặt mã C++ và test riêng trong `src/backend/` và `tests/` của workspace tương ứng. |
+| [`tests/`](tests/README.md), [`benchmarks/`](benchmarks/README.md) | Test qua nhiều module, fixture chung và quy ước đo hiệu năng. |
 
-## Kiến trúc và quy ước mã nguồn
+Giữ thay đổi đang có của đồng đội. Khi nhiều người cùng làm, chỉ định một người sửa mỗi file chung dễ xung đột như hợp đồng, entrypoint, cấu hình build hoặc lockfile. Khoa là đầu mối ghép bộ điều phối, HTTP và build chung cho luồng giữ vé trực tiếp. Khi hợp đồng thay đổi, phối hợp với người triển khai và người gọi, rồi cập nhật hợp đồng, fixture, mã gọi và test liên quan trong cùng đợt ghép.
 
-Tầng giao diện nhận lệnh và hiển thị kết quả. Tầng lõi DSA xử lý quy tắc giữ vé và danh sách chờ. Tầng lưu trữ đọc và ghi trạng thái dưới dạng JSON. Khi nạp trạng thái, tầng lõi dựng lại các chỉ mục trong bộ nhớ. Phân tích các đánh đổi trước khi chốt thiết kế và tự cài đặt ít nhất hai cấu trúc dữ liệu cốt lõi đã chọn.
+## Quy ước chung
 
-Dùng kiểu dữ liệu, chữ ký, giao diện HTTP và mã lỗi trong [quy ước tích hợp](src/backend/quy-uoc-tich-hop.md). Đặt tên tệp và hàm C++ nhất quán theo `snake_case`, kiểu dữ liệu theo `PascalCase`.
+- UI và CLI nhận thao tác và hiển thị kết quả. Lõi DSA xử lý nghiệp vụ. Tầng lưu trữ đọc và ghi JSON, lõi dựng lại các chỉ mục khi nạp. Phân tích đánh đổi và tự cài ít nhất hai cấu trúc dữ liệu cốt lõi.
+- Tệp và hàm C++ dùng `snake_case`, kiểu dùng `PascalCase`, tệp test dùng `test_*.cpp`. Đặt fixture nhỏ dùng chung trong `tests/` và giữ kết quả mong đợi nhất quán giữa các tầng.
+- Bám yêu cầu R1–R4 và các ca biên trong [kế hoạch kiểm thử](docs/ke-hoach-trien-khai-chi-tiet.md#5-kế-hoạch-kiểm-thử). Dùng đồng hồ giả lập cho ca hết hạn. Khi đo MC1 và MC2, so với quét tuyến tính ở 10.000 và 100.000 bản ghi giả lập.
 
-## Kiểm thử và duyệt thay đổi
+## Kiểm tra và bàn giao
 
-Đặt tên tệp kiểm thử C++ theo mẫu `test_*.cpp` và kiểm thử đủ R1–R4. Dùng đồng hồ giả lập để thử hai khu hết hạn cùng lúc, hủy lặp cùng mã, xác nhận đúng lúc hết hạn và lưu rồi nạp lại với thứ tự chờ giữ nguyên. Đo MC1 và MC2 so với cách quét tuyến tính ở hai mốc 10.000 và 100.000 bản ghi giữ vé giả lập.
+- Chạy lệnh build và CTest theo [README backend](src/backend/README.md#chạy-mốc-giữ-vé-trực-tiếp), hoặc build giao diện theo [README frontend](Khoa/src/frontend/README.md#chạy-lần-đầu), tùy phần thay đổi. Khi ghép, chạy lại ca bị ảnh hưởng trên cây mã đã ghép. Với thay đổi HTTP, thử một ca thành công và một ca lỗi qua luồng thật.
+- Ghi mã việc, commit hoặc phiên bản nếu có, file chính, lệnh và kết quả thực tế, phần đã chạy bằng fixture, phần đã chạy qua backend, phần chưa kiểm và người nhận. Đặt lệnh tái hiện trong README của module.
+- Viết tiêu đề commit ngắn, bắt đầu bằng động từ. PR nêu mã yêu cầu, thay đổi nghiệp vụ hoặc thiết kế và test đã chạy. Mỗi thành viên tự viết D1 và phần biện minh thiết kế trong D3. Khi dùng AI, ghi công cụ, mục đích, phần bị ảnh hưởng và cách kiểm chứng vào nhật ký cá nhân.
 
-Viết tiêu đề commit ngắn, bắt đầu bằng động từ, ví dụ `Kiểm thử hai khu hết hạn cùng lúc`. Trong pull request, nêu mã yêu cầu liên quan, thay đổi về nghiệp vụ hoặc thiết kế và các phép kiểm thử đã chạy. Gắn liên kết công việc nếu có. Mỗi thành viên chịu trách nhiệm phần cài đặt của mình, tự viết D1 và phần biện minh thiết kế trong D3.
+## Git
+
+- Khi người dùng duyệt đợt sửa repo, chạy các kiểm tra liên quan, commit phần đã duyệt và push trực tiếp lên `main` trong cùng đợt. Nếu người dùng yêu cầu giữ local, dừng trước bước push.
+- Giữ thay đổi của đồng đội. Khi có xung đột, đối chiếu ý định và test của cả hai phía rồi chạy lại các ca bị ảnh hưởng. Tránh `git reset`, `git clean` và force-push.
+- Sau khi push, xác nhận SHA của `main` trên remote trước khi bàn giao. Deploy và tạo tài nguyên mới cần yêu cầu riêng.
