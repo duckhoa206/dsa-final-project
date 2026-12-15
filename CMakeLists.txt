@@ -58,6 +58,10 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(test_binary_heap Khoa/tests/test_binary_heap.cpp)
+    target_link_libraries(test_binary_heap PRIVATE ticket_core)
+    add_test(NAME binary_heap COMMAND test_binary_heap)
+
     add_executable(test_direct_hold tests/test_direct_hold.cpp)
     target_link_libraries(test_direct_hold PRIVATE ticket_core)
     add_test(NAME direct_hold COMMAND test_direct_hold)
@@ -76,3 +80,6 @@ endif()
 
 add_executable(benchmark_lookup EXCLUDE_FROM_ALL Huy/do-hieu-nang/benchmark_lookup.cpp)
 target_link_libraries(benchmark_lookup PRIVATE ticket_core)
+
+add_executable(benchmark_expiry EXCLUDE_FROM_ALL Khoa/do-hieu-nang/benchmark_expiry.cpp)
+target_link_libraries(benchmark_expiry PRIVATE ticket_core)
