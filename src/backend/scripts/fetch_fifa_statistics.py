@@ -1,0 +1,437 @@
+#!/usr/bin/env python3
+# Tác giả: Phạm Đức Khoa
+# Id: 24149170
+# Lần truy cập cuối: 16/12/2026
+# Nội dung: Nhập số liệu và ảnh World Cup 2026 từ dữ liệu công khai của FIFA.
+
+"""Create the local FIFA bundle consumed by the SQLite importer."""
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+import re
+from tempfile import NamedTemporaryFile
+from urllib.error import URLError
+from urllib.parse import urlparse
+from urllib.request import Request, urlopen
+
+from tournament_overview import build_overview
+
+SEASON = "285023"
+SITE = "/en/tournaments/mens/worldcup/canadamexicousa2026/statistics"
+CONTENT = "https://cxm-api.fifa.com/fifaplusweb/api"
+DATA = f"https://fdh-api.fifa.com/v1/stats/season/{SEASON}"
+FIFA = "https://api.fifa.com/api/v3"
+DEFAULT_BUNDLE = Path(__file__).resolve().parents[1] / ".local/fifa/bundle.json"
+CATALOG_DATA = Path(__file__).resolve().parents[1] / "catalog_data"
+CALENDAR_URL = f"{FIFA}/calendar/matches?idCompetition=17&idSeason={SEASON}&count=200&language=en"
+FIXTURE_SOURCE = "https://github.com/openfootball/worldcup.json/blob/master/2026/worldcup.json"
+CALENDAR_STAGES = {
+    "First Stage": "Vòng bảng",
+    "Round of 32": "Vòng 32 đội",
+    "Round of 16": "Vòng 16 đội",
+    "Quarter-final": "Tứ kết",
+    "Semi-final": "Bán kết",
+    "Bronze final": "Tranh hạng ba",
+    "Final": "Chung kết",
+}
+GROUPS = {
+    "top_scorer": "Chiếc giày vàng",
+    "attack": "Tấn công",
+    "distribution": "Phân phối bóng",
+    "defending": "Phòng ngự",
+    "discipline": "Kỷ luật",
+    "goalkeeping": "Thủ môn",
+    "movement": "Di chuyển",
+    "physical": "Thể lực",
+}
+# FIFA CMS glossary label, its public FDH metric or a documented calculation,
+# and the display label for the Vietnamese statistics dashboard.
+GLOSSARY = {
+    "Goals": ("Goals", "Bàn thắng"),
+    "Assists": ("Assists", "Kiến tạo"),
+    "Minutes Played": ("TimePlayed", "Số phút thi đấu"),
+    "Attempts At Goal": ("AttemptAtGoal", "Cú sút"),
+    "Attempts On Target": ("AttemptAtGoalOnTarget", "Cú sút trúng đích"),
+    "Attempt At Goal On Target Acc (%)": ("shotAccuracy", "Tỷ lệ sút trúng đích (%)"),
+    "Attempt At Goal Conv. Rate (%)": ("shotConversion", "Tỷ lệ chuyển hóa cú sút (%)"),
+    "Attempt Ending Sequences": ("NumberOfShotEndingSequences", "Chuỗi bóng kết thúc bằng cú sút"),
+    "xG": ("XG", "Bàn thắng kỳ vọng (xG)"),
+    "xG Efficiency (%)": ("xgEfficiency", "Hiệu suất ghi bàn so với xG (%)"),
+    "Goals Conceded": ("GoalsConceded", "Bàn thua"),
+    "Corners": ("Corners", "Phạt góc"),
+    "Possession Control": ("possessionPercent", "Kiểm soát bóng (%)"),
+    "Passes": ("Passes", "Đường chuyền"),
+    "Passing Accuracy": ("passAccuracy", "Chuyền chính xác (%)"),
+    "Crosses": ("Crosses", "Quả tạt"),
+    "Crossing Accuracy": ("crossAccuracy", "Tạt bóng chính xác (%)"),
+    "Defensive Linebreaks Attempted": ("LinebreaksAttemptedDefensiveLine", "Lần tìm cách vượt tuyến phòng ngự"),
+    "Defensive Linebreaks Acc (%)": ("defensiveBreakAccuracy", "Vượt tuyến phòng ngự thành công (%)"),
+    "Switches of Play Completed": ("CompletedSwitchesOfPlay", "Đổi cánh thành công"),
+    "Switches of Play Attempted": ("AttemptedSwitchesOfPlay", "Lần tìm cách đổi cánh"),
+    "Switches of Play Acc (%)": ("switchAccuracy", "Đổi cánh thành công (%)"),
+    "Forced Turnovers": ("ForcedTurnovers", "Lần buộc đối thủ mất bóng"),
+    "Ball Recovery Time": ("BallRecoveryTime", "Thời gian thu hồi bóng (giây)"),
+    "Own Goals": ("OwnGoals", "Phản lưới nhà"),
+    "Defensive Pressures Applied": ("DefensivePressuresApplied", "Lần gây áp lực phòng ngự"),
+    "Defensive Pressures Directly Applied": ("DirectDefensivePressuresApplied", "Lần gây áp lực trực tiếp"),
+    "Fouls Against": ("FoulsAgainst", "Lỗi đã phạm"),
+    "Fouls For": ("FoulsFor", "Lỗi được hưởng"),
+    "Yellow Cards": ("YellowCards", "Thẻ vàng"),
+    "Red Cards": ("DirectRedCards", "Thẻ đỏ trực tiếp"),
+    "Indirect Red Cards": ("IndirectRedCards", "Thẻ đỏ do hai thẻ vàng"),
+    "Offsides": ("Offsides", "Việt vị"),
+    "Clean Sheets": ("CleanSheets", "Trận giữ sạch lưới"),
+    "Goalkeeper Goal Preventions": ("GoalkeeperSaves", "Pha cứu thua"),
+    "Goalkeeper Actions Inside the Penalty Area": ("GoalkeeperDefensiveActionsInsidePenaltyArea", "Pha phòng ngự trong vòng cấm"),
+    "Goalkeeper Actions Outside the Penalty Area": ("GoalkeeperDefensiveActionsOutsidePenaltyArea", "Pha phòng ngự ngoài vòng cấm"),
+    "Offers To Receive": ("OffersToReceiveTotal", "Lần di chuyển mở hướng nhận bóng"),
+    "Offers In Behind": ("OffersToReceiveInBehind", "Mở hướng nhận bóng sau hàng thủ"),
+    "Offers In Between": ("OffersToReceiveInBetween", "Mở hướng nhận bóng giữa các tuyến"),
+    "Offers In Front": ("OffersToReceiveInFront", "Mở hướng nhận bóng trước hàng thủ"),
+    "Offers Inside Team Shape": ("OffersToReceiveInside", "Mở hướng nhận bóng trong khối đội hình"),
+    "Offers Outside Team Shape": ("OffersToReceiveOutside", "Mở hướng nhận bóng ngoài khối đội hình"),
+    "Receptions In Behind": ("ReceptionsInBehind", "Lần nhận bóng sau hàng thủ"),
+    "Receptions Between Midfield And Defensive Line": ("ReceptionsBetweenMidfieldAndDefensiveLine", "Lần nhận bóng giữa tuyến giữa và hàng thủ"),
+    "Receptions Under Pressure": ("ReceptionsUnderPressure", "Lần nhận bóng dưới áp lực"),
+    "Player Involvements": ("NumberOfInvolvements", "Lượt tham gia tình huống"),
+    "Average Speed (km/h)": ("AvgSpeed", "Tốc độ trung bình (km/h)"),
+    "High Speed Running": ("SpeedRuns", "Lượt chạy tốc độ cao"),
+    "Sprints": ("Sprints", "Lượt bứt tốc"),
+    "Top Speed (km/h)": ("TopSpeed", "Tốc độ tối đa (km/h)"),
+    "Total Distance (km)": ("distanceKm", "Tổng quãng đường (km)"),
+}
+RATIOS = {
+    "shotAccuracy": ("AttemptAtGoalOnTarget", "AttemptAtGoal"),
+    "shotConversion": ("Goals", "AttemptAtGoal"),
+    "xgEfficiency": ("Goals", "XG"),
+    "passAccuracy": ("PassesCompleted", "Passes"),
+    "crossAccuracy": ("CrossesCompleted", "Crosses"),
+    "defensiveBreakAccuracy": ("LinebreaksAttemptedDefensiveLineCompleted", "LinebreaksAttemptedDefensiveLine"),
+    "switchAccuracy": ("CompletedSwitchesOfPlay", "AttemptedSwitchesOfPlay"),
+}
+# Additional public FDH fields related to the corresponding FIFA tab.
+EXTRAS = {
+    "attack": ("Goals", "PenaltiesScored", "Penalties", "AttemptAtGoalOffTarget",
+               "AttemptAtGoalBlocked", "AttemptAtGoalInsideThePenaltyArea", "AttemptAtGoalOutsideThePenaltyArea",
+               "HeadedAttemptAtGoal", "GoalsInsideThePenaltyArea", "GoalsOutsideThePenaltyArea",
+               "GoalsFromDirectFreeKicks"),
+    "distribution": ("PassesCompleted", "CrossesCompleted", "AttemptedBallProgressions",
+                     "CompletedBallProgressions", "LinebreaksAttempted", "LinebreaksAttemptedCompleted",
+                     "DirectFreeKicks", "IndirectFreeKicks", "ThrowIns"),
+    "defending": ("ForcedTurnovers", "AttemptAtGoalAgainstOnTarget", "CleanSheets"),
+    "discipline": ("RedCards", "FreeKicks"),
+    "goalkeeping": ("GoalkeeperSaves", "GoalkeeperSavesOnTarget", "GoalKicks"),
+    "movement": ("ReceivedOffersToReceive", "ReceptionsUnderDirectPressure", "ReceptionsUnderIndirectPressure",
+                 "ReceptionsUnderNoPressure", "NumberOfPossessionSequences"),
+    "physical": ("DistanceWalking", "DistanceJogging", "DistanceHighSpeedRunning",
+                 "DistanceHighSpeedSprinting", "DistanceLowSpeedSprinting", "MatchesPlayed", "TimePlayed"),
+}
+EXTRA_LABELS = {
+    "PenaltiesScored": "Bàn thắng từ phạt đền",
+    "Penalties": "Quả phạt đền",
+    "AttemptAtGoalOffTarget": "Cú sút chệch đích",
+    "AttemptAtGoalBlocked": "Cú sút bị chặn",
+    "AttemptAtGoalInsideThePenaltyArea": "Cú sút trong vòng cấm",
+    "AttemptAtGoalOutsideThePenaltyArea": "Cú sút ngoài vòng cấm",
+    "HeadedAttemptAtGoal": "Cú đánh đầu",
+    "GoalsInsideThePenaltyArea": "Bàn thắng trong vòng cấm",
+    "GoalsOutsideThePenaltyArea": "Bàn thắng ngoài vòng cấm",
+    "GoalsFromDirectFreeKicks": "Bàn thắng từ đá phạt trực tiếp",
+    "PassesCompleted": "Đường chuyền thành công",
+    "CrossesCompleted": "Quả tạt thành công",
+    "AttemptedBallProgressions": "Lần đưa bóng tiến lên",
+    "CompletedBallProgressions": "Lần đưa bóng tiến lên thành công",
+    "LinebreaksAttempted": "Lần tìm cách vượt tuyến",
+    "LinebreaksAttemptedCompleted": "Lần vượt tuyến thành công",
+    "DirectFreeKicks": "Quả đá phạt trực tiếp",
+    "IndirectFreeKicks": "Quả đá phạt gián tiếp",
+    "ThrowIns": "Quả ném biên",
+    "AttemptAtGoalAgainstOnTarget": "Cú sút trúng đích của đối phương",
+    "RedCards": "Tổng số thẻ đỏ",
+    "FreeKicks": "Quả đá phạt",
+    "GoalkeeperSavesOnTarget": "Pha cản cú sút trúng đích",
+    "GoalKicks": "Quả phát bóng",
+    "ReceivedOffersToReceive": "Lần nhận bóng từ tình huống mở hướng",
+    "ReceptionsUnderDirectPressure": "Lần nhận bóng dưới áp lực trực tiếp",
+    "ReceptionsUnderIndirectPressure": "Lần nhận bóng dưới áp lực gián tiếp",
+    "ReceptionsUnderNoPressure": "Lần nhận bóng không bị áp lực",
+    "NumberOfPossessionSequences": "Chuỗi kiểm soát bóng",
+    "DistanceWalking": "Quãng đường đi bộ (m)",
+    "DistanceJogging": "Quãng đường chạy nhẹ (m)",
+    "DistanceHighSpeedRunning": "Quãng đường chạy tốc độ cao (m)",
+    "DistanceHighSpeedSprinting": "Quãng đường bứt tốc cao (m)",
+    "DistanceLowSpeedSprinting": "Quãng đường bứt tốc thấp (m)",
+    "MatchesPlayed": "Số trận thi đấu",
+}
+IMAGE_HOSTS = {"api.fifa.com", "digitalhub.fifa.com", "img.fifa.com"}
+IMAGE_LIMIT = 12 * 1024 * 1024
+
+
+def write_file(path, body):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=path.parent, delete=False) as temp:
+        temp.write(body)
+    Path(temp.name).replace(path)
+
+
+def get_bytes(url, cache_path, offline, limit):
+    if cache_path.is_file():
+        return cache_path.read_bytes()
+    if offline:
+        raise FileNotFoundError(cache_path)
+    request = Request(url, headers={"User-Agent": "DSA230179-WorldCup-Statistics/1.0"})
+    with urlopen(request, timeout=15) as response:
+        body = response.read(limit + 1)
+    if not body or len(body) > limit:
+        raise ValueError(f"Unexpected download size: {url}")
+    return body
+
+
+def read_json(url, path, offline):
+    body = get_bytes(url, path, offline, IMAGE_LIMIT)
+    result = json.loads(body)
+    if not path.is_file():
+        write_file(path, body)
+    return result
+
+
+def tournament_overview(cache, offline):
+    local = {
+        name: json.loads((CATALOG_DATA / f"{name}.json").read_bytes())
+        for name in ("matches", "teams", "stadiums", "metrics")
+    }
+    calendar_path = cache / "calendar.json"
+    try:
+        calendar = json.loads(get_bytes(CALENDAR_URL, calendar_path, offline, IMAGE_LIMIT))
+    except (FileNotFoundError, URLError, TimeoutError) as error:
+        print(f"Lịch FIFA chưa tải được ({error}). Dùng lịch đã đối chiếu trong danh mục.")
+        return build_overview(local["matches"], len(local["stadiums"]), local["teams"], local["metrics"], FIXTURE_SOURCE)
+
+    matches = [
+        {
+            "number": match["MatchNumber"],
+            "stage": CALENDAR_STAGES[description(match["StageName"])],
+            "home_id": match["Home"]["IdCountry"],
+            "away_id": match["Away"]["IdCountry"],
+            "home_goals": match["HomeTeamScore"],
+            "away_goals": match["AwayTeamScore"],
+            "home_penalties": match["HomeTeamPenaltyScore"],
+            "away_penalties": match["AwayTeamPenaltyScore"],
+        }
+        for match in calendar["Results"]
+    ]
+    cities = {match["Stadium"]["IdCity"] for match in calendar["Results"]}
+    overview = build_overview(matches, len(cities), local["teams"], local["metrics"], CALENDAR_URL)
+    if not calendar_path.is_file():
+        write_file(calendar_path, json.dumps(calendar, ensure_ascii=False).encode())
+    return overview
+
+
+def dictionary(data):
+    """Use FDH primary entries when the same metric occurs in both channels."""
+    values = {}
+    for key, value, primary in data:
+        if primary or key not in values:
+            values[key] = value
+    for output, (numerator, denominator) in RATIOS.items():
+        divisor = values.get(denominator)
+        values[output] = 100 * values[numerator] / divisor if divisor and numerator in values else None
+    for output, metric, multiplier in (
+        ("possessionPercent", "Possession", 100),
+        ("distanceKm", "TotalDistance", 0.001),
+    ):
+        values[output] = values[metric] * multiplier if metric in values else None
+    return values
+
+
+def description(items):
+    return items[0]["Description"] if items else ""
+
+
+def roster(cache, offline, workers):
+    teams = read_json(
+        f"{FIFA}/competitions/teams/{SEASON}?language=en", cache / "teams.json", offline,
+    )["Results"]
+
+    def team_squad(team):
+        team_id = team["IdTeam"]
+        code = team["IdCountry"]
+        team_name = description(team["Name"])
+        flag_url = f"{FIFA}/picture/flags-sq-2/{code}"
+        rows = read_json(
+            f"{FIFA}/teams/{team_id}/squad?idCompetition=17&idSeason={SEASON}&language=en",
+            cache / "squad" / f"{team_id}.json", offline,
+        )["Players"]
+        shared = {"teamCode": code, "teamName": team_name, "flag": flag_url}
+        players = [{
+            **shared, "id": row["IdPlayer"], "name": description(row["PlayerName"]),
+            "photo": (row.get("PlayerPicture") or {}).get("PictureUrl"),
+            "jerseyNumber": row.get("JerseyNum"), "birthDate": (row.get("BirthDate") or "")[:10] or None,
+            "position": description(row.get("RealPositionLocalized")),
+        } for row in rows]
+        return {**shared, "id": team_id, "name": team_name}, players
+
+    with ThreadPoolExecutor(workers) as pool:
+        squads = list(pool.map(team_squad, teams))
+    return [team for team, _ in squads], [row for _, players in squads for row in players]
+
+
+def asset_format(body):
+    if body.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if body.startswith(b"\xff\xd8\xff"):
+        return "jpeg"
+    if body[:4] == b"RIFF" and body[8:12] == b"WEBP":
+        return "webp"
+    if body.startswith((b"GIF87a", b"GIF89a")):
+        return "gif"
+    raise ValueError("Unexpected image format")
+
+
+def collect_assets(urls, output, cache, options, image_module):
+    def save(url):
+        address = urlparse(url)
+        if address.scheme != "https" or address.hostname not in IMAGE_HOSTS:
+            return url, None, "unexpected asset URL"
+        path = cache / "assets" / (sha256(url.encode()).hexdigest() + ".body")
+        try:
+            body = get_bytes(url, path, options.offline, IMAGE_LIMIT)
+            kind = asset_format(body)
+            if not path.exists():
+                write_file(path, body)
+            if image_module and address.hostname == "digitalhub.fifa.com":
+                with image_module.open(BytesIO(body)) as picture:
+                    picture.thumbnail((256, 256))
+                    small = BytesIO()
+                    picture.save(small, format="WEBP", quality=84, method=3)
+                    body, kind = small.getvalue(), "webp"
+            key = sha256(body).hexdigest()
+            relative_path = f"assets/{key}.{kind}"
+            if not (output / relative_path).is_file():
+                write_file(output / relative_path, body)
+            return url, (key, {"path": relative_path, "source": url, "contentType": f"image/{kind}"}), None
+        except (OSError, ValueError) as error:
+            return url, None, str(error)
+
+    assets = {}
+    linked = {}
+    failures = []
+    with ThreadPoolExecutor(options.workers) as pool:
+        for index, (url, asset, error) in enumerate(pool.map(save, sorted(urls)), 1):
+            if asset:
+                key, metadata = asset
+                assets.setdefault(key, metadata)
+                linked[url] = key
+            else:
+                failures.append({"source": url, "error": error})
+            if index % 100 == 0:
+                print(f"Ảnh đã xử lý: {index}/{len(urls)}", flush=True)
+    return assets, linked, failures
+
+
+def make_groups(group_config, records, statistics, assets_by_url):
+    labels = {**EXTRA_LABELS, **{metric: label for metric, label in GLOSSARY.values()}}
+    available = {key for values in statistics.values() for key, value in values.items() if value is not None}
+    result = []
+    for group in group_config["stats"]:
+        group_id = group["mainStat"]
+        category = group_id.split("_", 1)[1]
+        columns = {}
+        for item in group.get("glossary", []):
+            match = re.match(r"__([^_]+)__", item.get("value", ""))
+            if not match:
+                continue
+            title = match[1]
+            key, label = GLOSSARY.get(title, (title, title))
+            columns[key] = {"key": key, "label": label}
+        for key in EXTRAS.get(category, ()):
+            if key in available and key not in columns:
+                columns[key] = {"key": key, "label": labels[key]}
+        rows = []
+        for record in records:
+            values = statistics.get(record["id"], {})
+            rows.append({
+                **record,
+                "flag": assets_by_url.get(record.get("flag")),
+                "photo": assets_by_url.get(record.get("photo")),
+                "values": {key: values.get(key) for key in columns},
+            })
+        if category == "top_scorer":
+            rows.sort(key=lambda row: (
+                -(row["values"].get("Goals") or 0), -(row["values"].get("Assists") or 0),
+                row["values"].get("TimePlayed") or 0, row["name"],
+            ))
+        elif columns:
+            first_column = next(iter(columns))
+            rows.sort(key=lambda row: (
+                row["values"][first_column] is None,
+                -(row["values"][first_column] or 0),
+                row["name"],
+            ))
+        result.append({
+            "id": group_id, "label": GROUPS.get(category, group["title"].strip()),
+            "columns": list(columns.values()), "rows": rows,
+        })
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=DEFAULT_BUNDLE, help="Path of bundle.json")
+    parser.add_argument("--cache-dir", type=Path, help="Use a separate cache for all FIFA responses")
+    parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--offline", action="store_true", help="Only read previously downloaded responses")
+    parser.add_argument("--full-size", action="store_true", help="Store the original player images")
+    parser.add_argument("--no-assets", action="store_true", help="Fetch statistics only for testing")
+    options = parser.parse_args()
+    if not 1 <= options.workers <= 24:
+        parser.error("--workers must be between 1 and 24")
+    image_module = None
+    if not options.no_assets and not options.full_size:
+        try:
+            from PIL import Image as image_module
+        except ImportError:
+            parser.error("Install Pillow with uv run --with pillow or pass --full-size")
+    cache = options.cache_dir or options.output.parent / "cache"
+    teams, players = roster(cache, options.offline, options.workers)
+    datasets = {}
+    for kind, records in (("team", teams), ("player", players)):
+        route = f"{SITE}/{kind}-statistics"
+        page = read_json(f"{CONTENT}/pages{route}", cache / f"{kind}-page.json", options.offline)
+        group_path = next(item["entryEndpoint"] for item in page["sections"] if item["entryType"] == "sectionTopPerformerGroup")
+        group = read_json(f"{CONTENT}{group_path}", cache / f"{kind}-group.json", options.offline)
+        if str(group["seasonId"]) != SEASON:
+            raise ValueError(f"FIFA season changed: {group['seasonId']}")
+        upstream = f"{DATA}/{kind}s.json"
+        values = read_json(upstream, cache / f"fdh-{kind}s.json", options.offline)
+        statistic_rows = {key: dictionary(entries) for key, entries in values.items()}
+        player_or_team_ids = {record["id"] for record in records}
+        unknown = sorted(statistic_rows.keys() - player_or_team_ids)
+        datasets[kind] = (route, upstream, records, group, statistic_rows, unknown)
+    urls = {record[field] for record in players + teams for field in ("photo", "flag") if record.get(field)}
+    assets, linked, failures = ({}, {}, []) if options.no_assets else collect_assets(
+        urls, options.output.parent, cache, options, image_module,
+    )
+    bundle = {
+        "datasets": {}, "assets": assets, "missingAssets": failures,
+        "overview": tournament_overview(cache, options.offline),
+    }
+    for kind, (route, upstream, records, group, stats, unknown) in datasets.items():
+        groups = make_groups(group, records, stats, linked)
+        bundle["datasets"][kind] = {
+            "source": f"https://www.fifa.com{route}",
+            "statisticsSource": upstream,
+            "unmatchedStatisticIds": unknown,
+            "groups": groups,
+        }
+        print(f"{kind}: {len(records)} bản ghi · {len(groups)} tab · {len(unknown)} mã chưa xác minh")
+    write_file(options.output, json.dumps(bundle, ensure_ascii=False, separators=(",", ":")).encode() + b"\n")
+    print(f"{len(assets)} asset khác nhau · {len(failures)} lỗi tải · {options.output}")
+
+
+if __name__ == "__main__":
+    main()

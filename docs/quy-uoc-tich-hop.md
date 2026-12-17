@@ -2,7 +2,7 @@
 
 [README chính](../README.md) · [Mã dùng chung](../src/backend/README.md) · [Kiểm thử tích hợp](../tests/README.md)
 
-**Toàn bộ backend viết bằng C++**, gồm lõi DSA, bộ điều phối, lớp HTTP và phần đọc/ghi JSON. React + Vite dùng cho frontend. Mỗi người cài và kiểm thử phần mình trong thư mục thành viên. Người tích hợp dùng trực tiếp các mô-đun tại đó. Khi đổi chữ ký hàm, kiểu dữ liệu hoặc mã lỗi, cập nhật quy ước này và báo cho người dùng phần đó.
+Lõi DSA, bộ điều phối và phần đọc/ghi JSON dùng C++17. Frontend React + Vite dùng TypeScript và CSS, gọi `/api` qua FastAPI. FastAPI chuyển tiếp tới lớp HTTP nội bộ Crow của lõi C++. Mỗi người cài và kiểm thử phần mình trong thư mục thành viên. Khi đổi chữ ký hàm, kiểu dữ liệu hoặc mã lỗi, cập nhật quy ước này và báo cho người dùng phần đó.
 
 ## Dữ liệu và nghiệp vụ chung
 
@@ -51,6 +51,8 @@ Các tên dưới đây là điểm nối cần khớp. Mỗi thành viên có t
 Mã lỗi chung gồm `INVALID_INPUT` (sai kiểu hoặc ngoài miền giá trị), `UNKNOWN_SECTION`, `HOLD_NOT_FOUND`, `CUSTOMER_ACTIVE`, `SECTION_FULL`, `SECTION_HAS_SPACE`, `INVALID_STATUS`, `HOLD_EXPIRED`, `CLOCK_BACKWARD`, `IO_ERROR` (lỗi đọc/ghi) và `INVALID_SNAPSHOT` (JSON sai hoặc trạng thái không hợp lệ). Kiểm tra tham số trước khi tra bản ghi. Với lệnh theo khu và khách, kiểm tra khu, rồi khách đang có lượt, rồi sức chứa. Xác nhận lượt đã hết hạn trả `HOLD_EXPIRED`. Trạng thái khác không hợp lệ trả `INVALID_STATUS`.
 
 ## Giao diện HTTP cho React
+
+Mốc hiện tại chạy qua FastAPI với `GET /api/sections`, `POST /api/holds` và `GET /api/holds/{hold_id}`. Các route này giữ nguyên mã trạng thái và JSON từ C++. Khi lõi không phản hồi, FastAPI trả `503 BACKEND_UNAVAILABLE`. Nếu phản hồi từ lõi có kiểu nội dung khác JSON, FastAPI trả `502 BACKEND_INVALID_RESPONSE`. Các thao tác còn lại trong bảng là hợp đồng cho các mốc tiếp theo.
 
 Phần frontend có thể dùng các đường dẫn dự kiến dưới đây để tạo dữ liệu mẫu. Khi tích hợp, lớp HTTP chuyển yêu cầu tới bộ điều phối và trả JSON có dạng `{ "ok": true, "code": "OK", "value": ... }`. Lỗi trả `ok: false`, mã nghiệp vụ trong `code` và `value: null`.
 
