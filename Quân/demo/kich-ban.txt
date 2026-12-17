@@ -1,0 +1,25 @@
+Kịch bản demo ~3 phút — hai khu, mỗi khu một vé.
+
+1. hold A an
+   → #1 HELD khu A hạn phút 5
+2. wait A binh
+   → #2 WAITING khu A
+3. hold B chi
+   → #3 HELD khu B hạn phút 5
+4. wait B dan
+   → #4 WAITING khu B
+5. wait A em
+   → #5 WAITING khu A (sau binh)
+6. next
+   → #1 (cùng hạn với #3, mã nhỏ hơn)
+7. cancel 1
+   → nhả A, cấp lại #2 binh HELD hạn phút 5
+   hàng A còn em (#5)
+   khu B không đổi
+8. clock 9
+   → #2 hết hạn, cấp lại #5 em hạn phút 14
+   → #3 hết hạn, cấp lại #4 dan hạn phút 14
+9. lookup 1
+   → vẫn tra được, CANCELLED
+10. cancel 5
+    → cấp không còn người chờ A, nhả khu A
