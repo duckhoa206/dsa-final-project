@@ -31,7 +31,7 @@ bool valid_hold(const Hold& hold, Minute now, HoldId next_id) {
 
 Outcome<bool> TicketService::save(const std::filesystem::path& path) const {
     Snapshot snapshot;
-    snapshot.waitlists = waitlists_;
+    snapshot.waitlists = waitlists_.snapshot();
     for (const auto& [id, section] : sections_) {
         snapshot.sections.emplace(id, section.capacity);
         snapshot.waitlists.try_emplace(id);
@@ -97,7 +97,7 @@ Outcome<bool> TicketService::load(const std::filesystem::path& path) {
     }
     if (!waiting_ids.empty()) return invalid;
 
-    restored.waitlists_ = std::move(snapshot.waitlists);
+    restored.waitlists_.replace(snapshot.waitlists);
     restored.current_minute_ = snapshot.current_minute;
     restored.hold_duration_ = snapshot.hold_duration;
     restored.next_id_ = snapshot.next_hold_id;

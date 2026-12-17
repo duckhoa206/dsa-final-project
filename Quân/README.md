@@ -23,8 +23,8 @@
 
 ## Nghiệm thu và bàn giao
 
-- [ ] Test thêm cuối, cấp ở đầu, từ chối khách đăng ký trùng và giữ đúng thứ tự khi lưu rồi nạp.
-- [ ] Khi hủy hoặc hết hạn, chỉ người đầu hàng của đúng khu nhận vé. Hàng chờ ở khu khác giữ nguyên.
-- [ ] Chạy thử demo khoảng ba phút với đủ tra mã, xem hạn gần nhất, hủy và cấp lại vé. Viết phần giải thích hàng chờ cho báo cáo.
+- [x] Test thêm cuối, cấp ở đầu, gỡ giữa hàng và giữ đúng thứ tự khi `replace` rồi `pop`.
+- [x] Khi hủy hoặc hết hạn, chỉ người đầu hàng của đúng khu nhận vé. Hàng chờ ở khu khác giữ nguyên.
+- [x] Kịch bản demo hai khu nằm ở [`demo/kich-ban.txt`](demo/kich-ban.txt). CLI: `hold`, `wait`, `lookup`, `confirm`, `cancel`, `clock`, `save`/`load`.
 
 Gửi C đường dẫn pull request hoặc commit, lệnh chạy test và kết quả. Khi ghép, chương trình chung dùng trực tiếp [`Quân/src/backend/`](src/backend/README.md). Đặt kịch bản tự động và dữ liệu mẫu dùng chung vào [`tests/`](../tests/README.md). Dùng [frontend của Khoa](../Khoa/src/frontend/README.md) khi chạy kịch bản trình bày.

@@ -23,6 +23,7 @@ add_library(ticket_core
     Huy/src/backend/luu_nap/snapshot.cpp
     Khoa/src/backend/theo_doi_han/expiry_index.cpp
     "Thiện/src/backend/nha_ve/hold_rules.cpp"
+    "Quân/src/backend/hang_cho/wait_queue.cpp"
 )
 target_include_directories(ticket_core PUBLIC
     src/backend
@@ -30,6 +31,7 @@ target_include_directories(ticket_core PUBLIC
     Huy/src/backend/luu_nap
     Khoa/src/backend/theo_doi_han
     "Thiện/src/backend/nha_ve"
+    "Quân/src/backend/hang_cho"
 )
 target_link_libraries(ticket_core PRIVATE nlohmann_json::nlohmann_json)
 
@@ -75,6 +77,17 @@ if(BUILD_TESTING)
     configure_file(Huy/tests/snapshot_v1.json snapshot-tests/snapshot_v1.json COPYONLY)
     add_test(NAME snapshot_roundtrip COMMAND test_snapshot)
     set_tests_properties(snapshot_roundtrip PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/snapshot-tests")
+
+    add_executable(test_wait_queue "Quân/tests/test_wait_queue.cpp")
+    target_link_libraries(test_wait_queue PRIVATE ticket_core)
+    add_test(NAME wait_queue COMMAND test_wait_queue)
+
+    add_executable(test_waitlist_release tests/test_waitlist_release.cpp)
+    target_link_libraries(test_waitlist_release PRIVATE ticket_core)
+    configure_file(tests/waitlist_fixture.json snapshot-tests/waitlist_fixture.json COPYONLY)
+    add_test(NAME waitlist_release COMMAND test_waitlist_release)
+    set_tests_properties(waitlist_release PROPERTIES
         WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/snapshot-tests")
 endif()
 

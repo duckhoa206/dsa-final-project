@@ -8,6 +8,9 @@ const char* hold_rejection(bool valid_input, bool customer_active, const int* av
     return nullptr;
 }
 
+#if 0
+// Bản nháp mô hình riêng của C; lõi dùng chung chỉ gọi hold_rejection.
+
 // ===================== Nhả vé và cập nhật sức chứa (phần của C) =====================
 
 namespace ticket {
@@ -69,3 +72,4 @@ Hold* TicketReleaser::release(Hold& ended, Time now) {
 }
 
 }  // namespace ticket
+#endif

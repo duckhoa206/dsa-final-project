@@ -31,3 +31,9 @@ struct Outcome {
     const char* code;
     std::optional<T> value;
 };
+
+struct Release {
+    Hold hold;
+    std::optional<std::string> freed_section_id;
+    std::optional<Hold> promoted;
+};

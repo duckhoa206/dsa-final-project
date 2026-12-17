@@ -4,6 +4,8 @@
 
 D phụ trách và C duyệt. Mã đăng ký chờ và cấp lại vé chính thức nằm ở đây.
 
+`WaitQueue` là hàng đợi FIFO từng khu: `std::list` giữ thứ tự đăng ký, `unordered_map<hold_id, iterator>` để `remove` O(1). `add` thêm cuối, `pop_next` lấy đầu hàng đúng khu, `replace`/`snapshot` khớp JSON của A.
+
 1. Thống nhất với [C](../../../../Thiện/src/backend/nha_ve/README.md) cách nhận vé vừa nhả và với [A](../../../../Huy/src/backend/luu_nap/README.md) trường lưu thứ tự đăng ký.
 2. Thử khách trùng, khu hết vé, hàng rỗng và hai khu cùng có chỗ. Kiểm tra người đến trước của đúng khu nhận vé và thứ tự giữ nguyên sau nạp.
 
