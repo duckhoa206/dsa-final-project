@@ -1,7 +1,15 @@
+/*
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 20/12/2026
+Nội dung: Bổ sung ca biên vào kiểm thử tích hợp hàng chờ của Nguyễn Hoàng Quân
+*/
+
 #include "ticket_service.hpp"
 
 #include <cstdlib>
 #include <iostream>
+#include <limits>
 #include <string_view>
 
 #define CHECK(condition) do { \
@@ -57,6 +65,37 @@ int main() {
     CHECK(demo.lookup(4)->section_id == "B");
     CHECK(demo.confirm(2).ok);
     CHECK(demo.lookup(2)->status == HoldStatus::CONFIRMED);
+    CHECK(demo.next_expiring()->hold_id == 4);
+    CHECK(std::string_view(demo.cancel(1).code) == "INVALID_STATUS");
+
+    auto tied = make_demo_service();
+    CHECK(tied.create_hold("B", "an").ok);
+    CHECK(tied.create_hold("A", "binh").ok);
+    CHECK(tied.join_waitlist("A", "chi").ok);
+    CHECK(tied.join_waitlist("B", "dung").ok);
+    CHECK(tied.next_expiring()->hold_id == 1);
+    const auto exact = tied.advance_clock(5);
+    CHECK(exact.ok && exact.value->size() == 2);
+    CHECK(exact.value->at(0).hold.hold_id == 1);
+    CHECK(exact.value->at(0).promoted->hold_id == 4);
+    CHECK(exact.value->at(1).hold.hold_id == 2);
+    CHECK(exact.value->at(1).promoted->hold_id == 3);
+    CHECK(tied.next_expiring()->hold_id == 3);
+    CHECK(std::string_view(tied.confirm(1).code) == "HOLD_EXPIRED");
+    CHECK(tied.advance_clock(5).value->empty());
+    CHECK(std::string_view(tied.advance_clock(4).code) == "CLOCK_BACKWARD");
+
+    auto range = make_demo_service();
+    CHECK(range.create_hold("A", "an").ok);
+    CHECK(range.join_waitlist("A", "binh").ok);
+    constexpr auto max_minute = std::numeric_limits<Minute>::max();
+    CHECK(std::string_view(range.advance_clock(max_minute).code) == "INVALID_INPUT");
+    CHECK(range.current_minute() == 0);
+    CHECK(range.next_expiring()->hold_id == 1);
+    CHECK(range.lookup(2)->status == HoldStatus::WAITING);
+    CHECK(range.cancel(2).ok);
+    CHECK(range.advance_clock(max_minute).ok);
+    CHECK(std::string_view(range.create_hold("B", "chi").code) == "INTERNAL_ERROR");
 
     std::cout << "OK: hủy, hết hạn và cấp lại đúng khu\n";
 }

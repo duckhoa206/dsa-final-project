@@ -1,4 +1,13 @@
+/*
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 20/12/2026
+Nội dung: Ghép quy tắc xác nhận, hủy và hết hạn của Nguyễn Ngọc Thiện vào lõi dùng chung
+*/
+
 #include "hold_rules.hpp"
+
+#include <utility>
 
 const char* hold_rejection(bool valid_input, bool customer_active, const int* available) {
     if (!valid_input) return "INVALID_INPUT";
@@ -6,6 +15,31 @@ const char* hold_rejection(bool valid_input, bool customer_active, const int* av
     if (customer_active) return "CUSTOMER_ACTIVE";
     if (*available == 0) return "SECTION_FULL";
     return nullptr;
+}
+
+Outcome<Hold> confirm_hold(const Hold& hold, Minute now) {
+    if (hold.status == HoldStatus::EXPIRED ||
+        (hold.status == HoldStatus::HELD && hold.expires_at && *hold.expires_at <= now)) {
+        return {false, "HOLD_EXPIRED", std::nullopt};
+    }
+    if (hold.status != HoldStatus::HELD || !hold.expires_at) {
+        return {false, "INVALID_STATUS", std::nullopt};
+    }
+    auto confirmed = hold;
+    confirmed.status = HoldStatus::CONFIRMED;
+    return {true, "OK", std::move(confirmed)};
+}
+
+Outcome<Hold> close_hold(const Hold& hold, Minute now, HoldStatus status) {
+    const bool holding = hold.status == HoldStatus::HELD && hold.expires_at.has_value();
+    const bool due = holding && *hold.expires_at <= now;
+    const bool can_cancel = status == HoldStatus::CANCELLED &&
+                            (hold.status == HoldStatus::WAITING || (holding && !due));
+    const bool can_expire = status == HoldStatus::EXPIRED && due;
+    if (!can_cancel && !can_expire) return {false, "INVALID_STATUS", std::nullopt};
+    auto closed = hold;
+    closed.status = status;
+    return {true, "OK", std::move(closed)};
 }
 
 #if 0

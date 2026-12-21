@@ -1,3 +1,10 @@
+/*
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 20/12/2026
+Nội dung: Kiểm thử lưu và nạp trạng thái giữ vé
+*/
+
 #include "snapshot.hpp"
 #include "ticket_service.hpp"
 
@@ -28,6 +35,20 @@ int main() {
     const std::filesystem::path bad = "invalid_snapshot.json";
     const auto original = read_snapshot(fixture);
     CHECK(original.ok && original.value->holds.size() == 8);
+
+    TicketService fine_clock(TicketService::ClockResolution::millisecond);
+    CHECK(fine_clock.load(fixture).ok);
+    CHECK(fine_clock.current_minute() == 7 * 60000);
+    CHECK(fine_clock.next_expiring()->expires_at == 10 * 60000);
+    CHECK(fine_clock.save(saved).ok);
+    CHECK(read_snapshot(saved).value->ticks_per_minute == 60000);
+    TicketService restored_minutes;
+    CHECK(restored_minutes.load(saved).ok);
+    CHECK(restored_minutes.current_minute() == 7);
+    for (const auto& expected : original.value->holds) {
+        const auto actual = restored_minutes.lookup(expected.hold_id);
+        CHECK(actual && same_hold(*actual, expected));
+    }
 
     auto service = make_demo_service();
     CHECK(service.create_hold("B", "previous").ok);

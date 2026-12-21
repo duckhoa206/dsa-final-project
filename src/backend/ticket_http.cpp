@@ -1,8 +1,8 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 16/12/2026
-Nội dung: Luồng giữ vé trực tiếp cho đồ án Cấu trúc dữ liệu và Giải thuật
+Lần truy cập cuối: 20/12/2026
+Nội dung: Giao diện HTTP cho hệ thống đặt vé sự kiện thể thao
 */
 
 #include "ticket_service.hpp"
@@ -10,10 +10,13 @@ Nội dung: Luồng giữ vé trực tiếp cho đồ án Cấu trúc dữ liệ
 #include <crow.h>
 
 #include <charconv>
+#include <chrono>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <iterator>
+#include <limits>
+#include <algorithm>
 #include <mutex>
 #include <string_view>
 #include <unordered_set>
@@ -51,11 +54,35 @@ crow::response reply(int status, const char* code, Json value = nullptr) {
     return response;
 }
 
-int hold_error_status(std::string_view code) {
+int error_status(std::string_view code) {
     if (code == "INVALID_INPUT") return 400;
-    if (code == "UNKNOWN_SECTION") return 404;
-    if (code == "CUSTOMER_ACTIVE" || code == "SECTION_FULL") return 409;
+    if (code == "UNKNOWN_SECTION" || code == "HOLD_NOT_FOUND") return 404;
+    if (code == "CUSTOMER_ACTIVE" || code == "SECTION_FULL" || code == "SECTION_HAS_SPACE" ||
+        code == "INVALID_STATUS" || code == "HOLD_EXPIRED" || code == "CLOCK_BACKWARD") return 409;
     return 500;
+}
+
+Json release_json(const Release& release) {
+    Json value;
+    value["hold"] = hold_json(release.hold);
+    value["freed_section_id"] = release.freed_section_id ? Json(*release.freed_section_id) : Json(nullptr);
+    value["promoted"] = release.promoted ? hold_json(*release.promoted) : Json(nullptr);
+    return value;
+}
+
+Json releases_json(const std::vector<Release>& releases) {
+    Json::list values;
+    for (const auto& release : releases) values.push_back(release_json(release));
+    return Json(std::move(values));
+}
+
+std::optional<std::int64_t> nonnegative_integer(std::string_view input) {
+    if (input.empty() || input.front() < '0' || input.front() > '9') return std::nullopt;
+    std::int64_t value = 0;
+    const auto end = input.data() + input.size();
+    const auto parsed = std::from_chars(input.data(), end, value);
+    if (parsed.ec != std::errc{} || parsed.ptr != end) return std::nullopt;
+    return value;
 }
 
 bool configure_demo_seats(TicketService& service, const char* path) {
@@ -96,7 +123,24 @@ int main(int argc, char* argv[]) {
         std::cerr << "Usage: ticket_http [demo-seats.json [snapshot.json]]\n";
         return 1;
     }
-    auto service = argc == 1 ? make_demo_service() : TicketService{};
+    using Clock = std::chrono::steady_clock;
+    using Milliseconds = std::chrono::milliseconds;
+    Milliseconds minute_length{};
+    if (const char* setting = std::getenv("TICKET_CLOCK_MS")) {
+        const auto value = nonnegative_integer(setting);
+        if (!value || *value < 1000 || *value > 60000) {
+            std::cerr << "Invalid TICKET_CLOCK_MS\n";
+            return 1;
+        }
+        minute_length = Milliseconds(*value);
+    }
+    const auto resolution = minute_length.count() > 0 ? TicketService::ClockResolution::millisecond
+                                                      : TicketService::ClockResolution::minute;
+    const auto ticks_per_minute = static_cast<Minute>(resolution);
+    TicketService service(resolution);
+    if (argc == 1 && (!service.configure_section("A", 1).ok || !service.configure_section("B", 1).ok)) {
+        return 1;
+    }
     if (argc >= 2 && !configure_demo_seats(service, argv[1])) {
         std::cerr << "Invalid demo seats file: " << argv[1] << '\n';
         return 1;
@@ -128,14 +172,61 @@ int main(int argc, char* argv[]) {
             return 1;
         }
     }
+    const auto initial_minute = service.current_minute();
+    const auto clock_start = Clock::now();
+    const auto elapsed = [&] {
+        return std::chrono::duration_cast<Milliseconds>(Clock::now() - clock_start);
+    };
+    auto saved_tick = initial_minute;
+    const auto synchronize_clock = [&] {
+        if (minute_length.count() == 0) return true;
+        const auto wall = elapsed();
+        const auto ticks = (wall / minute_length) * ticks_per_minute +
+                           (wall % minute_length).count() * ticks_per_minute / minute_length.count();
+        if (ticks > std::numeric_limits<Minute>::max() - initial_minute) return false;
+        const auto target = initial_minute + ticks;
+        if (target <= service.current_minute()) return true;
+        const auto next = service.next_expiring();
+        const bool due = next && *next->expires_at <= target;
+        if (snapshot.empty() || (!due && (!next || target - saved_tick < ticks_per_minute))) {
+            return service.advance_clock(target).ok;
+        }
+        auto pending = service;
+        if (!pending.advance_clock(target).ok || !pending.save(snapshot).ok) return false;
+        service = std::move(pending);
+        saved_tick = target;
+        return true;
+    };
+    const auto timed_hold_json = [&](const Hold& hold) {
+        auto value = hold_json(hold);
+        value["created_at"] = hold.created_at / ticks_per_minute;
+        if (hold.expires_at) {
+            value["expires_at"] = *hold.expires_at / ticks_per_minute +
+                                  (*hold.expires_at % ticks_per_minute != 0);
+        }
+        if (minute_length.count() > 0 && hold.status == HoldStatus::HELD && hold.expires_at) {
+            const auto remaining = *hold.expires_at - service.current_minute();
+            value["remaining_ms"] = (remaining / ticks_per_minute) * minute_length.count() +
+                (remaining % ticks_per_minute) * minute_length.count() / ticks_per_minute;
+        }
+        return value;
+    };
     std::mutex mutex;
     crow::SimpleApp app;
     app.exception_handler([](crow::response& response) {
         response = reply(500, "INTERNAL_ERROR");
     });
 
+    if (minute_length.count() > 0) {
+        app.tick(std::chrono::seconds(1), [&] {
+            std::lock_guard lock(mutex);
+            synchronize_clock();
+        });
+    }
+
     CROW_ROUTE(app, "/api/sections")([&] {
         std::lock_guard lock(mutex);
+        if (!synchronize_clock()) return reply(503, "SNAPSHOT_WRITE_FAILED");
         Json::list rows;
         for (const auto& section : service.sections()) {
             Json row;
@@ -145,13 +236,30 @@ int main(int argc, char* argv[]) {
             rows.push_back(std::move(row));
         }
         Json value;
-        value["current_minute"] = service.current_minute();
+        value["current_minute"] = service.current_minute() / ticks_per_minute;
         value["sections"] = std::move(rows);
         return reply(200, "OK", std::move(value));
     });
 
-    CROW_ROUTE(app, "/api/holds").methods(crow::HTTPMethod::Post)
-    ([&](const crow::request& request) {
+    const auto mutate = [&](const auto& action, int status, const auto& encode) {
+        std::lock_guard lock(mutex);
+        if (!synchronize_clock()) return reply(503, "SNAPSHOT_WRITE_FAILED");
+        // Publish the updated demo state only after the snapshot has been written.
+        std::optional<TicketService> pending;
+        if (!snapshot.empty()) pending.emplace(service);
+        auto& target = pending ? *pending : service;
+        const auto result = action(target);
+        if (!result.ok) return reply(error_status(result.code), result.code);
+        auto response = reply(status, result.code, encode(*result.value));
+        if (pending) {
+            if (!pending->save(snapshot).ok) return reply(503, "SNAPSHOT_WRITE_FAILED");
+            service = std::move(*pending);
+            saved_tick = service.current_minute();
+        }
+        return response;
+    };
+
+    const auto register_customer = [&](const crow::request& request, auto action) {
         const auto body = crow::json::load(request.body);
         using Type = crow::json::type;
         if (!body || body.t() != Type::Object || !body.has("section_id") ||
@@ -159,32 +267,71 @@ int main(int argc, char* argv[]) {
             body["customer_id"].t() != Type::String) {
             return reply(400, "INVALID_INPUT");
         }
-        std::lock_guard lock(mutex);
-        // Publish the updated demo state only after the snapshot has been written.
-        std::optional<TicketService> pending;
-        if (!snapshot.empty()) pending.emplace(service);
-        auto& target = pending ? *pending : service;
-        const auto result = target.create_hold(std::string(body["section_id"].s()),
-                                               std::string(body["customer_id"].s()));
-        if (!result.ok) return reply(hold_error_status(result.code), result.code);
-        if (pending) {
-            if (!pending->save(snapshot).ok) return reply(503, "SNAPSHOT_WRITE_FAILED");
-            service = std::move(*pending);
-        }
-        return reply(201, result.code, hold_json(*result.value));
+        return mutate([&](TicketService& target) {
+            return (target.*action)(std::string(body["section_id"].s()),
+                                    std::string(body["customer_id"].s()));
+        }, 201, timed_hold_json);
+    };
+
+    CROW_ROUTE(app, "/api/holds").methods(crow::HTTPMethod::Post)
+    ([&](const crow::request& request) {
+        return register_customer(request, &TicketService::create_hold);
+    });
+    CROW_ROUTE(app, "/api/waitlist").methods(crow::HTTPMethod::Post)
+    ([&](const crow::request& request) {
+        return register_customer(request, &TicketService::join_waitlist);
     });
 
     CROW_ROUTE(app, "/api/holds/<string>")([&](const std::string& input) {
-        HoldId id = 0;
-        const auto end = input.data() + input.size();
-        const auto result = std::from_chars(input.data(), end, id);
-        if (result.ec != std::errc{} || result.ptr != end || id <= 0) {
+        const auto id = nonnegative_integer(input);
+        if (!id || *id == 0) return reply(400, "INVALID_INPUT");
+        std::lock_guard lock(mutex);
+        if (!synchronize_clock()) return reply(503, "SNAPSHOT_WRITE_FAILED");
+        const auto hold = service.lookup(*id);
+        if (!hold) return reply(404, "HOLD_NOT_FOUND");
+        return reply(200, "OK", timed_hold_json(*hold));
+    });
+
+    const auto update_hold = [&](const std::string& input, auto action, const auto& encode) {
+        const auto id = nonnegative_integer(input);
+        if (!id || *id == 0) return reply(400, "INVALID_INPUT");
+        return mutate([&](TicketService& target) {
+            return (target.*action)(*id);
+        }, 200, encode);
+    };
+
+    CROW_ROUTE(app, "/api/holds/<string>/confirm").methods(crow::HTTPMethod::Post)
+    ([&](const std::string& input) {
+        return update_hold(input, &TicketService::confirm, timed_hold_json);
+    });
+    CROW_ROUTE(app, "/api/holds/<string>/cancel").methods(crow::HTTPMethod::Post)
+    ([&](const std::string& input) {
+        return update_hold(input, &TicketService::cancel, [&](const Release& release) {
+            auto value = release_json(release);
+            value["hold"] = timed_hold_json(release.hold);
+            if (release.promoted) value["promoted"] = timed_hold_json(*release.promoted);
+            return value;
+        });
+    });
+    CROW_ROUTE(app, "/api/next-expiring")([&] {
+        std::lock_guard lock(mutex);
+        if (!synchronize_clock()) return reply(503, "SNAPSHOT_WRITE_FAILED");
+        const auto hold = service.next_expiring();
+        return reply(200, "OK", hold ? timed_hold_json(*hold) : Json(nullptr));
+    });
+    CROW_ROUTE(app, "/api/clock/advance").methods(crow::HTTPMethod::Post)
+    ([&](const crow::request& request) {
+        if (minute_length.count() > 0) return reply(409, "CLOCK_AUTOMATIC");
+        const auto body = crow::json::load(request.body);
+        if (!body || body.t() != crow::json::type::Object || !body.has("to_minute") ||
+            body["to_minute"].t() != crow::json::type::Number) {
             return reply(400, "INVALID_INPUT");
         }
-        std::lock_guard lock(mutex);
-        const auto hold = service.lookup(id);
-        if (!hold) return reply(404, "HOLD_NOT_FOUND");
-        return reply(200, "OK", hold_json(*hold));
+        const auto minute = nonnegative_integer(static_cast<std::string>(body["to_minute"]));
+        if (!minute) return reply(400, "INVALID_INPUT");
+        return mutate([&](TicketService& target) {
+            return target.advance_clock(*minute);
+        }, 200, releases_json);
     });
 
     app.bindaddr("127.0.0.1").port(port).run();

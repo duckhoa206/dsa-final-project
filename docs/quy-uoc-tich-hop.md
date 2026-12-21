@@ -52,9 +52,9 @@ Mã lỗi chung gồm `INVALID_INPUT` (sai kiểu hoặc ngoài miền giá tr�
 
 ## Giao diện HTTP cho React
 
-Mốc hiện tại chạy qua FastAPI với `GET /api/sections`, `POST /api/holds` và `GET /api/holds/{hold_id}`. Các route này giữ nguyên mã trạng thái và JSON từ C++. Khi lõi không phản hồi, FastAPI trả `503 BACKEND_UNAVAILABLE`. Nếu phản hồi từ lõi có kiểu nội dung khác JSON, FastAPI trả `502 BACKEND_INVALID_RESPONSE`. Các thao tác còn lại trong bảng là hợp đồng cho các mốc tiếp theo.
+FastAPI giữ mã trạng thái và JSON từ C++. Khi lõi không phản hồi, FastAPI trả `503 BACKEND_UNAVAILABLE`. Nếu phản hồi từ lõi có kiểu nội dung khác JSON, FastAPI trả `502 BACKEND_INVALID_RESPONSE`.
 
-Phần frontend có thể dùng các đường dẫn dự kiến dưới đây để tạo dữ liệu mẫu. Khi tích hợp, lớp HTTP chuyển yêu cầu tới bộ điều phối và trả JSON có dạng `{ "ok": true, "code": "OK", "value": ... }`. Lỗi trả `ok: false`, mã nghiệp vụ trong `code` và `value: null`.
+Lớp HTTP chuyển yêu cầu tới bộ điều phối và trả JSON dạng `{ "ok": true, "code": "OK", "value": ... }`. Lỗi trả `ok: false`, mã nghiệp vụ trong `code` và `value: null`.
 
 | Yêu cầu                             | Dữ liệu gửi                  | `value` khi thành công                                                                  |
 | ------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -64,8 +64,10 @@ Phần frontend có thể dùng các đường dẫn dự kiến dưới đây �
 | `GET /api/holds/{hold_id}`          | Mã trên URL.                  | Bản ghi lượt theo mã.                                                                   |
 | `POST /api/holds/{hold_id}/confirm` | Mã trên URL.                  | Bản ghi sau xác nhận.                                                                    |
 | `POST /api/holds/{hold_id}/cancel`  | Mã trên URL.                  | `Release`, có thể có lượt vừa được cấp lại.                                    |
+| `GET /api/next-expiring`           | —                             | Lượt đang giữ gần hết hạn nhất, hoặc `null` khi heap rỗng.                     |
+| `POST /api/clock/advance`           | `{ to_minute }` với phút nguyên không âm. | Mảng `Release` theo thứ tự hạn rồi mã, hoặc `[]` khi chưa có lượt đến hạn. |
 
-Đọc hoặc cập nhật thành công dùng HTTP 200, tạo bản ghi dùng 201. Đầu vào sai dùng 400, khu hoặc mã không tồn tại dùng 404, xung đột sức chứa hay trạng thái dùng 409, lỗi máy chủ dùng 500. Giữ giờ mô phỏng và trạng thái vé ở backend.
+Đọc hoặc cập nhật thành công dùng HTTP 200, tạo bản ghi dùng 201. Đầu vào sai dùng 400, khu hoặc mã không tồn tại dùng 404, xung đột sức chứa, trạng thái hay mốc lùi dùng 409, lỗi máy chủ dùng 500. Nếu hạn cấp lại từ phút yêu cầu vượt miền số nguyên, trả `400 INVALID_INPUT` và giữ nguyên trạng thái. Khi chạy với snapshot, mọi cập nhật chỉ có hiệu lực sau khi lưu thành công. Lỗi ghi trả `503 SNAPSHOT_WRITE_FAILED`.
 
 ## Lưu và nạp JSON
 
@@ -87,6 +89,10 @@ Tệp UTF-8 dùng các khóa sau. Các phần tử trong `holds` là bản ghi `
 ```
 
 Core từ chối phiên bản lạ, mã trùng, khu không có trong cấu hình, khách có nhiều lượt hoạt động, sức chứa bị vượt, lượt đang giữ đã đến hạn và hàng chờ không khớp với bản ghi. `next_hold_id` phải lớn hơn mọi mã đã cấp.
+
+## Đồng hồ của bản web
+
+HTTP giữ trường phút logic như hợp đồng cũ. Khi chạy tự động, Crow dùng độ phân giải mili giây và trả thêm `remaining_ms` khi tạo hoặc tra lượt đang giữ. Snapshot của chế độ tự động có `ticks_per_minute`, mặc định là 1 khi đọc dữ liệu cũ. Chọn ghế còn trống gọi `POST /api/holds` ngay và dùng mã khách demo riêng cho lần chọn đó. Crow vẫn xử lý hủy, hết hạn, xác nhận và cấp lại theo hợp đồng chung. Trong chế độ tự động, `POST /api/clock/advance` trả `409 CLOCK_AUTOMATIC`. Chế độ điều khiển thủ công vẫn hỗ trợ CLI và kiểm thử nghiệp vụ.
 
 ## Kiểm tra khi ghép
 

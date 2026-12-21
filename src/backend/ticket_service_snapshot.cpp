@@ -1,8 +1,16 @@
+/*
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 20/12/2026
+Nội dung: Lưu nạp và đổi độ phân giải thời gian của lượt giữ vé
+*/
+
 #include "ticket_service.hpp"
 
 #include "snapshot.hpp"
 
 #include <algorithm>
+#include <limits>
 #include <utility>
 
 namespace {
@@ -27,6 +35,19 @@ bool valid_hold(const Hold& hold, Minute now, HoldId next_id) {
     }
     return false;
 }
+
+// Read legacy minute snapshots and preserve finer time units when used by Crow.
+std::optional<Minute> rescale(Minute value, Minute from, Minute to, bool round_up = false) {
+    if (value < 0) return std::nullopt;
+    if (from < to) {
+        const auto factor = to / from;
+        if (value > std::numeric_limits<Minute>::max() / factor) return std::nullopt;
+        return value * factor;
+    }
+    const auto factor = from / to;
+    return value / factor + (round_up && value % factor != 0);
+}
+
 }
 
 Outcome<bool> TicketService::save(const std::filesystem::path& path) const {
@@ -37,6 +58,7 @@ Outcome<bool> TicketService::save(const std::filesystem::path& path) const {
         snapshot.waitlists.try_emplace(id);
     }
     snapshot.current_minute = current_minute_;
+    snapshot.ticks_per_minute = ticks_per_minute_;
     snapshot.hold_duration = hold_duration_;
     snapshot.next_hold_id = next_id_;
     snapshot.holds = holds_.records();
@@ -56,7 +78,13 @@ Outcome<bool> TicketService::load(const std::filesystem::path& path) {
         return invalid;
     }
 
-    TicketService restored;
+    if (snapshot.ticks_per_minute != 1 &&
+        snapshot.ticks_per_minute != static_cast<Minute>(ClockResolution::millisecond)) return invalid;
+    const auto now = rescale(snapshot.current_minute, snapshot.ticks_per_minute, ticks_per_minute_);
+    const auto duration = rescale(snapshot.hold_duration, snapshot.ticks_per_minute, ticks_per_minute_, true);
+    if (!now || !duration) return invalid;
+
+    TicketService restored(static_cast<ClockResolution>(ticks_per_minute_));
     for (const auto& [id, capacity] : snapshot.sections) {
         if (!restored.configure_section(id, capacity).ok || !restored.sections_.count(id)) {
             return invalid;
@@ -65,13 +93,23 @@ Outcome<bool> TicketService::load(const std::filesystem::path& path) {
 
     std::unordered_set<HoldId> waiting_ids;
     std::unordered_set<HoldId> seen_ids;
-    for (const auto& hold : snapshot.holds) {
+    for (auto hold : snapshot.holds) {
         auto section = restored.sections_.find(hold.section_id);
         if (section == restored.sections_.end() || !valid_hold(hold, snapshot.current_minute,
                                                                snapshot.next_hold_id) ||
             !seen_ids.insert(hold.hold_id).second) {
             return invalid;
         }
+        const auto created = rescale(hold.created_at, snapshot.ticks_per_minute, ticks_per_minute_);
+        if (!created) return invalid;
+        hold.created_at = *created;
+        if (hold.expires_at) {
+            const auto expires = rescale(*hold.expires_at, snapshot.ticks_per_minute, ticks_per_minute_,
+                                         hold.status != HoldStatus::EXPIRED);
+            if (!expires) return invalid;
+            hold.expires_at = *expires;
+        }
+        if (!valid_hold(hold, *now, snapshot.next_hold_id)) return invalid;
         const bool waiting = hold.status == HoldStatus::WAITING;
         const bool held = hold.status == HoldStatus::HELD;
         const bool occupies_seat = held || hold.status == HoldStatus::CONFIRMED;
@@ -98,8 +136,8 @@ Outcome<bool> TicketService::load(const std::filesystem::path& path) {
     if (!waiting_ids.empty()) return invalid;
 
     restored.waitlists_.replace(snapshot.waitlists);
-    restored.current_minute_ = snapshot.current_minute;
-    restored.hold_duration_ = snapshot.hold_duration;
+    restored.current_minute_ = *now;
+    restored.hold_duration_ = *duration;
     restored.next_id_ = snapshot.next_hold_id;
     *this = std::move(restored);
     return {true, "OK", std::nullopt};

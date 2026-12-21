@@ -1,3 +1,10 @@
+/*
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 20/12/2026
+Nội dung: Dữ liệu lưu phiên đặt vé cùng độ phân giải đồng hồ
+*/
+
 #pragma once
 
 #include "hold.hpp"
@@ -8,6 +15,7 @@
 
 struct Snapshot {
     int version = 1;
+    Minute ticks_per_minute = 1;
     std::map<std::string, int> sections;
     Minute current_minute = 0;
     Minute hold_duration = 5;

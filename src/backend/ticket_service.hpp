@@ -1,7 +1,7 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 14/12/2026
+Lần truy cập cuối: 20/12/2026
 Nội dung: Luồng giữ vé trực tiếp cho đồ án Cấu trúc dữ liệu và Giải thuật
 */
 
@@ -24,6 +24,11 @@ struct Section {
 
 class TicketService {
 public:
+    enum class ClockResolution : Minute { minute = 1, millisecond = 60000 };
+
+    explicit TicketService(ClockResolution resolution = ClockResolution::minute)
+        : ticks_per_minute_(static_cast<Minute>(resolution)), hold_duration_(5 * ticks_per_minute_) {}
+
     Outcome<bool> configure_section(std::string section_id, int capacity);
     Outcome<Hold> create_hold(std::string section_id, std::string customer_id);
     Outcome<Hold> join_waitlist(std::string section_id, std::string customer_id);
@@ -40,7 +45,7 @@ public:
 private:
     Outcome<Hold> start_hold(Hold hold, int& available);
     std::optional<Hold> promote(const std::string& section_id, Minute now);
-    Release close_held(Hold hold, HoldStatus status, Minute now);
+    Release release_held(Hold closed, Minute now);
 
     std::map<std::string, Section> sections_;
     WaitQueue waitlists_;
@@ -49,7 +54,8 @@ private:
     ExpiryIndex expiry_;
     HoldId next_id_ = 1;
     Minute current_minute_ = 0;
-    Minute hold_duration_ = 5;
+    Minute ticks_per_minute_;
+    Minute hold_duration_;
 };
 
 TicketService make_demo_service();

@@ -1,3 +1,10 @@
+/*
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 20/12/2026
+Nội dung: Đọc và ghi snapshot giữ vé
+*/
+
 #include "snapshot.hpp"
 
 #include <nlohmann/json.hpp>
@@ -75,6 +82,9 @@ Snapshot decode(const std::string& bytes) {
     });
     Snapshot result;
     result.version = read_integer<int>(root.at("version"));
+    if (root.contains("ticks_per_minute")) {
+        result.ticks_per_minute = read_integer<Minute>(root.at("ticks_per_minute"));
+    }
     result.current_minute = read_integer<Minute>(root.at("current_minute"));
     result.hold_duration = read_integer<Minute>(root.at("hold_duration"));
     result.next_hold_id = read_integer<HoldId>(root.at("next_hold_id"));
@@ -147,11 +157,12 @@ Outcome<bool> write_snapshot(const std::filesystem::path& path, const Snapshot& 
     try {
         auto holds = Json::array();
         for (const auto& hold : snapshot.holds) holds.push_back(write_hold(hold));
-        const Json root = {{"version", snapshot.version}, {"sections", snapshot.sections},
+        Json root = {{"version", snapshot.version}, {"sections", snapshot.sections},
                            {"current_minute", snapshot.current_minute},
                            {"hold_duration", snapshot.hold_duration},
                            {"next_hold_id", snapshot.next_hold_id}, {"holds", std::move(holds)},
                            {"waitlists", snapshot.waitlists}};
+        if (snapshot.ticks_per_minute != 1) root["ticks_per_minute"] = snapshot.ticks_per_minute;
         bytes = root.dump(2);
     } catch (const Json::exception&) {
         return {false, "INVALID_SNAPSHOT", std::nullopt};

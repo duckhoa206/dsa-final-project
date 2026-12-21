@@ -125,6 +125,35 @@ async def create_hold(request: Request) -> Response:
 
 @app.get("/api/holds/{hold_id}")
 async def get_hold(hold_id: str, request: Request) -> Response:
+    return await call_hold(request, hold_id)
+
+
+async def call_hold(request: Request, hold_id: str, action: str = "") -> Response:
     if not (hold_id.isascii() and hold_id.isdecimal() and hold_id.strip("0")):
         return api_error(400, "INVALID_INPUT")
-    return await call_core(request, f"/api/holds/{hold_id}")
+    return await call_core(request, f"/api/holds/{hold_id}{action}")
+
+
+@app.post("/api/waitlist", status_code=201)
+async def join_waitlist(request: Request) -> Response:
+    return await call_core(request, "/api/waitlist")
+
+
+@app.post("/api/holds/{hold_id}/confirm")
+async def confirm_hold(hold_id: str, request: Request) -> Response:
+    return await call_hold(request, hold_id, "/confirm")
+
+
+@app.post("/api/holds/{hold_id}/cancel")
+async def cancel_hold(hold_id: str, request: Request) -> Response:
+    return await call_hold(request, hold_id, "/cancel")
+
+
+@app.get("/api/next-expiring")
+async def next_expiring(request: Request) -> Response:
+    return await call_core(request, "/api/next-expiring")
+
+
+@app.post("/api/clock/advance")
+async def advance_clock(request: Request) -> Response:
+    return await call_core(request, "/api/clock/advance")

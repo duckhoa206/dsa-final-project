@@ -1,7 +1,7 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 14/12/2026
+Lần truy cập cuối: 20/12/2026
 Nội dung: Luồng giữ vé trực tiếp cho đồ án Cấu trúc dữ liệu và Giải thuật
 */
 
@@ -37,8 +37,7 @@ Outcome<bool> TicketService::configure_section(std::string section_id, int capac
 }
 
 Outcome<Hold> TicketService::start_hold(Hold hold, int& available) {
-    if (next_id_ == std::numeric_limits<HoldId>::max() ||
-        current_minute_ > std::numeric_limits<Minute>::max() - hold_duration_) {
+    if (next_id_ == std::numeric_limits<HoldId>::max()) {
         return {false, "INTERNAL_ERROR", std::nullopt};
     }
     const auto customer = active_customers_.insert(hold.customer_id).first;
@@ -65,6 +64,9 @@ Outcome<Hold> TicketService::create_hold(std::string section_id, std::string cus
                                             available);
     if (rejection) return {false, rejection, std::nullopt};
 
+    if (current_minute_ > std::numeric_limits<Minute>::max() - hold_duration_) {
+        return {false, "INTERNAL_ERROR", std::nullopt};
+    }
     Hold hold{next_id_, std::move(section_id), std::move(customer_id), current_minute_,
               current_minute_ + hold_duration_, HoldStatus::HELD};
     return start_hold(std::move(hold), *available);
@@ -103,10 +105,6 @@ std::optional<Hold> TicketService::promote(const std::string& section_id, Minute
     const auto next = waitlists_.pop_next(section_id);
     if (!next) return std::nullopt;
     auto hold = *holds_.get(*next);
-    if (now > std::numeric_limits<Minute>::max() - hold_duration_) {
-        waitlists_.add(section_id, *next);
-        return std::nullopt;
-    }
     hold.status = HoldStatus::HELD;
     hold.expires_at = now + hold_duration_;
     holds_.put(hold);
@@ -114,9 +112,8 @@ std::optional<Hold> TicketService::promote(const std::string& section_id, Minute
     return hold;
 }
 
-Release TicketService::close_held(Hold hold, HoldStatus status, Minute now) {
+Release TicketService::release_held(Hold hold, Minute now) {
     expiry_.remove(hold.hold_id);
-    hold.status = status;
     holds_.put(hold);
     active_customers_.erase(hold.customer_id);
     auto promoted = promote(hold.section_id, now);
@@ -129,13 +126,11 @@ Outcome<Hold> TicketService::confirm(HoldId hold_id) {
     if (hold_id <= 0) return {false, "INVALID_INPUT", std::nullopt};
     auto hold = holds_.get(hold_id);
     if (!hold) return {false, "HOLD_NOT_FOUND", std::nullopt};
-    if (hold->status != HoldStatus::HELD) return {false, "INVALID_STATUS", std::nullopt};
-    if (*hold->expires_at <= current_minute_) return {false, "HOLD_EXPIRED", std::nullopt};
-
-    expiry_.remove(hold->hold_id);
-    hold->status = HoldStatus::CONFIRMED;
-    holds_.put(*hold);
-    return {true, "OK", std::move(hold)};
+    auto confirmed = confirm_hold(*hold, current_minute_);
+    if (!confirmed.ok) return confirmed;
+    expiry_.remove(hold_id);
+    holds_.put(*confirmed.value);
+    return confirmed;
 }
 
 Outcome<Release> TicketService::cancel(HoldId hold_id) {
@@ -143,26 +138,42 @@ Outcome<Release> TicketService::cancel(HoldId hold_id) {
     auto hold = holds_.get(hold_id);
     if (!hold) return {false, "HOLD_NOT_FOUND", std::nullopt};
 
+    auto closed = close_hold(*hold, current_minute_, HoldStatus::CANCELLED);
+    if (!closed.ok) return {false, closed.code, std::nullopt};
     if (hold->status == HoldStatus::WAITING) {
         waitlists_.remove(hold->section_id, hold->hold_id);
-        hold->status = HoldStatus::CANCELLED;
-        holds_.put(*hold);
+        holds_.put(*closed.value);
         active_customers_.erase(hold->customer_id);
-        return {true, "OK", Release{std::move(*hold), std::nullopt, std::nullopt}};
+        return {true, "OK", Release{std::move(*closed.value), std::nullopt, std::nullopt}};
     }
-    if (hold->status != HoldStatus::HELD || *hold->expires_at <= current_minute_) {
-        return {false, "INVALID_STATUS", std::nullopt};
+    if (current_minute_ > std::numeric_limits<Minute>::max() - hold_duration_) {
+        const auto queues = waitlists_.snapshot();
+        const auto queue = queues.find(hold->section_id);
+        if (queue != queues.end() && !queue->second.empty()) {
+            return {false, "INVALID_INPUT", std::nullopt};
+        }
     }
-    return {true, "OK", close_held(std::move(*hold), HoldStatus::CANCELLED, current_minute_)};
+    return {true, "OK", release_held(std::move(*closed.value), current_minute_)};
 }
 
 Outcome<std::vector<Release>> TicketService::advance_clock(Minute to_minute) {
     if (to_minute < current_minute_) return {false, "CLOCK_BACKWARD", std::nullopt};
+    if (to_minute > std::numeric_limits<Minute>::max() - hold_duration_) {
+        const auto queues = waitlists_.snapshot();
+        auto pending_expiries = expiry_;
+        for (const auto id : pending_expiries.pop_due(to_minute)) {
+            const auto queue = queues.find(holds_.get(id)->section_id);
+            if (queue != queues.end() && !queue->second.empty()) {
+                return {false, "INVALID_INPUT", std::nullopt};
+            }
+        }
+    }
     std::vector<Release> releases;
     for (const auto id : expiry_.pop_due(to_minute)) {
         auto hold = holds_.get(id);
-        if (!hold || hold->status != HoldStatus::HELD) continue;
-        releases.push_back(close_held(std::move(*hold), HoldStatus::EXPIRED, to_minute));
+        if (!hold) continue;
+        auto closed = close_hold(*hold, to_minute, HoldStatus::EXPIRED);
+        if (closed.ok) releases.push_back(release_held(std::move(*closed.value), to_minute));
     }
     current_minute_ = to_minute;
     return {true, "OK", std::move(releases)};
