@@ -20,3 +20,27 @@ Test riêng đặt trong [Huy/tests/](../Huy/tests/README.md), [Khoa/tests/](../
 ## Ca giữ vé trực tiếp
 
 `test_direct_hold` kiểm tra luồng tạo lượt với hai khu, số vé sau khi giữ, thứ tự ưu tiên lỗi, tra mã và chọn lượt gần hạn khi trùng hạn. Chạy qua CTest theo [README backend](../src/backend/README.md#chạy-mốc-giữ-vé-trực-tiếp). [Fixture giữ vé](direct_hold_fixture.json) dùng để đối chiếu phản hồi HTTP và chạy giao diện ở chế độ **Dữ liệu mẫu**.
+
+## Đối chiếu đề bài trên bản tích hợp local
+
+Đợt ghép R1–R4 do Khoa phụ trách, dùng `1715932` làm mốc upstream. Huy kiểm phần tra mã và lưu/nạp, Thiện kiểm chuyển trạng thái, Quân kiểm hàng chờ và CLI. [Điều kiện chấm](../docs/Yêu%20Cầu%20Đề%20Tài%20DSA.docx).
+
+| Yêu cầu | Bằng chứng đã kiểm |
+| --- | --- |
+| MC1/R1 · Tra đúng mã | Tra lượt đang giữ, đã hủy, đã xác nhận hoặc không tồn tại qua HTTP. Bản ghi vẫn truy xuất được sau khi khởi động lại. |
+| MC2/R2 · Lấy hạn sớm nhất | Heap toàn hệ thống phân định trùng hạn bằng mã nhỏ hơn. Kiểm heap rỗng, tiến đúng hạn, nhảy tới mốc đích, lặp cùng mốc và từ chối mốc lùi. |
+| R3 · Hủy và nhả vé | Hủy lượt chờ không nhả vé. Hủy lặp bị từ chối. Lượt đã hủy vẫn tra được và bị gỡ khỏi heap. |
+| R4 · Xếp chờ và cấp lại | Khu đầy mới nhận xếp chờ. Hủy hoặc hết hạn cấp lại đúng người đầu hàng cùng khu, giữ nguyên mã. Khi nhảy tới phút 9, hạn mới là phút 14. |
+| Hai cấu trúc tự cài và kiến trúc ba tầng | R1 dùng bảng băm của Huy. R2 dùng heap nhị phân của Khoa. CLI và HTTP gọi cùng `TicketService`. Snapshot JSON và SQLite chỉ cấp dữ liệu cho phần tiếp nhận tương ứng. |
+| Benchmark và xung đột MC2–R3 | Chạy lại benchmark [MC1](../Huy/do-hieu-nang/README.md) và [MC2](../Khoa/do-hieu-nang/README.md) ở 10.000 và 100.000 bản ghi, có đối chứng quét tuyến tính. Lõi giữ lịch sử trong bảng băm và gỡ mã khỏi heap khi hủy. |
+
+CTest đạt 6/6. Cùng kịch bản đã được kiểm qua Vite → FastAPI → Crow với dữ liệu riêng, gồm lỗi ghi snapshot, hai yêu cầu đồng thời trên một ghế và khôi phục sau khi chạy lại Crow. [Lệnh chạy lại HTTP và CLI](../src/backend/README.md#kiểm-tra-r1r4-qua-api-và-cli).
+
+Đo lại bằng GCC 15.2 bản Release trên Linux. Bảng ghi trung vị của 7 lô, mỗi lô có 2.000 truy vấn. Mỗi cặp đối chiếu dùng cùng dữ liệu giả lập. Phép đo chạy trực tiếp trên cấu trúc của lõi.
+
+| Bản ghi | MC1 bảng băm / quét (ms) | MC2 heap / quét (ms) |
+| ---: | ---: | ---: |
+| 10.000 | 0,0336 / 4,0727 | 0,0015 / 0,7907 |
+| 100.000 | 0,1376 / 198,3950 | 0,0017 / 7,3024 |
+
+Báo cáo Word còn mô tả CSV và cần cập nhật theo JSON đang dùng. Bản test riêng `Thiện/tests/test_c.cpp` và benchmark hủy của Thiện dùng mô hình thử nghiệm chưa khớp các kiểu trong lõi chung. Kiểm thử tích hợp sử dụng `test_waitlist_release`. Hồ sơ nộp còn cần đối chiếu minh chứng D1, phần biện minh cá nhân trong D3, nhật ký debug và AI-audit, D6–D7, xác nhận quy mô đo với giảng viên và gói D9.

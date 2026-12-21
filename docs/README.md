@@ -8,6 +8,7 @@ Thư mục này tập trung tài liệu chung và các bản Word của nhóm.
 | --- | --- |
 | [Yêu cầu đề tài DSA](Yêu%20Cầu%20Đề%20Tài%20DSA.docx) | Tra yêu cầu chính thức, các mốc và tiêu chí chấm. |
 | [Báo cáo Nhóm 06](Nhom06_FinalProject1.docx) | Xem báo cáo hiện có của nhóm, bao gồm bài toán đặt vé và thiết kế. |
+| [Báo cáo tiến độ Nhóm 06](Nhom06_FinalProject2.docx) | Xem kết quả tích hợp R1–R4, ảnh minh chứng và công việc còn lại tại ngày 20/12/2026. |
 
 ## Tài liệu Markdown
 

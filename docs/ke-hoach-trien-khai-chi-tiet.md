@@ -56,7 +56,7 @@ Chuyển sang **Chờ duyệt** khi đã gửi phần tự kiểm thử. Nếu n
 | Người | Việc cần xong |
 | --- | --- |
 | **A** | Ghép nạp/lưu với bản chạy chung. Sau khi nạp, mã cũ vẫn tra được, người đầu hàng chờ và lượt gần hạn nhất vẫn đúng. Chuẩn bị phép đo tra mã. |
-| **B** | Ghép tiến giờ với phần nhả vé của C. Kiểm tra hai khu cùng hết hạn và lượt đã hủy không còn được trả về khi hỏi hạn gần nhất. Chuẩn bị phép đo tìm hạn và nối luồng 2D với HTTP API C++. |
+| **B** | Ghép tiến giờ với phần nhả vé của C. Kiểm tra hai khu cùng hết hạn và lượt đã hủy không còn được trả về khi hỏi hạn gần nhất. Chuẩn bị phép đo tìm hạn và nối luồng 2D với lõi C++ qua FastAPI. |
 | **C** | Hoàn tất xác nhận và hủy theo mã. Hủy lặp không nhả thêm vé. Xác nhận đúng lúc hết hạn bị từ chối. Cùng B chạy phương án gỡ ngay khỏi heap trước, rồi thử đối chứng trì hoãn việc dọn để so sánh. |
 | **D** | Hoàn tất đăng ký chờ và cấp lại đúng người, đúng khu. Ghép công cụ chạy lệnh với lõi và chuẩn bị dữ liệu để Khoa chạy thử demo web. |
 
