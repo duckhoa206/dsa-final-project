@@ -1,6 +1,6 @@
 # Hướng dẫn đóng góp cho dự án
 
-Đồ án nhóm DASA230179 mô phỏng giữ vé có thời hạn cho trận chung kết thể thao. Mỗi khu có sức chứa và hàng chờ riêng, phục vụ theo thứ tự đến. Backend dùng C++17 và CMake, frontend dùng React + Vite.
+Đồ án nhóm DASA230179 mô phỏng giữ vé có thời hạn cho trận chung kết thể thao. Mỗi khu có sức chứa và hàng chờ riêng, phục vụ theo thứ tự đến. Frontend dùng React + Vite, TypeScript (`.tsx`) và CSS. FastAPI nhận request từ web qua `/api` và chuyển tới lõi C++17 được build bằng CMake.
 
 ## Bắt đầu
 

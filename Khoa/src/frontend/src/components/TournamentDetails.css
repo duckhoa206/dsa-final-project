@@ -1,0 +1,32 @@
+/*
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 16/12/2026
+Nội dung: Bố cục bảng xếp hạng và thống kê tổng quan World Cup
+*/
+
+.tournament-detail {
+  display: grid;
+  gap: 16px;
+  max-width: 960px;
+}
+
+.tournament-detail-toolbar,
+.tournament-detail-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.tournament-detail-toolbar {
+  justify-content: space-between;
+}
+
+.tournament-detail-toolbar p {
+  color: var(--color-muted-foreground);
+}
+
+.tournament-detail-toolbar .tournament-source {
+  padding: 0;
+}

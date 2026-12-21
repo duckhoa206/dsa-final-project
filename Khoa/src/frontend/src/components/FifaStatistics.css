@@ -1,0 +1,92 @@
+/*
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 16/12/2026
+Nội dung: Bố cục hai bảng thống kê World Cup
+*/
+
+.fifa-panel {
+  min-width: 0;
+  gap: 0;
+  padding: 0;
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: none;
+}
+
+.fifa-panel-header, .fifa-controls, .fifa-pagination, .fifa-page-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .625rem;
+}
+
+.fifa-panel-header, .fifa-controls, .fifa-pagination {
+  justify-content: space-between;
+  padding: .875rem 1rem;
+}
+
+.fifa-panel-header { border-bottom: 1px solid var(--color-border); }
+.fifa-tabs { display: flex; flex-wrap: wrap; gap: .375rem; }
+.fifa-tabs button {
+  padding: .5rem .7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-card);
+  font-size: .8125rem;
+}
+.fifa-tabs button:hover { background: var(--color-muted); }
+.fifa-tabs button[data-state='active'] {
+  border-color: var(--selected-border);
+  background: var(--color-accent);
+  color: var(--color-accent-foreground);
+}
+.fifa-source, .fifa-identity-meta {
+  display: flex;
+  align-items: center;
+  gap: .325rem;
+  font-size: .75rem;
+}
+.fifa-source { color: var(--success); }
+.fifa-source:hover { text-decoration: underline; }
+.fifa-controls p, .fifa-pagination { color: var(--color-muted-foreground); font-size: .8125rem; }
+.fifa-search { position: relative; flex: 1 1 240px; }
+.fifa-search > svg { position: absolute; inset: 10px auto auto 12px; color: var(--color-muted-foreground); pointer-events: none; }
+.fifa-search input { padding-left: 34px; border-radius: 999px; background: var(--color-card); }
+.fifa-team-filter {
+  min-width: 0;
+  max-width: 100%;
+  height: 36px;
+  padding-inline: .5rem;
+  border: 1px solid var(--color-border);
+  border-radius: .5rem;
+  background: var(--color-card);
+  font-size: .8125rem;
+}
+.fifa-table-hint { display: none; }
+.fifa-table-viewport { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+.fifa-table { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; }
+.fifa-table th, .fifa-table td { padding: .625rem .875rem; border-bottom: 1px solid var(--color-border); font-size: .8125rem; }
+.fifa-table th { background: var(--color-muted); font-weight: 600; }
+.fifa-table tbody th { background: var(--color-card); }
+.fifa-table .fifa-name-column { position: sticky; left: 0; min-width: 170px; border-right: 1px solid var(--color-border); z-index: 1; }
+.fifa-table th button { display: flex; align-items: center; gap: .375rem; text-align: left; }
+.fifa-table th button svg { flex: none; color: var(--color-muted-foreground); }
+.fifa-table th[aria-sort] button svg { color: var(--brand-accent); }
+.fifa-table th:not(:first-child) { max-width: 13rem; min-width: 6rem; }
+.fifa-table td { text-align: right; font-variant-numeric: tabular-nums; }
+.fifa-identity { display: flex; align-items: center; gap: .5rem; max-width: 240px; }
+.fifa-identity-name { display: block; }
+.fifa-identity-meta { color: var(--color-muted-foreground); font-weight: 400; }
+.fifa-portrait { width: 32px; height: 38px; flex: none; border-radius: 8px; object-fit: cover; object-position: center 30%; background: var(--color-muted); }
+.fifa-flag { width: 20px; height: 14px; flex: none; border: 1px solid var(--color-border); border-radius: 3px; object-fit: cover; }
+.fifa-pagination { row-gap: .625rem; }
+.fifa-page-buttons { flex-wrap: nowrap; }
+
+@media (max-width: 650px) {
+  .fifa-table-hint { display: block; padding: 0 .75rem .5rem; color: var(--color-muted-foreground); font-size: .75rem; }
+  .fifa-panel-header, .fifa-controls, .fifa-pagination { padding: .75rem; }
+  .fifa-table .fifa-name-column { min-width: 125px; max-width: 150px; }
+  .fifa-table th, .fifa-table td { padding-inline: .55rem; }
+  .fifa-team-filter { max-width: 65%; }
+}

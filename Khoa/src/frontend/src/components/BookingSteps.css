@@ -1,0 +1,46 @@
+/* Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 20/12/2026
+Nội dung: Kiểu hiển thị thanh tiến trình đặt vé */
+.u444 {
+  --ux-surface: var(--color-card);
+  --ux-surface-2: var(--color-muted);
+  --ux-ink: var(--color-foreground);
+  --ux-ink-2: var(--color-muted-foreground);
+  --ux-ink-3: var(--color-muted-foreground);
+  --ux-line-2: var(--color-input);
+  --ux-accent: var(--brand-accent);
+  --ux-accent-ink: var(--color-card);
+  --ux-accent-soft: color-mix(in srgb, var(--ux-accent) 18%, transparent);
+  --ux-ease: cubic-bezier(.2,.8,.2,1);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 340px);
+  padding: .625rem 0;
+  margin: 0 auto 1rem;
+}
+.u444 .u444-st { position:relative; display:flex; width:min(100%,316px); margin:0; padding:0; list-style:none }
+.u444 .u444-ln { position:absolute; top:17px; width:calc(25% - 44px); height:3px; border-radius:2px; background:var(--ux-line-2); overflow:hidden }
+.u444 .u444-ln i { display:block; height:100%; border-radius:inherit; background:var(--ux-accent); transform-origin:0 50%; transform:scaleX(0); transition:transform .32s cubic-bezier(.5,0,.4,1); transition-delay:var(--d,0s) }
+.u444 .u444-ln.is-on i { transform:none }
+.u444 .u444-s { flex:1 1 25%; min-width:0; display:flex; flex-direction:column; align-items:center; gap:10px }
+.u444 .u444-dot { position:relative; z-index:1; width:36px; height:36px; padding:0; border:0; border-radius:50%; display:grid; place-items:center; background:light-dark(var(--ux-surface),var(--ux-surface-2)); box-shadow:inset 0 0 0 2px var(--ux-line-2); font-size:14px; font-weight:700; color:var(--ux-ink-3); font-variant-numeric:tabular-nums; transform:scale(var(--k,1)); transition:background-color .25s var(--ux-ease),box-shadow .25s var(--ux-ease),color .25s,transform .45s cubic-bezier(.34,1.7,.5,1); transition-delay:var(--d,0s) }
+.u444 .u444-dot:hover:not(:disabled) { --k:1.07 }
+.u444 .u444-dot:active { --k:.9; transition-delay:0s }
+.u444 .u444-dot b,.u444 .u444-dot svg { grid-area:1/1; transition:opacity .2s,transform .5s cubic-bezier(.3,1.8,.5,1); transition-delay:var(--d,0s) }
+.u444 .u444-dot svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; opacity:0; transform:scale(.2) rotate(-30deg) }
+.u444 .is-done .u444-dot { background:var(--ux-accent); box-shadow:inset 0 0 0 2px var(--ux-accent); color:var(--ux-accent-ink) }
+.u444 .is-done .u444-dot b { opacity:0; transform:scale(.4) }
+.u444 .is-done .u444-dot svg { opacity:1; transform:none }
+.u444 .is-cur .u444-dot { box-shadow:inset 0 0 0 2px var(--ux-accent); color:var(--ux-accent) }
+.u444 .is-cur .u444-dot::after { content:""; position:absolute; inset:-6px; border-radius:50%; box-shadow:0 0 0 2px var(--ux-accent-soft); animation:u444-breathe 2s ease-in-out infinite }
+@keyframes u444-breathe { 50% { transform:scale(1.12); opacity:.5 } }
+.u444 .u444-dot:focus-visible { outline:2px solid var(--ux-accent); outline-offset:6px }
+.u444 .u444-s span { text-align:center; font-size:12.5px; font-weight:600; color:var(--ux-ink-3); transition:color .25s; transition-delay:var(--d,0s) }
+.u444 .is-done span { color:var(--ux-ink-2) }
+.u444 .is-cur span { color:var(--ux-ink); font-weight:700 }
+.u444 .u444-live { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+@media (prefers-reduced-motion: reduce) {
+  .u444 *, .u444 *::after { animation:none !important; transition:none !important; }
+}
