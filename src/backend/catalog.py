@@ -1,6 +1,6 @@
 # Tác giả: Phạm Đức Khoa
 # Id: 24149170
-# Lần truy cập cuối: 16/12/2026
+# Lần truy cập cuối: 20/12/2026
 # Nội dung: Tạo và đọc danh mục World Cup 2026
 
 import argparse
@@ -141,8 +141,16 @@ def load_statistics(db):
 
 def load_stadiums(db):
     stadiums = rows(db, "SELECT * FROM stadiums")
+    photos = {}
+    if db.execute("SELECT 1 FROM sqlite_schema WHERE name = 'stadium_pitch_photos'").fetchone():
+        photos = {photo["stadium_id"]: photo for photo in rows(db, """
+            SELECT stadium_id, source, author, license_url
+            FROM stadium_pitch_photos
+        """)}
     for stadium in stadiums:
         id = stadium["id"]
+        photo = photos.get(id)
+        stadium["pitch_photo"] = {**photo, "url": f"/api/catalog/stadiums/{id}/pitch-photo"} if photo else None
         sections = rows(db, """
             SELECT number, outline, x, y, rotation, vertical_label AS verticalLabel
             FROM sections WHERE stadium_id = ? ORDER BY position
@@ -185,12 +193,41 @@ def load_catalog(path):
                 "stadiums": load_stadiums(db), "players": load_players(db)}
 
 
+def load_pitch_photo(path, stadium_id):
+    with closing(connect(path)) as db:
+        if not db.execute("SELECT 1 FROM sqlite_schema WHERE name = 'stadium_pitch_photos'").fetchone():
+            return None
+        row = db.execute("SELECT image FROM stadium_pitch_photos WHERE stadium_id = ?", (stadium_id,)).fetchone()
+        return row["image"] if row else None
+
+
 def main():
     parser = argparse.ArgumentParser(description="Tạo database World Cup 2026 từ dữ liệu local")
     parser.add_argument("--db", type=Path, default=DEFAULT_DB)
     parser.add_argument("--export-seats", type=Path)
+    parser.add_argument("--pitch-photo", type=Path, help="Ảnh WebP dùng cho mặt sân MetLife")
+    parser.add_argument("--photo-source")
+    parser.add_argument("--photo-author")
+    parser.add_argument("--photo-license-url")
     args = parser.parse_args()
+    photo = None
+    if args.pitch_photo:
+        if not all((args.photo_source, args.photo_author, args.photo_license_url)):
+            parser.error("--pitch-photo cần nguồn, tác giả và đường dẫn giấy phép")
+        try:
+            photo = args.pitch_photo.read_bytes()
+        except OSError as error:
+            parser.error(str(error))
+        if photo[:4] != b"RIFF" or photo[8:12] != b"WEBP":
+            parser.error("--pitch-photo cần tệp WebP")
+
     initialize(args.db)
+    if photo is not None:
+        with closing(connect(args.db)) as db, db:
+            upsert(db, "stadium_pitch_photos", [{
+                "stadium_id": "metlife", "image": photo, "source": args.photo_source,
+                "author": args.photo_author, "license_url": args.photo_license_url,
+            }], ("stadium_id",))
     if args.export_seats:
         with closing(connect(args.db)) as db:
             offers = load_stadiums(db)["metlife"]["offers"]

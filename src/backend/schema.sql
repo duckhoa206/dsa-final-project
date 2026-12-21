@@ -1,6 +1,6 @@
 -- Tác giả: Phạm Đức Khoa
 -- Id: 24149170
--- Lần truy cập cuối: 16/12/2026
+-- Lần truy cập cuối: 20/12/2026
 -- Nội dung: Danh mục World Cup 2026 cho đồ án DSA
 
 CREATE TABLE IF NOT EXISTS stadiums (
@@ -11,6 +11,14 @@ CREATE TABLE IF NOT EXISTS stadiums (
     map_width INTEGER,
     map_height INTEGER,
     CHECK ((map_width IS NULL) = (map_height IS NULL))
+);
+
+CREATE TABLE IF NOT EXISTS stadium_pitch_photos (
+    stadium_id TEXT PRIMARY KEY REFERENCES stadiums(id),
+    image BLOB NOT NULL CHECK (length(image) > 0),
+    source TEXT NOT NULL,
+    author TEXT NOT NULL,
+    license_url TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS sections (

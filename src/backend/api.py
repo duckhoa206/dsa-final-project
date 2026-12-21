@@ -13,7 +13,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from catalog import DATA, DEFAULT_DB, load_catalog
+from catalog import DATA, DEFAULT_DB, load_catalog, load_pitch_photo
 from fifa_statistics import catalog_links, load_asset, load_datasets, load_overview, scoring_preview
 
 
@@ -61,6 +61,14 @@ def catalog_statistics(request: Request):
 def catalog_stadium(request: Request, id: str):
     stadium = request.app.state.catalog["stadiums"].get(id)
     return stadium if stadium else api_error(404, "STADIUM_NOT_FOUND")
+
+
+@app.get("/api/catalog/stadiums/{id}/pitch-photo")
+def catalog_pitch_photo(request: Request, id: str):
+    photo = load_pitch_photo(request.app.state.db_path, id)
+    if photo is None:
+        return api_error(404, "PITCH_PHOTO_NOT_FOUND")
+    return Response(photo, media_type="image/webp", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/api/catalog/players")
