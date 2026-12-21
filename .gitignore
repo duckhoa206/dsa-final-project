@@ -47,6 +47,7 @@ htmlcov/
 
 # Cấu hình cá nhân và tệp tạm
 .idea/
+/.vscode/settings.json
 .claude/settings.local.json
 .DS_Store
 Thumbs.db

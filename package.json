@@ -1,0 +1,8 @@
+{
+  "name": "dsa-ticketing-demo",
+  "private": true,
+  "scripts": {
+    "demo": "python3 scripts/demo.py",
+    "test:fe": "python3 scripts/demo.py --test-fe"
+  }
+}
