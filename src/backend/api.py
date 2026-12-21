@@ -1,24 +1,41 @@
 # Tác giả: Phạm Đức Khoa
 # Id: 24149170
-# Lần truy cập cuối: 16/12/2026
+# Lần truy cập cuối: 21/12/2026
 # Nội dung: API danh mục World Cup 2026 và giữ vé
 
 import os
+import sqlite3
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Literal
+from uuid import UUID
 
 import httpx
+from dotenv import load_dotenv
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse, Response
+from pydantic import BaseModel, ConfigDict, ValidationError
+from starlette.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 
+from advisor import (
+    SCOPE_REPLY, Advisor, AdvisorQuestion, Inventory, booking_guide, is_ticket_question, result_for, support_topic,
+)
+from advisor_data import RequestLimits, create_support_ticket, normalize, read_offers, retrieve_reference
 from catalog import DATA, DEFAULT_DB, load_catalog, load_pitch_photo
 from fifa_statistics import catalog_links, load_asset, load_datasets, load_overview, scoring_preview
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    backend = Path(__file__).parent
+    config = backend / ".env"
+    if not config.is_file():
+        config = backend / ".local/gemini.env"
+    load_dotenv(config, interpolate=False)
+    app.state.limits = RequestLimits()
     app.state.db_path = Path(os.environ.get("WORLDCUP_DB", DEFAULT_DB))
     app.state.catalog = load_catalog(app.state.db_path)
     overview = load_overview(app.state.db_path)
@@ -30,8 +47,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         base_url=os.environ.get("CROW_BASE_URL", "http://127.0.0.1:8080"),
         timeout=5.0,
         trust_env=False,
-    ) as client:
+    ) as client, httpx.AsyncClient(timeout=5.0, trust_env=False) as gemini:
         app.state.ticket_core = client
+        app.state.advisor = Advisor(gemini)
         yield
 
 
@@ -126,8 +144,109 @@ async def list_sections(request: Request) -> Response:
     return await call_core(request, "/api/sections")
 
 
+class SupportRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    topic: Literal["payment", "seat_conflict", "refund", "group"]
+    transaction_id: UUID | None = None
+
+
+def session_id(request: Request) -> str | None:
+    try:
+        return str(UUID(request.headers.get("x-ticket-session", "")))
+    except ValueError:
+        return None
+
+
+def limit(request: Request, scope: str, maximum: int, seconds: int):
+    ip = request.client.host if request.client else "local"
+    return request.app.state.limits.allow(scope, ip, session_id(request), maximum, seconds)
+
+
+def success(value: dict, status: int = 200) -> JSONResponse:
+    return JSONResponse({"ok": True, "code": "OK", "value": jsonable_encoder(value)},
+                        status_code=status, headers={"Cache-Control": "no-store"})
+
+
+async def bounded_json(request: Request, model):
+    if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "application/json":
+        return api_error(415, "INVALID_INPUT")
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(body) + len(chunk) > 4096:
+            return api_error(413, "INVALID_INPUT")
+        body.extend(chunk)
+    try:
+        return model.model_validate_json(body)
+    except ValidationError:
+        return api_error(400, "INVALID_INPUT")
+
+
+@app.post("/api/support/tickets", status_code=201)
+async def support_ticket(request: Request) -> Response:
+    if not limit(request, "support", 4, 300):
+        return api_error(429, "RATE_LIMIT")
+    identity = session_id(request)
+    if identity is None:
+        return api_error(400, "INVALID_INPUT")
+    query = await bounded_json(request, SupportRequest)
+    if isinstance(query, Response):
+        return query
+    try:
+        ticket = await run_in_threadpool(create_support_ticket, request.app.state.db_path, identity,
+                                         query.topic, str(query.transaction_id) if query.transaction_id else None)
+    except sqlite3.Error:
+        return api_error(503, "SUPPORT_UNAVAILABLE")
+    return success(ticket, 201)
+
+
+@app.post("/api/advisor")
+async def advise(request: Request) -> Response:
+    if not limit(request, "advisor", 24, 60):
+        return api_error(429, "RATE_LIMIT")
+    query = await bounded_json(request, AdvisorQuestion)
+    if isinstance(query, Response):
+        return query
+
+    matches = request.app.state.catalog["matches"]
+    plain = normalize(query.question)
+    if topic := support_topic(plain):
+        return success(result_for("Yêu cầu này cần bộ phận hỗ trợ. Bạn có thể tạo phiếu để lưu mã tiếp nhận.",
+                                  support_topic=topic))
+    if guide := booking_guide(plain):
+        return success(guide)
+    if reference := retrieve_reference(plain, matches):
+        return success(result_for(reference["answer"], reference=reference))
+    if plain in {"hi", "hello", "chao", "xin chao", "chao ban", "alo"}:
+        return success(result_for("Chào bạn! Mình có thể tìm vé còn chỗ hoặc hướng dẫn giữ vé."))
+    if not is_ticket_question(plain):
+        return success(result_for(SCOPE_REPLY))
+
+    # Read the same source as GET /api/sections without forwarding the advisor body.
+    try:
+        reply = await request.app.state.ticket_core.get("/api/sections")
+        reply.raise_for_status()
+        data = reply.json()
+        if data["ok"] is not True:
+            return api_error(502, "BACKEND_INVALID_RESPONSE")
+        inventory = Inventory.model_validate(data["value"])
+    except httpx.RequestError:
+        return api_error(503, "BACKEND_UNAVAILABLE")
+    except (httpx.HTTPStatusError, ValueError, KeyError, TypeError):
+        return api_error(502, "BACKEND_INVALID_RESPONSE")
+
+    try:
+        offers = await run_in_threadpool(read_offers, request.app.state.db_path)
+    except sqlite3.Error:
+        return api_error(503, "CATALOG_UNAVAILABLE")
+    section_ids = {row["stadiumSection"].casefold(): key.casefold() for key, row in offers.items()}
+    result = await request.app.state.advisor.answer(query, inventory, section_ids, offers, matches)
+    return success(result)
+
+
 @app.post("/api/holds", status_code=201)
 async def create_hold(request: Request) -> Response:
+    if not limit(request, "reservation", 12, 60):
+        return api_error(429, "RATE_LIMIT")
     return await call_core(request, "/api/holds")
 
 
@@ -144,6 +263,8 @@ async def call_hold(request: Request, hold_id: str, action: str = "") -> Respons
 
 @app.post("/api/waitlist", status_code=201)
 async def join_waitlist(request: Request) -> Response:
+    if not limit(request, "reservation", 12, 60):
+        return api_error(429, "RATE_LIMIT")
     return await call_core(request, "/api/waitlist")
 
 
