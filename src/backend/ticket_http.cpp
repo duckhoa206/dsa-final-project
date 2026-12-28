@@ -1,7 +1,7 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 20/12/2026
+Lần truy cập cuối: 28/12/2026
 Nội dung: Giao diện HTTP cho hệ thống đặt vé sự kiện thể thao
 */
 
@@ -108,11 +108,11 @@ bool configure_demo_seats(TicketService& service, const char* path) {
     return true;
 }
 
-bool same_inventory(const std::vector<Section>& expected, const std::vector<Section>& loaded) {
-    if (expected.size() != loaded.size()) return false;
-    for (std::size_t index = 0; index < expected.size(); ++index) {
-        if (expected[index].section_id != loaded[index].section_id ||
-            expected[index].capacity != loaded[index].capacity) return false;
+bool same_inventory(const std::vector<Section>& before, const std::vector<Section>& after) {
+    if (before.size() != after.size()) return false;
+    for (std::size_t index = 0; index < before.size(); ++index) {
+        if (before[index].section_id != after[index].section_id ||
+            before[index].capacity != after[index].capacity) return false;
     }
     return true;
 }
@@ -154,10 +154,21 @@ int main(int argc, char* argv[]) {
             return 1;
         }
         if (exists) {
-            const auto expected = service.sections();
-            const auto loaded = service.load(snapshot);
-            if (!loaded.ok || !same_inventory(expected, service.sections())) {
-                std::cerr << "Invalid or incompatible snapshot: " << snapshot << '\n';
+            std::map<std::string, int> expected;
+            for (const auto& section : service.sections()) expected.emplace(section.section_id, section.capacity);
+            if (!service.load(snapshot).ok) {
+                std::cerr << "Invalid snapshot: " << snapshot << '\n';
+                return 1;
+            }
+            const auto saved_sections = service.sections();
+            const auto reconciled = service.reconcile_sections(expected);
+            if (!reconciled.ok) {
+                std::cerr << "Incompatible snapshot: " << snapshot << " (section "
+                          << reconciled.value.value_or("") << ")\n";
+                return 1;
+            }
+            if (!same_inventory(saved_sections, service.sections()) && !service.save(snapshot).ok) {
+                std::cerr << "Cannot save snapshot: " << snapshot << '\n';
                 return 1;
             }
         }

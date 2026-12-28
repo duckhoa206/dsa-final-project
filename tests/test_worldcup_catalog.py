@@ -1,6 +1,6 @@
 # Tác giả: Phạm Đức Khoa
 # Id: 24149170
-# Lần truy cập cuối: 16/12/2026
+# Lần truy cập cuối: 28/12/2026
 # Nội dung: Kiểm thử dữ liệu World Cup 2026
 
 import sys
@@ -46,6 +46,17 @@ class CatalogTest(unittest.TestCase):
             shootouts = [m for m in catalog["matches"] if m["home_penalties"] is not None]
             self.assertEqual(len(shootouts), 4)
             self.assertTrue(all(m["home_goals"] == m["away_goals"] for m in shootouts))
+
+    def test_existing_database_picks_up_seat_changes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            db_path = Path(folder) / "worldcup.sqlite"
+            initialize(db_path)
+            with closing(connect(db_path)) as db, db:
+                db.execute("DELETE FROM ticket_offers WHERE section_id = 'B'")
+                db.execute("UPDATE ticket_offers SET price_cents = 1 WHERE section_id = 'A'")
+            offers = load_catalog(db_path)["stadiums"]["metlife"]["offers"]
+            self.assertEqual(len(offers), 15)
+            self.assertEqual({row["sectionId"]: row["priceCents"] for row in offers}["A"], 9790)
 
 
 if __name__ == "__main__":

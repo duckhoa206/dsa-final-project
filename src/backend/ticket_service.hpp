@@ -1,7 +1,7 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 20/12/2026
+Lần truy cập cuối: 28/12/2026
 Nội dung: Luồng giữ vé trực tiếp cho đồ án Cấu trúc dữ liệu và Giải thuật
 */
 
@@ -30,6 +30,9 @@ public:
         : ticks_per_minute_(static_cast<Minute>(resolution)), hold_duration_(5 * ticks_per_minute_) {}
 
     Outcome<bool> configure_section(std::string section_id, int capacity);
+    // Đưa danh sách khu đang lưu về đúng cấu hình mới. Khi bị từ chối, value là mã khu gây lỗi
+    // và trạng thái giữ nguyên.
+    Outcome<std::string> reconcile_sections(const std::map<std::string, int>& expected);
     Outcome<Hold> create_hold(std::string section_id, std::string customer_id);
     Outcome<Hold> join_waitlist(std::string section_id, std::string customer_id);
     Outcome<Hold> confirm(HoldId hold_id);

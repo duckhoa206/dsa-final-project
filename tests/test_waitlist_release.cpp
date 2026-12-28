@@ -1,7 +1,7 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 20/12/2026
+Lần truy cập cuối: 28/12/2026
 Nội dung: Bổ sung ca biên vào kiểm thử tích hợp hàng chờ của Nguyễn Hoàng Quân
 */
 
@@ -96,6 +96,39 @@ int main() {
     CHECK(range.cancel(2).ok);
     CHECK(range.advance_clock(max_minute).ok);
     CHECK(std::string_view(range.create_hold("B", "chi").code) == "INTERNAL_ERROR");
+
+    // Đổi cấu hình khu trên dữ liệu đang có.
+    auto seats = make_demo_service();
+    CHECK(seats.create_hold("A", "an").ok);
+    CHECK(seats.join_waitlist("A", "binh").ok);
+    CHECK(seats.join_waitlist("A", "chi").ok);
+
+    // Thêm khu mới.
+    CHECK(seats.reconcile_sections({{"A", 1}, {"B", 1}, {"C", 2}}).ok);
+    CHECK(seats.sections().size() == 3 && seats.sections()[2].available == 2);
+
+    // Tăng sức chứa thì người chờ lâu nhất được cấp trước.
+    CHECK(seats.reconcile_sections({{"A", 2}, {"B", 1}, {"C", 2}}).ok);
+    CHECK(seats.lookup(2)->status == HoldStatus::HELD && seats.lookup(2)->expires_at == 5);
+    CHECK(seats.lookup(3)->status == HoldStatus::WAITING);
+    CHECK(seats.sections()[0].capacity == 2 && seats.sections()[0].available == 0);
+
+    // Giảm quá số chỗ trống bị từ chối và không đổi gì.
+    const auto shrink = seats.reconcile_sections({{"A", 1}, {"B", 1}, {"C", 2}, {"D", 1}});
+    CHECK(!shrink.ok && shrink.value == "A" && seats.sections().size() == 3);
+    CHECK(seats.reconcile_sections({{"A", 2}, {"B", 1}, {"C", 1}}).ok);
+    CHECK(seats.sections()[2].capacity == 1 && seats.sections()[2].available == 1);
+
+    // Bỏ khu chưa từng dùng được, khu đã có lượt thì không.
+    CHECK(seats.reconcile_sections({{"A", 2}, {"B", 1}}).ok && seats.sections().size() == 2);
+    const auto drop_used = seats.reconcile_sections({{"B", 1}});
+    CHECK(!drop_used.ok && drop_used.value == "A" && seats.sections().size() == 2);
+
+    // Trạng thái sau khi đổi cấu hình vẫn lưu và nạp được.
+    CHECK(seats.save("reconciled.json").ok);
+    TicketService reopened;
+    CHECK(reopened.load("reconciled.json").ok && reopened.sections().size() == 2);
+    CHECK(reopened.lookup(3)->status == HoldStatus::WAITING);
 
     std::cout << "OK: hủy, hết hạn và cấp lại đúng khu\n";
 }

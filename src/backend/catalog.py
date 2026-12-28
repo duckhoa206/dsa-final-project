@@ -1,6 +1,6 @@
 # Tác giả: Phạm Đức Khoa
 # Id: 24149170
-# Lần truy cập cuối: 20/12/2026
+# Lần truy cập cuối: 28/12/2026
 # Nội dung: Tạo và đọc danh mục World Cup 2026
 
 import argparse
@@ -41,6 +41,21 @@ def upsert(db, table, rows, key):
         )
 
 
+def sync_offers(db):
+    # demo-seats.json là nguồn chuẩn của ghế bán và giá, cũng là cấu hình khu mà Crow nạp.
+    offers = read_json(ASSETS / "demo-seats.json")
+    seats = [{"id": f"metlife-{row['stadiumSection']}-{row['row']}-{row['number']}",
+              "stadium_id": "metlife", "section_number": row["stadiumSection"],
+              "row_name": row["row"], "seat_number": row["number"]} for row in offers]
+    upsert(db, "seats", seats, ("id",))
+    db.execute("DELETE FROM ticket_offers WHERE match_number = ?", (FINAL,))
+    upsert(db, "ticket_offers", [
+        {"section_id": offer["sectionId"], "match_number": FINAL,
+         "seat_id": seat["id"], "price_cents": offer["priceCents"]}
+        for offer, seat in zip(offers, seats, strict=True)
+    ], ("section_id",))
+
+
 def initialize(path):
     path.parent.mkdir(parents=True, exist_ok=True)
     with closing(connect(path)) as db:
@@ -66,16 +81,7 @@ def initialize(path):
                     rows = [{**row, "source": SQUAD_SOURCE} for row in rows]
                 upsert(db, table, rows, (key,))
 
-            offers = read_json(ASSETS / "demo-seats.json")
-            seats = [{"id": f"metlife-{row['stadiumSection']}-{row['row']}-{row['number']}",
-                      "stadium_id": "metlife", "section_number": row["stadiumSection"],
-                      "row_name": row["row"], "seat_number": row["number"]} for row in offers]
-            upsert(db, "seats", seats, ("id",))
-            upsert(db, "ticket_offers", [
-                {"section_id": offer["sectionId"], "match_number": FINAL,
-                 "seat_id": seat["id"], "price_cents": offer["priceCents"]}
-                for offer, seat in zip(offers, seats, strict=True)
-            ], ("section_id",))
+            sync_offers(db)
             db.execute("DELETE FROM player_photos")
             upsert(db, "player_photos", read_json(DATA / "photos.json"), ("player_id",))
 
@@ -186,9 +192,13 @@ def load_players(db):
 
 
 def load_catalog(path):
-    if not path.exists():
+    created = not path.exists()
+    if created:
         initialize(path)
     with closing(connect(path)) as db:
+        if not created:
+            with db:
+                sync_offers(db)
         return {"matches": load_matches(db), "statistics": load_statistics(db),
                 "stadiums": load_stadiums(db), "players": load_players(db)}
 

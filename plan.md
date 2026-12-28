@@ -245,7 +245,7 @@ Mốc hiện tại là CTest 6/6, Python 18/18 và Playwright 18/18. Số ca ch�
 
 - [x] BE-1 · Test đối chiếu và CI
 - [ ] BE-2 · Mã bí mật cho từng vé
-- [ ] BE-3 · Thêm ghế mà không mất dữ liệu cũ
+- [x] BE-3 · Thêm ghế mà không mất dữ liệu cũ
 - [ ] BE-4 · Giới hạn đầu vào
 - [ ] BE-5 · API tổng quan
 - [ ] BE-6 · Khu có nhiều vé

@@ -1,7 +1,7 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 20/12/2026
+Lần truy cập cuối: 28/12/2026
 Nội dung: Luồng giữ vé trực tiếp cho đồ án Cấu trúc dữ liệu và Giải thuật
 */
 
@@ -33,6 +33,46 @@ Outcome<bool> TicketService::configure_section(std::string section_id, int capac
     if (next_id_ != 1) return {false, "INVALID_STATUS", std::nullopt};
 
     sections_.insert_or_assign(section_id, Section{section_id, capacity, capacity});
+    return {true, "OK", std::nullopt};
+}
+
+Outcome<std::string> TicketService::reconcile_sections(const std::map<std::string, int>& expected) {
+    auto next = *this;
+
+    // Chỉ bỏ được khu chưa từng có lượt nào, để mã cũ vẫn tra được.
+    std::unordered_set<std::string> used;
+    for (const auto& hold : holds_.records()) used.insert(hold.section_id);
+    auto queues = next.waitlists_.snapshot();
+    for (const auto& entry : sections_) {
+        if (expected.count(entry.first)) continue;
+        if (used.count(entry.first)) return {false, "INCOMPATIBLE_SECTIONS", entry.first};
+        next.sections_.erase(entry.first);
+        queues.erase(entry.first);
+    }
+    next.waitlists_.replace(queues);
+
+    for (const auto& [id, capacity] : expected) {
+        if (id.empty() || capacity <= 0) return {false, "INVALID_INPUT", id};
+        const auto [position, added] = next.sections_.try_emplace(id, Section{id, capacity, capacity});
+        if (added) continue;
+
+        auto& section = position->second;
+        const int change = capacity - section.capacity;
+        if (change < 0 && -change > section.available) return {false, "INCOMPATIBLE_SECTIONS", id};
+        section.capacity = capacity;
+        section.available += change;
+
+        // Chỗ mới mở thuộc về người đang chờ của khu, theo đúng thứ tự đăng ký.
+        while (section.available > 0) {
+            if (current_minute_ > std::numeric_limits<Minute>::max() - hold_duration_) {
+                return {false, "INTERNAL_ERROR", id};
+            }
+            if (!next.promote(id, current_minute_)) break;
+            --section.available;
+        }
+    }
+
+    *this = std::move(next);
     return {true, "OK", std::nullopt};
 }
 
