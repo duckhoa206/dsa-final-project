@@ -56,6 +56,17 @@ def sync_offers(db):
     ], ("section_id",))
 
 
+def export_offers(db):
+    # SQLite không lưu sức chứa, nên lấy lại từ demo-seats.json để lệnh xuất không làm mất.
+    capacities = {row["sectionId"]: row["capacity"]
+                  for row in read_json(ASSETS / "demo-seats.json") if "capacity" in row}
+    offers = load_stadiums(db)["metlife"]["offers"]
+    for offer in offers:
+        if offer["sectionId"] in capacities:
+            offer["capacity"] = capacities[offer["sectionId"]]
+    return offers
+
+
 def initialize(path):
     path.parent.mkdir(parents=True, exist_ok=True)
     with closing(connect(path)) as db:
@@ -240,7 +251,7 @@ def main():
             }], ("stadium_id",))
     if args.export_seats:
         with closing(connect(args.db)) as db:
-            offers = load_stadiums(db)["metlife"]["offers"]
+            offers = export_offers(db)
         args.export_seats.parent.mkdir(parents=True, exist_ok=True)
         args.export_seats.write_text(json.dumps(offers, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(args.db)

@@ -1,6 +1,6 @@
 # Tác giả: Phạm Đức Khoa
 # Id: 24149170
-# Lần truy cập cuối: 21/12/2026
+# Lần truy cập cuối: 28/12/2026
 # Nội dung: Kiểm thử an toàn và chế độ dự phòng của trợ lý vé
 
 import json
@@ -48,10 +48,11 @@ class AdvisorTest(unittest.IsolatedAsyncioTestCase):
         result = await self.ask(unexpected, question="Khu nào còn chỗ?")
         self.assertEqual([section["section_id"] for section in result["sections"]], ["A"])
         self.assertEqual(result["sections"][0]["stadium_section"], "302")
-        self.assertEqual(result["sections"][0]["row"], "21")
+        # Khu A có 2 vé nên không gắn với một hàng cụ thể; ghế đơn B vẫn có.
+        self.assertIsNone(result["sections"][0]["row"])
         self.assertIn("2 chỗ", result["answer"])
         full = await self.ask(unexpected, question="Khu 303 còn chỗ không?")
-        self.assertEqual(full["sections"][0]["available"], 0)
+        self.assertEqual((full["sections"][0]["available"], full["sections"][0]["row"]), (0, "17"))
         self.assertIn("Đăng ký chờ", full["answer"])
 
     async def test_synonyms_budget_and_static_reference(self):

@@ -1,3 +1,9 @@
+// Tác giả: Phạm Đức Khoa
+// Id: 24149170
+// Lần truy cập cuối: 28/12/2026
+// Nội dung: Vị trí và giá vé demo
+
+import type { Inventory } from '@/api/tickets'
 import demoSeatLayout from '@/assets/demo-seats.json'
 
 export type SeatOffer = {
@@ -7,7 +13,12 @@ export type SeatOffer = {
   priceCents: number
   sectionId?: string
   number?: number
+  capacity?: number
 }
+
+// Khu bán nhiều vé (sức chứa lớn hơn 1) không gắn với một ghế cụ thể.
+export const zoneOf = (inventory: Inventory | null, sectionId?: string) =>
+  inventory?.sections.find(section => section.section_id === sectionId && section.capacity > 1)
 
 export const seatOffers = demoSeatLayout.map(seat => ({
   ...seat,

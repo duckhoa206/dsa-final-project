@@ -1,6 +1,6 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 20/12/2026
+// Lần truy cập cuối: 28/12/2026
 // Nội dung: Chọn vị trí vé demo
 
 import { useLayoutEffect, useRef, useState } from 'react'
@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardHeader, CardTitle } from '@/components/ui/card'
 import stadiumPhoto from '@/assets/stadium-header.webp'
-import { formatOfferPrice } from '@/data/demo-seats'
+import { formatOfferPrice, zoneOf } from '@/data/demo-seats'
 import type { SeatOffer } from '@/data/demo-seats'
 import type { Inventory } from '../api/tickets'
 
@@ -35,6 +35,8 @@ function offerStatus(offer: SeatOffer, inventory: Inventory | null) {
   if (!inventory) return 'Chưa có dữ liệu vé'
   const section = inventory.sections.find(entry => entry.section_id === offer.sectionId)
   if (!section) return 'Giá tham khảo'
+  if (section.capacity > 1) return section.available > 0
+    ? `Còn ${section.available}/${section.capacity} vé` : `Hết ${section.capacity} vé`
   return section.available > 0 ? 'Còn vé demo' : 'Hết vé demo'
 }
 
@@ -45,7 +47,9 @@ export function TicketOffers({ inventory, seatOffers, active, holding, held, onP
   const lastOffer = useRef<string | null>(null)
   const scrollOffset = useRef(0)
   const offers = [...seatOffers].sort((a, b) => lowestFirst ? a.priceCents - b.priceCents : b.priceCents - a.priceCents)
-  const availableCount = offers.filter(offer => available(offer, inventory)).length
+  const availableCount = offers.reduce((sum, offer) =>
+    sum + (inventory?.sections.find(section => section.section_id === offer.sectionId)?.available ?? 0), 0)
+  const activeZone = zoneOf(inventory, active?.sectionId)
 
   useLayoutEffect(() => {
     if (active) {
@@ -75,12 +79,14 @@ export function TicketOffers({ inventory, seatOffers, active, holding, held, onP
             </figure>
             <dl className="offer-seat">
               <div><dt>Phân khu</dt><dd>{active.stadiumSection}</dd></div>
-              <div><dt>Hàng</dt><dd>{active.row}</dd></div>
-              {active.number != null && <div><dt>Ghế demo</dt><dd>{active.number}</dd></div>}
+              {activeZone ? <div><dt>Loại vé</dt><dd>Theo khu</dd></div> : <>
+                <div><dt>Hàng</dt><dd>{active.row}</dd></div>
+                {active.number != null && <div><dt>Ghế demo</dt><dd>{active.number}</dd></div>}
+              </>}
             </dl>
             <div className="offer-detail-meta">
               <strong>Vé tiêu chuẩn</strong>
-              <Badge variant="outline">{held ? 'Bạn đang giữ ghế' : offerStatus(active, inventory)}</Badge>
+              <Badge variant="outline">{held ? (activeZone ? 'Bạn đang giữ vé' : 'Bạn đang giữ ghế') : offerStatus(active, inventory)}</Badge>
             </div>
             {available(active, inventory) && (
               <p className="offer-selection-hint">Bấm lại ghế trên sơ đồ để bỏ chọn.</p>
@@ -117,7 +123,7 @@ export function TicketOffers({ inventory, seatOffers, active, holding, held, onP
                   onClick={() => onOpen(offer)}>
                   <img src={stadiumPhoto} alt="" loading="lazy" />
                   <span className="offer-row-details">
-                    <strong>Khu {offer.stadiumSection} · Hàng {offer.row}</strong>
+                    <strong>Khu {offer.stadiumSection} · {zoneOf(inventory, offer.sectionId) ? 'Vé theo khu' : `Hàng ${offer.row}`}</strong>
                     <small data-open={available(offer, inventory)}>{offerStatus(offer, inventory)}</small>
                   </span>
                   <strong className="offer-price">{formatOfferPrice(offer.priceCents)}</strong>

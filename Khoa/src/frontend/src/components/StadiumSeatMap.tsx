@@ -1,6 +1,6 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 20/12/2026
+// Lần truy cập cuối: 28/12/2026
 // Nội dung: Danh mục World Cup 2026 cho đồ án DSA
 
 import { memo, useEffect, useId, useMemo, useRef, useState } from 'react'
@@ -9,6 +9,7 @@ import { Minus, Plus, Scan } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import field from '@/assets/stadium-field.svg'
 import type { PitchPhoto, StadiumGeometry } from '@/api/catalog'
+import { zoneOf } from '@/data/demo-seats'
 import type { SeatOffer } from '@/data/demo-seats'
 import type { Inventory } from '../api/tickets'
 
@@ -260,6 +261,7 @@ export function StadiumSeatMap({ geometry, inventory, offers, selectedSection, p
     ?? inspectedSeats.find(item => getAvailability(inventory, item) > 0)
     ?? inspectedSeats[0]
   const seatsLeft = getAvailability(inventory, seat)
+  const zone = zoneOf(inventory, seat?.sectionId)
   const preview = previewSection ? sectionsByNumber.get(previewSection) : undefined
   const previewOutsideView = preview && (preview.x < view.x || preview.x > view.x + width / view.zoom
     || preview.y < view.y || preview.y > view.y + height / view.zoom)
@@ -401,7 +403,8 @@ export function StadiumSeatMap({ geometry, inventory, offers, selectedSection, p
         <div className="seat-map-inspector">
           <div>
             <strong>Phân khu {section.number}{seat && (seat.sectionId === 'A' || seat.sectionId === 'B') && ` · Khu ${seat.sectionId}`}</strong>
-            <p>{seat ? `Hàng ${seat.row} · Ghế ${seat.number} · ${inventory ? (seatsLeft ? 'Còn vé' : 'Hết vé') : 'Chưa có dữ liệu vé'}`
+            <p>{zone ? `Còn ${zone.available}/${zone.capacity} vé`
+              : seat ? `Hàng ${seat.row} · Ghế ${seat.number} · ${inventory ? (seatsLeft ? 'Còn vé' : 'Hết vé') : 'Chưa có dữ liệu vé'}`
               : 'Khu này chỉ để xem sơ đồ.'}</p>
           </div>
           {seat && !seatSelected && (

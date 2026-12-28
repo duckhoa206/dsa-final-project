@@ -106,7 +106,7 @@ python3 src/backend/catalog.py --export-seats src/backend/.local/demo-seats.json
 ./build/ticket_http src/backend/.local/demo-seats.json src/backend/.local/holds.json
 ```
 
-Crow nạp lại `holds.json` nếu tệp đã tồn tại. Giữ vé, xếp chờ, xác nhận, hủy và tiến đồng hồ cập nhật tệp này. Dùng đường dẫn snapshot mới khi muốn mở một phiên demo có đủ 15 vé. Nếu tệp hỏng hoặc sức chứa khác danh mục ghế, Crow báo lỗi khi khởi động và giữ lại tệp để kiểm tra.
+Crow nạp lại `holds.json` nếu tệp đã tồn tại. Giữ vé, xếp chờ, xác nhận, hủy và tiến đồng hồ cập nhật tệp này. Dùng đường dẫn snapshot mới khi muốn mở một phiên demo có đủ 30 vé: 15 ghế đơn, 5 vé ở khu 124 và 10 vé ở khu 128. Trường `capacity` trong `demo-seats.json` đặt sức chứa của khu, mặc định là 1. Nếu tệp hỏng, hoặc danh mục mới bỏ khu đã có lượt hay giảm quá số chỗ trống, Crow báo lỗi khi khởi động và giữ lại tệp để kiểm tra.
 
 Ở terminal thứ hai, chạy FastAPI. Ví dụ dưới đây dùng cổng 8001 khi 8000 thuộc dự án khác.
 

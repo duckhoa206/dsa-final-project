@@ -10,7 +10,7 @@ async function makePreviewTickets() {
   const fixture = structuredClone((await import('../../../../tests/direct_hold_fixture.json')).default)
   for (const offer of seatOffers) {
     if (!fixture.sections.value.sections.some(section => section.section_id === offer.sectionId)) {
-      fixture.sections.value.sections.push({ section_id: offer.sectionId, capacity: 1, available: 1 })
+      fixture.sections.value.sections.push({ section_id: offer.sectionId, capacity: offer.capacity ?? 1, available: offer.capacity ?? 1 })
     }
   }
   return createMockTickets(fixture)

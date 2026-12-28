@@ -3,6 +3,8 @@
   {"sectionId": "B", "stadiumSection": "303", "row": "17", "number": 16, "priceCents": 10335},
   {"sectionId": "DEMO-101-22", "stadiumSection": "101", "row": "22", "number": 10, "priceCents": 9790},
   {"sectionId": "DEMO-113-21", "stadiumSection": "113", "row": "21", "number": 11, "priceCents": 9790},
+  {"sectionId": "DEMO-124", "stadiumSection": "124", "row": "22", "number": 1, "priceCents": 9790, "capacity": 5},
+  {"sectionId": "DEMO-128", "stadiumSection": "128", "row": "20", "number": 1, "priceCents": 9790, "capacity": 10},
   {"sectionId": "DEMO-126-23", "stadiumSection": "126", "row": "23", "number": 12, "priceCents": 9790},
   {"sectionId": "DEMO-139-24", "stadiumSection": "139", "row": "24", "number": 13, "priceCents": 9790},
   {"sectionId": "DEMO-146-20", "stadiumSection": "146", "row": "20", "number": 14, "priceCents": 9790},

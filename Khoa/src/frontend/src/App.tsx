@@ -33,7 +33,7 @@ import { StadiumSeatMap, TicketLocationMap } from './components/StadiumSeatMap'
 import { ToolbarActions } from './components/ToolbarActions'
 import { TicketChat } from './components/TicketChat'
 import { TicketOffers } from './components/TicketOffers'
-import { formatOfferPrice, seatOffers } from './data/demo-seats'
+import { formatOfferPrice, seatOffers, zoneOf } from './data/demo-seats'
 import mockGeometry from '@/assets/stadium-sections.json'
 import { loadCatalog } from './api/catalog'
 import type { SeatOffer } from './data/demo-seats'
@@ -59,12 +59,13 @@ function ErrorNotice({ message }: { message: string }) {
   return <Alert variant="destructive"><AlertDescription>{message}</AlertDescription></Alert>
 }
 
-function HoldDetails({ hold, offers, deadline, expanded = false }: {
-  hold: Hold; offers: readonly SeatOffer[]; deadline?: number | null; expanded?: boolean
+function HoldDetails({ hold, offers, inventory, deadline, expanded = false }: {
+  hold: Hold; offers: readonly SeatOffer[]; inventory: Inventory | null; deadline?: number | null; expanded?: boolean
 }) {
   const details = useRef<HTMLDivElement>(null)
   const offer = offers.find(item => item.sectionId === hold.section_id)
   const token = storedToken(hold.hold_id)
+  const zone = zoneOf(inventory, hold.section_id)
 
   useEffect(() => {
     details.current?.focus()
@@ -75,11 +76,11 @@ function HoldDetails({ hold, offers, deadline, expanded = false }: {
       <strong>Mã giữ vé {hold.hold_id}</strong>
       <Badge variant="outline">{statusLabels[hold.status] ?? hold.status}</Badge>
       <dl>
-        <div><dt>Khu khán đài</dt><dd>{offer ? `Phân khu ${offer.stadiumSection} · Hàng ${offer.row}` : `Khu ${hold.section_id}`}</dd></div>
-        {offer?.number != null && hold.expires_at !== null && <div><dt>Ghế demo</dt><dd>{offer.number}</dd></div>}
+        <div><dt>Khu khán đài</dt><dd>{offer ? `Phân khu ${offer.stadiumSection}${zone ? '' : ` · Hàng ${offer.row}`}` : `Khu ${hold.section_id}`}</dd></div>
+        {!zone && offer?.number != null && hold.expires_at !== null && <div><dt>Ghế demo</dt><dd>{offer.number}</dd></div>}
         {expanded && <div><dt>Mã khách</dt><dd>{hold.customer_id}</dd></div>}
         {expanded && <div><dt>Thời điểm tạo</dt><dd>Phút {hold.created_at}</dd></div>}
-        {hold.status === 'HELD' && <div><dt>Thời gian giữ ghế</dt><dd>{deadline != null
+        {hold.status === 'HELD' && <div><dt>Thời gian giữ {zone ? 'vé' : 'ghế'}</dt><dd>{deadline != null
           ? <HoldCountdown deadline={deadline} />
           : deadline !== undefined
             ? 'Máy chủ chưa trả thời gian còn lại. Khởi động lại demo rồi thử lại.'
@@ -237,6 +238,8 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
   const enteredToken = needsToken ? lookupToken.trim().toLowerCase() : undefined
   useEffect(() => { setLookupToken('') }, [lookupResult?.hold_id])
   const lookupOffer = lookupResult && offers.find(offer => offer.sectionId === lookupResult.section_id)
+  // Chỉ lượt đã được cấp chỗ ở khu ghế đơn mới có ghế cụ thể.
+  const lookupSeated = Boolean(lookupResult && lookupResult.expires_at !== null && !zoneOf(inventory, lookupResult.section_id))
   const remainingSeats = inventory && !inventoryError
     ? inventory.sections.reduce((sum, section) => sum + section.available, 0)
     : null
@@ -605,7 +608,7 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
                     {sending && <p role="status">Đang cập nhật lượt giữ…</p>}
                     {activeHold && (
                       <div className="booking-result">
-                        <HoldDetails hold={activeHold} offers={offers} deadline={mock ? undefined : holdDeadline} />
+                        <HoldDetails hold={activeHold} offers={offers} inventory={inventory} deadline={mock ? undefined : holdDeadline} />
                         {activeHold.status === 'HELD' && tickets.operations && (reviewing ? (
                           <>
                             <Button type="button" disabled={sending || holdDeadline === null} onClick={() => void confirmBooking()}>Xác nhận vé</Button>
@@ -686,7 +689,7 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
                   </Field>
                   <Button type="submit" disabled={lookingUp || updatingHold}>{lookingUp ? 'Đang tra mã…' : 'Tra mã'}</Button>
                 </form>
-                {lookupResult && <HoldDetails hold={lookupResult} offers={offers} deadline={mock ? undefined : lookupDeadline} expanded />}
+                {lookupResult && <HoldDetails hold={lookupResult} offers={offers} inventory={inventory} deadline={mock ? undefined : lookupDeadline} expanded />}
                 {tickets.operations && lookupResult && ['HELD', 'WAITING'].includes(lookupResult.status) && (
                   <div className="ticket-lookup-actions">
                     {needsToken && <Field>
@@ -712,13 +715,13 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
             {lookupOffer && geometry && lookupResult && (
               <Card className="ticket-location-card">
                 <CardHeader>
-                  <CardTitle><h2>{lookupResult.expires_at === null ? 'Phân khu trên sơ đồ MetLife' : 'Vị trí ghế trên sơ đồ MetLife'}</h2></CardTitle>
+                  <CardTitle><h2>{lookupSeated ? 'Vị trí ghế trên sơ đồ MetLife' : 'Phân khu trên sơ đồ MetLife'}</h2></CardTitle>
                   <p>Phân khu {lookupOffer.stadiumSection}
-                    {lookupResult.expires_at !== null && ` · Hàng ${lookupOffer.row}${lookupOffer.number != null ? ` · Ghế ${lookupOffer.number}` : ''}`}
+                    {lookupSeated && ` · Hàng ${lookupOffer.row}${lookupOffer.number != null ? ` · Ghế ${lookupOffer.number}` : ''}`}
                     {lookupResult.status === 'WAITING' && ' · Chờ cấp vé'}
                   </p>
                 </CardHeader>
-                <CardContent><TicketLocationMap geometry={geometry} offer={lookupOffer} assigned={lookupResult.expires_at !== null}
+                <CardContent><TicketLocationMap geometry={geometry} offer={lookupOffer} assigned={lookupSeated}
                   pitchPhoto={pitchPhoto} /></CardContent>
               </Card>
             )}
@@ -729,7 +732,7 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
             <CardHeader><CardTitle><h2>Cách giữ vé</h2></CardTitle></CardHeader>
             <CardContent className="help">
               <ol>
-                <li>Chọn ghế còn vé trên sơ đồ hoặc chọn một dòng vé demo trong danh sách.</li>
+                <li>Chọn vị trí còn vé trên sơ đồ hoặc chọn một dòng vé demo trong danh sách.</li>
                 <li>Vé còn chỗ được giữ ngay khi chọn. Nếu khu đã đầy, nhập mã khách để đăng ký chờ.</li>
                 <li>Lưu mã giữ vé để tra trạng thái. Xác nhận trước khi đồng hồ đếm ngược kết thúc.</li>
               </ol>

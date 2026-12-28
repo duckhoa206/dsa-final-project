@@ -139,8 +139,15 @@ bool configure_demo_seats(TicketService& service, const char* path) {
             return false;
         }
         const std::string id(seat["sectionId"].s());
+        std::int64_t capacity = 1;
+        if (seat.has("capacity")) {
+            if (seat["capacity"].t() != Type::Number) return false;
+            const auto parsed = nonnegative_integer(static_cast<std::string>(seat["capacity"]));
+            if (!parsed || *parsed > 1000) return false;
+            capacity = *parsed;
+        }
         if (id.find_first_of(" \t\r\n\v\f") != std::string::npos ||
-            !section_ids.insert(id).second || !service.configure_section(id, 1).ok) {
+            !section_ids.insert(id).second || !service.configure_section(id, static_cast<int>(capacity)).ok) {
             return false;
         }
     }

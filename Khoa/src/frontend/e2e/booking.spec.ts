@@ -265,6 +265,41 @@ test('thời gian giữ ghế trong Tra mã vé giảm từng giây', async ({ p
   })
 })
 
+test('khu nhiều vé bán đủ sức chứa rồi mới xếp chờ', async ({ page, browser }) => {
+  const readStatus = async (id: number) => (await (await page.request.get(`/api/holds/${id}`)).json()).value.status
+  const others = []
+  for (let index = 0; index < 4; index++) {
+    others.push((await (await page.request.post('/api/holds', {
+      data: { section_id: 'DEMO-124', customer_id: `e2e-khu-${index}` },
+    })).json()).value)
+  }
+  await openBooking(page)
+  const row = page.locator('[data-offer-id="124-22"]')
+  await expect(row).toContainText('Vé theo khu')
+  await expect(row).toContainText('Còn 1/5 vé')
+  await selectOffer(page, '124-22')
+  await currentReceipt(page)
+  await expect(page.getByText('Bạn đang giữ vé')).toBeVisible()
+  await expect(page.locator('.booking-result')).toContainText('Phân khu 124')
+  await expect(page.locator('.ticket-offers')).not.toContainText('Ghế demo')
+
+  const late = await browser.newPage()
+  try {
+    await openBooking(late)
+    await selectOffer(late, '124-22')
+    await late.getByLabel('Mã khách').fill('e2e-khu-cho')
+    await late.getByRole('button', { name: 'Đăng ký chờ' }).click()
+    const waiting = Number(await currentReceipt(late))
+    expect(await readStatus(waiting)).toBe('WAITING')
+    await page.request.post(`/api/holds/${others[0].hold_id}/cancel`, {
+      headers: { 'X-Hold-Token': others[0].access_token },
+    })
+    expect(await readStatus(waiting)).toBe('HELD')
+  } finally {
+    await late.close()
+  }
+})
+
 test('chỉ người có mã bí mật mới hủy được lượt', async ({ page, browser }) => {
   await openBooking(page)
   await selectOffer(page, '146-20')

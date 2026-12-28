@@ -1,6 +1,6 @@
 # Tác giả: Phạm Đức Khoa
 # Id: 24149170
-# Lần truy cập cuối: 21/12/2026
+# Lần truy cập cuối: 28/12/2026
 # Nội dung: Tư vấn chọn khu cho đồ án đặt vé
 
 import asyncio
@@ -112,7 +112,7 @@ def booking_guide(question: str) -> dict | None:
         steps=[
             "Chọn trận đấu. Mở Lịch thi đấu, bật Có đặt vé rồi bấm Chọn trận để đặt vé ở trận chung kết.",
             "Chọn chỗ ngồi. Bấm vào phân khu trên sơ đồ để xem vị trí, hoặc chọn một dòng trong Danh sách vé.",
-            "Kiểm tra vé. Xem phân khu, hàng, số ghế và giá tham khảo. Khi chọn ghế còn trống, hệ thống giữ ghế trong 5 phút.",
+            "Kiểm tra vé. Xem phân khu, vị trí và giá tham khảo. Khi chọn ghế còn trống, hệ thống giữ ghế trong 5 phút.",
             "Đặt vé. Bấm Tiếp tục rồi Xác nhận vé trước khi đồng hồ hết giờ. Nếu đổi ý, bấm Hủy lượt giữ.",
             "Kiểm tra kết quả. Ở bước Hoàn tất, bấm Tra vé hoặc lưu mã giữ vé để tra lại sau.",
         ],
@@ -209,7 +209,8 @@ class Advisor:
                 offer = offers.get(section.section_id, {})
                 result.append({
                     **section.model_dump(), "stadium_section": offer.get("stadiumSection", section.section_id),
-                    "row": offer.get("row"), "price_cents": offer.get("priceCents"), "tier": "Tiêu chuẩn",
+                    "row": offer.get("row") if section.capacity == 1 else None,
+                    "price_cents": offer.get("priceCents"), "tier": "Tiêu chuẩn",
                 })
             return sum(row.available for row in available), result
 
@@ -226,7 +227,7 @@ class Advisor:
             else:
                 answer = f"Hiện còn {total} chỗ" + (" trong tầm giá bạn chọn." if budget is not None else ".")
                 if quantity > 1:
-                    answer += " Các vị trí dưới đây được giữ từng ghế và có thể ở các khu khác nhau."
+                    answer += " Các vị trí dưới đây được giữ từng vé và có thể ở các khu khác nhau."
             result.update(answer=answer, sections=sections)
         elif intent == "guidance":
             result["answer"] = "Bạn cần bao nhiêu vé? Cho mình biết khu hoặc ngân sách mỗi vé bằng USD để lọc."
