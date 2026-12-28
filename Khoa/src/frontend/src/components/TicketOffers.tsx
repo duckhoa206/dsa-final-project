@@ -37,16 +37,18 @@ function offerStatus(offer: SeatOffer, inventory: Inventory | null) {
   if (!section) return 'Giá tham khảo'
   if (section.capacity > 1) return section.available > 0
     ? `Còn ${section.available}/${section.capacity} vé` : `Hết ${section.capacity} vé`
-  return section.available > 0 ? 'Còn vé demo' : 'Hết vé demo'
+  return section.available > 0 ? 'Còn 1 vé' : 'Hết vé'
 }
 
 export function TicketOffers({ inventory, seatOffers, active, holding, held, onPreview, onOpen, onBack, children }: OfferProps) {
   const [lowestFirst, setLowestFirst] = useState(true)
+  const [onlyOpen, setOnlyOpen] = useState(false)
   const list = useRef<HTMLUListElement>(null)
   const detailHeading = useRef<HTMLHeadingElement>(null)
   const lastOffer = useRef<string | null>(null)
   const scrollOffset = useRef(0)
   const offers = [...seatOffers].sort((a, b) => lowestFirst ? a.priceCents - b.priceCents : b.priceCents - a.priceCents)
+  const shown = onlyOpen ? offers.filter(offer => available(offer, inventory)) : offers
   const availableCount = offers.reduce((sum, offer) =>
     sum + (inventory?.sections.find(section => section.section_id === offer.sectionId)?.available ?? 0), 0)
   const activeZone = zoneOf(inventory, active?.sectionId)
@@ -102,36 +104,43 @@ export function TicketOffers({ inventory, seatOffers, active, holding, held, onP
           <CardHeader className="panel-header offer-title">
             <div>
               <CardTitle><h2 id="ticket-offers-heading">Danh sách vé</h2></CardTitle>
-              <p>{seatOffers.length} vị trí{inventory ? ` · ${availableCount} vé demo` : ''}</p>
+              <p>{shown.length} vị trí{inventory ? ` · ${availableCount} vé demo` : ''}</p>
             </div>
-            <Button className="offer-sort" variant="ghost" type="button" onClick={() => {
-              setLowestFirst(current => !current)
-              if (list.current) list.current.scrollTop = 0
-            }}>
-              <ArrowDownUp aria-hidden="true" />{lowestFirst ? 'Giá thấp trước' : 'Giá cao trước'}
-            </Button>
+            <div className="offer-controls">
+              <Button className="offer-filter" variant="outline" size="sm" type="button" aria-pressed={onlyOpen}
+                onClick={() => {
+                  setOnlyOpen(current => !current)
+                  if (list.current) list.current.scrollTop = 0
+                }}>Còn vé</Button>
+              <Button className="offer-sort" variant="ghost" type="button" onClick={() => {
+                setLowestFirst(current => !current)
+                if (list.current) list.current.scrollTop = 0
+              }}>
+                <ArrowDownUp aria-hidden="true" />{lowestFirst ? 'Giá thấp trước' : 'Giá cao trước'}
+              </Button>
+            </div>
           </CardHeader>
           <ul ref={list} className="offer-list" tabIndex={0} aria-label="Danh sách vị trí vé"
             onScroll={event => { scrollOffset.current = event.currentTarget.scrollTop }}
             onMouseLeave={() => onPreview(null)}>
-            {offers.map(offer => (
+            {shown.map(offer => (
               <li key={offer.id}>
                 <button className="offer-row" type="button" data-offer-id={offer.id}
                   onMouseEnter={() => onPreview(offer.stadiumSection)}
                   onFocus={() => onPreview(offer.stadiumSection)}
                   onBlur={() => onPreview(null)}
                   onClick={() => onOpen(offer)}>
-                  <img src={stadiumPhoto} alt="" loading="lazy" />
                   <span className="offer-row-details">
                     <strong>Khu {offer.stadiumSection} · {zoneOf(inventory, offer.sectionId) ? 'Vé theo khu' : `Hàng ${offer.row}`}</strong>
-                    <small data-open={available(offer, inventory)}>{offerStatus(offer, inventory)}</small>
+                    <small>Tầng {offer.stadiumSection[0]} · <span data-open={available(offer, inventory)}>{offerStatus(offer, inventory)}</span></small>
                   </span>
                   <strong className="offer-price">{formatOfferPrice(offer.priceCents)}</strong>
                 </button>
               </li>
             ))}
           </ul>
-          <p className="offer-list-note">Giá USD lấy từ mẫu tham khảo. Chỉ vị trí có nhãn còn vé demo mới giữ được.</p>
+          {!shown.length && <p className="offer-list-note">Không còn vé nào. Bỏ lọc <strong>Còn vé</strong> để đăng ký chờ.</p>}
+          <p className="offer-list-note">Giá USD mô phỏng theo tầng khán đài. Vị trí đã hết vé vẫn đăng ký chờ được.</p>
         </>
       )}
     </Card>
