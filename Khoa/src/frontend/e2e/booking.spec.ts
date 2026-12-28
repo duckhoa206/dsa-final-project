@@ -322,6 +322,37 @@ test('mỗi trang có địa chỉ riêng, tải lại và nút lùi giữ đún
   await expect(page.getByText('Không tìm thấy mã giữ vé.')).toBeVisible()
 })
 
+test('tổng quan cập nhật khi người khác giữ, xếp chờ và hủy', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1, name: 'Tổng quan' })).toBeVisible()
+  const total = (label: string) => page.locator('.overview-totals > div', { hasText: label }).locator('dd')
+  await expect(total('Đang giữ')).toHaveText(/^\d+$/)
+  const waitingBefore = Number(await total('Đang chờ').innerText())
+  const hold = (await (await page.request.post('/api/holds', {
+    data: { section_id: 'DEMO-212-19', customer_id: 'e2e-tong-quan' },
+  })).json()).value
+  const waiting = (await (await page.request.post('/api/waitlist', {
+    data: { section_id: 'DEMO-212-19', customer_id: 'e2e-tong-quan-cho' },
+  })).json()).value
+  await expect(total('Đang chờ')).toHaveText(String(waitingBefore + 1), { timeout: 7000 })
+  const queue = page.getByRole('button', { name: /Phân khu 212 1 người chờ/ })
+  await expect(queue).toBeVisible()
+  await expect(page.locator('.overview-recent')).toContainText(`Mã ${waiting.hold_id} · Phân khu 212`)
+  const sections = (await (await page.request.get('/api/sections')).json()).value.sections
+  await queue.click()
+  await expect(page).toHaveURL(/\/dat-ve$/)
+  await expect(page.locator('.stadium-section[data-preview="true"]').first()).toBeVisible()
+  expect((await (await page.request.get('/api/sections')).json()).value.sections).toEqual(sections)
+  for (const item of [waiting, hold]) {
+    await page.request.post(`/api/holds/${item.hold_id}/cancel`, { headers: { 'X-Hold-Token': item.access_token } })
+  }
+  await page.goBack()
+  await expect(total('Đang chờ')).toHaveText(String(waitingBefore), { timeout: 7000 })
+  await page.route('**/api/overview', route => route.abort())
+  await expect(page.getByText(/Số liệu bên dưới chưa được cập nhật/)).toBeVisible({ timeout: 7000 })
+  await expect(total('Đang chờ')).toHaveText(String(waitingBefore))
+})
+
 test('chỉ người có mã bí mật mới hủy được lượt', async ({ page, browser }) => {
   await openBooking(page)
   await selectOffer(page, '146-20')

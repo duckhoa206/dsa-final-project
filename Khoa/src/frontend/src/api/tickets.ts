@@ -31,6 +31,17 @@ export type Release = {
   promoted: Hold | null
 }
 
+export type Overview = {
+  current_minute: number
+  totals: {
+    capacity: number; available: number; held: number; confirmed: number
+    waiting: number; cancelled: number; expired: number
+  }
+  sections: (Section & { held: number; confirmed: number; waiting: number })[]
+  next_expiring: { hold_id: number; section_id: string; expires_at: number; remaining_ms?: number } | null
+  recent: { hold_id: number; section_id: string; status: string; created_at: number }[]
+}
+
 export type TicketOperations = {
   joinWaitlist: (sectionId: string, customerId: string) => Promise<Hold>
   confirmHold: (holdId: number, token?: string) => Promise<Hold>
@@ -43,6 +54,7 @@ export type TicketsClient = {
   lookupHold: (holdId: string) => Promise<Hold>
   listSections: () => Promise<Inventory>
   createHold: (sectionId: string, customerId: string) => Promise<Hold>
+  overview: (signal?: AbortSignal) => Promise<Overview>
   operations?: TicketOperations
 }
 
@@ -168,6 +180,7 @@ export const liveTickets: TicketsClient = {
   lookupHold: (holdId) => request<Hold>(`/holds/${encodeURIComponent(holdId)}`),
   listSections: () => request<Inventory>('/sections'),
   createHold: (sectionId, customerId) => createTicket('/holds', sectionId, customerId),
+  overview: (signal) => request<Overview>('/overview', { signal }),
   operations: {
     joinWaitlist: (sectionId, customerId) => createTicket('/waitlist', sectionId, customerId),
     confirmHold: (holdId, token) => changeHold<Hold>(holdId, 'confirm', token),
@@ -223,6 +236,29 @@ export function createMockTickets(fixture: HoldFixture): TicketsClient {
       }
       holds.set(String(hold.hold_id), hold)
       return { ...hold }
+    },
+    // Dữ liệu mẫu chỉ tạo được lượt đang giữ.
+    async overview() {
+      const { current_minute, sections } = readOutcome(structuredClone(model))
+      const rows = sections.map(section => ({
+        ...section, held: section.capacity - section.available, confirmed: 0, waiting: 0,
+      }))
+      const total = (key: 'capacity' | 'available' | 'held') => rows.reduce((sum, row) => sum + row[key], 0)
+      const created = [...holds.values()]
+      const first = created[0]
+      return {
+        current_minute,
+        totals: {
+          capacity: total('capacity'), available: total('available'), held: total('held'),
+          confirmed: 0, waiting: 0, cancelled: 0, expired: 0,
+        },
+        sections: rows,
+        next_expiring: first ? {
+          hold_id: first.hold_id, section_id: first.section_id, expires_at: first.expires_at ?? 0,
+        } : null,
+        recent: created.reverse().slice(0, 8).map(({ hold_id, section_id, status, created_at }) =>
+          ({ hold_id, section_id, status, created_at })),
+      }
     },
   }
 }

@@ -8,6 +8,7 @@ import type { Page } from '../components/SidebarNavigation'
 export type Route = { page: Page; section?: string; code?: string }
 
 const paths: Record<Page, string> = {
+  overview: '/',
   schedule: '/lich-thi-dau',
   booking: '/dat-ve',
   lookup: '/tra-ve',
@@ -18,7 +19,7 @@ const paths: Record<Page, string> = {
   help: '/huong-dan',
   settings: '/cai-dat',
 }
-const home: Page = 'schedule'
+const home: Page = 'overview'
 
 export function parseRoute({ pathname, search }: { pathname: string; search: string }): Route {
   const path = pathname.replace(/\/+$/, '') || '/'

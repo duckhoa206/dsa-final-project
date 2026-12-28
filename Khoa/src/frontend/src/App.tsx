@@ -34,6 +34,7 @@ import { useRoute } from './hooks/useRoute'
 import { BookingPage } from './pages/BookingPage'
 import { HelpPage } from './pages/HelpPage'
 import { LookupPage } from './pages/LookupPage'
+import { OverviewPage } from './pages/OverviewPage'
 
 type AppProps = { tickets?: TicketsClient; mock?: boolean }
 type Theme = 'light' | 'dark'
@@ -118,6 +119,13 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
     onReleases: booking.setHold,
     showCode: (code, replace) => go({ page: 'lookup', code }, replace) })
 
+  // Mở sơ đồ và làm nổi một phân khu, không giữ ghế.
+  function showSection(section?: string) {
+    navigate('booking')
+    booking.setPreviewSection(section ?? null)
+    requestAnimationFrame(() => document.querySelector('.map-panel')?.scrollIntoView({ block: 'start' }))
+  }
+
   function chooseMatch(number: number) {
     if (number === finalMatchNumber) navigate('booking')
   }
@@ -197,6 +205,9 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
             </Button>
           )}
         </header>}
+        {page === 'overview' && <OverviewPage tickets={tickets} match={chosenMatch} offers={offers}
+          onBook={() => navigate('booking')} onShowSection={showSection}
+          onLookup={id => go({ page: 'lookup', code: String(id) })} />}
         {page === 'booking' && !chosenMatch && (catalogError ? <div className="retry">
           <ErrorNotice message={catalogError} />
           <Button variant="outline" onClick={() => setCatalogAttempt(attempt => attempt + 1)}>Thử lại</Button>
@@ -234,11 +245,7 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
       </main>
       {!mock && <TicketChat offers={offers} onHelp={() => navigate('help')}
         onSchedule={() => navigate('schedule')}
-        onMap={section => {
-          navigate('booking')
-          booking.setPreviewSection(section ?? null)
-          requestAnimationFrame(() => document.querySelector('.map-panel')?.scrollIntoView({ block: 'start' }))
-        }}
+        onMap={showSection}
         transactionId={booking.hold?.customer_id.startsWith('web-') ? booking.hold.customer_id.slice(4) : undefined} />}
     </div>
   )

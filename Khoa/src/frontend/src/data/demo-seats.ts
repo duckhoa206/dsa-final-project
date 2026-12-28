@@ -25,5 +25,10 @@ export const seatOffers = demoSeatLayout.map(seat => ({
   id: `${seat.stadiumSection}-${seat.row}`,
 })) satisfies readonly SeatOffer[]
 
+export const sectionLabel = (offers: readonly SeatOffer[], sectionId: string) => {
+  const offer = offers.find(item => item.sectionId === sectionId)
+  return offer ? `Phân khu ${offer.stadiumSection}` : `Khu ${sectionId}`
+}
+
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 export const formatOfferPrice = (cents: number) => usd.format(cents / 100)

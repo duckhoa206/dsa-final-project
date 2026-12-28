@@ -1,9 +1,10 @@
 import { useEffect, useId, useLayoutEffect, useRef } from 'react'
 import type { RefObject } from 'react'
-import { CalendarDays, ChartNoAxesColumnIncreasing, CircleHelp, Globe2, Search, Ticket, Trophy, UsersRound } from 'lucide-react'
+import { CalendarDays, ChartNoAxesColumnIncreasing, CircleHelp, Globe2, LayoutDashboard, Search, Ticket, Trophy, UsersRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 const ticketPages = [
+  { id: 'overview', label: 'Tổng quan', icon: LayoutDashboard },
   { id: 'schedule', label: 'Lịch thi đấu', icon: CalendarDays },
   { id: 'booking', label: 'Đặt vé', icon: Ticket },
   { id: 'lookup', label: 'Tra mã vé', icon: Search },
