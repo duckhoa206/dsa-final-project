@@ -411,35 +411,20 @@ form button[type='submit'] { border-radius: 999px; font-weight: 600; }
 /* Match inventory and reference schedule use the same dashboard layout. */
 .dashboard-lower {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   margin-top: 20px;
 }
+.shortcut-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 .dashboard-panel { gap: 0; padding-block: 0; background: var(--panel); border-radius: 20px; box-shadow: none; }
 .dashboard-link { color: var(--success); border-radius: 999px; }
-
-.schedule-content, .shortcut-list { padding: 0; }
-.match-row {
-  display: grid;
-  grid-template-columns: 105px minmax(0, 1fr) 104px;
-  align-items: center;
-  gap: 8px 14px;
-  padding: 12px 20px;
-  border-bottom: 1px solid var(--color-border);
-}
-.match-day, .match-teams { display: grid; gap: 2px; }
-.match-day span, .match-teams span, .schedule-source { color: var(--color-muted-foreground); font-size: 13px; }
-.match-day time, .match-score { font-weight: 600; font-variant-numeric: tabular-nums; }
-.match-score { text-align: right; font-size: 14px; }
-.match-row .match-demo { grid-column: 2 / -1; justify-self: start; color: var(--success); }
-.schedule-source { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 12px 20px; }
-.schedule-source a { display: inline-flex; align-items: center; gap: 5px; color: var(--success); text-decoration: underline; }
-.schedule-source svg { width: 13px; height: 13px; }
 .tournament-note { margin: 0 0 16px; color: var(--color-muted-foreground); }
 .shortcut-list button { width: 100%; min-height: 64px; justify-content: flex-start; gap: 12px; border-radius: 0; padding: 10px 20px; }
-.shortcut-list button + button { border-top: 1px solid var(--color-border); }
-.shortcut-list button:last-child { border-radius: 0 0 19px 19px; }
+.shortcut-list button + button { border-left: 1px solid var(--color-border); }
+.shortcut-list button:last-child { border-radius: 0 0 19px 0; }
+@media (max-width: 690px) {
+  .shortcut-list button + button { border-left: 0; border-top: 1px solid var(--color-border); }
+}
 .shortcut-list button > span { display: grid; text-align: left; white-space: normal; flex: 1; }
 .shortcut-list button small { color: var(--color-muted-foreground); }
 .shortcut-list button svg:first-child { color: var(--success); }
@@ -447,10 +432,6 @@ form button[type='submit'] { border-radius: 999px; font-weight: 600; }
 
 @media (max-width: 690px) {
   .dashboard-lower { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
-  .schedule-panel .panel-header { flex-wrap: wrap; }
-  .schedule-panel .panel-header, .match-row { padding-inline: 14px; }
-  .match-row { grid-template-columns: 77px minmax(0, 1fr) 65px; gap: 6px 9px; }
-  .match-score { max-width: 70px; }
 }
 
 .seat-map {

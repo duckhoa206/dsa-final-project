@@ -1,18 +1,18 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 17/12/2026
+// Lần truy cập cuối: 28/12/2026
 // Nội dung: Danh mục World Cup 2026 cho đồ án DSA
 
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, CalendarDays, ChartNoAxesColumnIncreasing, ChevronDown, ExternalLink, Globe2, MapPin, Search, Shield, Trophy, Users } from 'lucide-react'
+import { ArrowRight, CalendarDays, ChartNoAxesColumnIncreasing, ChevronDown, ExternalLink, Globe2, MapPin, Search, Shield, Trophy } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { fifaResultsUrl, fifaTournamentNumbersUrl, finalMatchNumber, stages } from '@/data/world-cup'
 import type { Match, Stage, TournamentStats } from '@/data/world-cup'
 import { loadFifaStatistics } from '@/api/fifa-statistics'
-import type { StatisticGroup, StatisticsKind } from '@/api/fifa-statistics'
+import type { StatisticGroup } from '@/api/fifa-statistics'
 import './TournamentSchedule.css'
 import { loadTeamFlags } from '@/api/catalog'
 import argentina from '@/assets/teams/ar.svg'
@@ -87,43 +87,6 @@ function displayDate(date: string) {
 function searchText(value: string) {
   return value.toLocaleLowerCase('vi').normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/đ/g, 'd')
 }
-
-export function SchedulePreview({ matches, onOpenSchedule }: { matches: readonly Match[]; onOpenSchedule: () => void }) {
-  const previewMatches = matches.filter(match => match.number >= 101)
-  return (
-    <Card className="dashboard-panel schedule-panel" aria-labelledby="schedule-heading">
-      <CardHeader className="panel-header">
-        <CardTitle><h2 id="schedule-heading">Từ bán kết đến chung kết</h2></CardTitle>
-        <Button variant="ghost" className="dashboard-link" onClick={onOpenSchedule}>Xem lịch thi đấu <ArrowRight /></Button>
-      </CardHeader>
-      <CardContent className="schedule-content">
-        <ul className="match-list" aria-label="Các trận World Cup 2026">
-          {previewMatches.map(match => (
-            <li key={match.number} className="match-row">
-              <div className="match-day">
-                <time dateTime={match.date}>{match.date.slice(8)}/{match.date.slice(5, 7)}</time>
-                <span>{match.stage}</span>
-              </div>
-              <div className="match-teams">
-                <strong>{match.home} – {match.away}</strong>
-                <span>{match.stadium}</span>
-              </div>
-              <span className="match-score" aria-label={`Tỷ số ${match.score}`}>{match.score}</span>
-              {match.number === finalMatchNumber && (
-                <Badge variant="outline" className="match-demo">Có demo giữ vé</Badge>
-              )}
-            </li>
-          ))}
-        </ul>
-        <p className="schedule-source">
-          <span>Ngày thi đấu theo giờ địa phương.</span>
-          <a href={fifaResultsUrl} target="_blank" rel="noreferrer">Nguồn FIFA <ExternalLink aria-hidden="true" /></a>
-        </p>
-      </CardContent>
-    </Card>
-  )
-}
-
 
 function FixtureCard({ match, flags, onSelect }: { match: Match; flags: TeamFlags; onSelect: (number: number) => void }) {
   const canBook = match.number === finalMatchNumber
@@ -295,17 +258,15 @@ export function TournamentScale({ totals, source = fifaTournamentNumbersUrl }: {
   )
 }
 
-function FifaPreview({ kind, onMore }: { kind: StatisticsKind; onMore: () => void }) {
+function TeamPreview({ onMore }: { onMore: () => void }) {
   const [group, setGroup] = useState<StatisticGroup | null>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
-  const player = kind === 'player'
-  const title = player ? 'Thống kê cầu thủ' : 'Thống kê đội tuyển'
-  const Icon = player ? Users : Shield
+  const title = 'Thống kê đội tuyển'
 
   useEffect(() => {
     const request = new AbortController()
-    loadFifaStatistics(kind, request.signal, true).then(
+    loadFifaStatistics('team', request.signal, true).then(
       dataset => {
         if (request.signal.aborted) return
         const preview = dataset.groups[0]
@@ -315,27 +276,26 @@ function FifaPreview({ kind, onMore }: { kind: StatisticsKind; onMore: () => voi
       () => { if (!request.signal.aborted) setError('Chưa tải được số liệu.') },
     )
     return () => request.abort()
-  }, [kind, attempt])
+  }, [attempt])
 
   return (
     <Card className="tournament-panel">
       <CardHeader className="tournament-panel-header">
-        <Icon aria-hidden="true" />
-        <div><h2>{title}</h2><p>{player ? 'Vua phá lưới' : 'Tấn công'}</p></div>
+        <Shield aria-hidden="true" />
+        <div><h2>{title}</h2><p>Tấn công</p></div>
         <MoreButton label={title} onClick={onMore} />
       </CardHeader>
       {error ? <div className="schedule-preview-status" role="status">{error}
         <Button type="button" size="sm" variant="outline" onClick={() => { setError(''); setAttempt(value => value + 1) }}>Thử lại</Button>
       </div> : !group ? <p className="schedule-preview-status" role="status">Đang tải số liệu…</p> :
         <table className="tournament-standings schedule-preview-table" aria-label={title}>
-          <thead><tr><th scope="col">{player ? 'Cầu thủ' : 'Đội tuyển'}</th><th scope="col">Bàn thắng</th><th scope="col">Kiến tạo</th></tr></thead>
+          <thead><tr><th scope="col">Đội tuyển</th><th scope="col">Bàn thắng</th><th scope="col">Kiến tạo</th></tr></thead>
           <tbody>
             {group.rows.slice(0, 4).map(row => (
               <tr key={row.id}>
                 <th scope="row"><span className="schedule-preview-identity">
-                  {(player ? row.photoUrl : row.flagUrl) && <img className={player ? 'schedule-portrait' : 'schedule-flag'}
-                    src={player ? row.photoUrl : row.flagUrl} alt="" loading="lazy" />}
-                  <span>{player ? row.name : row.teamLabel ?? row.name}{player && <small>{row.teamLabel ?? row.teamName}</small>}</span>
+                  {row.flagUrl && <img className="schedule-flag" src={row.flagUrl} alt="" loading="lazy" />}
+                  <span>{row.teamLabel ?? row.name}</span>
                 </span></th>
                 <td>{row.values.Goals ?? '—'}</td><td>{row.values.Assists ?? '—'}</td>
               </tr>
@@ -373,7 +333,10 @@ export function TournamentSchedule({ fixtures, statistics, query, onQueryChange,
     (!onlyBookable || match.number === finalMatchNumber) && (!stage || match.stage === stage)
     && terms.every(term => searchText(`${match.home} ${match.away} ${match.stadium}`).includes(term)),
   )
+  // Trận đang bán vé luôn đứng đầu, các trận còn lại theo ngày.
   matches.sort((first, second) => {
+    const bookable = Number(second.number === finalMatchNumber) - Number(first.number === finalMatchNumber)
+    if (bookable) return bookable
     const byDate = first.date.localeCompare(second.date)
     return (newestFirst ? -byDate : byDate) || first.number - second.number
   })
@@ -472,8 +435,7 @@ export function TournamentSchedule({ fixtures, statistics, query, onQueryChange,
         <aside className="schedule-cards" aria-label="Thông tin World Cup 2026">
           <TournamentStandingsTable standings={statistics.standings} flags={flags} source={statistics.standingsSource} onMore={() => onOpenDetails('standings')} />
           <TournamentStatistics leaderboards={statistics.leaderboards} flags={flags} onMore={metric => onOpenDetails('tournament-statistics', metric)} />
-          <FifaPreview kind="team" onMore={() => onOpenDetails('team-statistics', 'gct_attack')} />
-          <FifaPreview kind="player" onMore={() => onOpenDetails('player-statistics', 'gcp_top_scorer')} />
+          <TeamPreview onMore={() => onOpenDetails('team-statistics', 'gct_attack')} />
         </aside>
       </div>
     </section>

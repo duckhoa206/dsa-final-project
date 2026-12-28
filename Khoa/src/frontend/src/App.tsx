@@ -232,7 +232,7 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
           <Button variant="outline" onClick={() => setCatalogAttempt(attempt => attempt + 1)}>Thử lại</Button>
         </div> : <p role="status">Đang tải trận đấu…</p>)}
         {page === 'booking' && chosenMatch && <BookingPage tickets={tickets} mock={mock} booking={booking}
-          chosenMatch={chosenMatch} fixtures={fixtures} offers={offers} geometry={geometry} pitchPhoto={pitchPhoto}
+          chosenMatch={chosenMatch} offers={offers} geometry={geometry} pitchPhoto={pitchPhoto}
           inventory={inventory} inventoryError={inventoryError} loading={loading} refreshInventory={refreshInventory}
           navigate={navigate} showHold={lookup.showHold} waiting={waiting} openTicket={openTicket} />}
         {page === 'schedule' && (

@@ -16,7 +16,6 @@ import { HoldDetails } from '../components/HoldDetails'
 import type { Page } from '../components/SidebarNavigation'
 import { StadiumSeatMap } from '../components/StadiumSeatMap'
 import { TicketOffers } from '../components/TicketOffers'
-import { SchedulePreview } from '../components/TournamentSchedule'
 import { sectionLabel } from '../data/demo-seats'
 import type { SeatOffer } from '../data/demo-seats'
 import type { knockoutMatches } from '../data/world-cup'
@@ -31,7 +30,6 @@ type Props = {
   mock: boolean
   booking: ReturnType<typeof useBooking>
   chosenMatch: (typeof knockoutMatches)[number]
-  fixtures: typeof knockoutMatches
   offers: readonly SeatOffer[]
   geometry?: Catalog['stadium']['geometry']
   pitchPhoto?: Catalog['stadium']['pitch_photo']
@@ -45,7 +43,7 @@ type Props = {
   openTicket: (holdId: number) => void
 }
 
-export function BookingPage({ tickets, mock, booking, chosenMatch, fixtures, offers, geometry, pitchPhoto,
+export function BookingPage({ tickets, mock, booking, chosenMatch, offers, geometry, pitchPhoto,
   inventory, inventoryError, loading, refreshInventory, navigate, showHold, waiting, openTicket }: Props) {
   const {
     activeOffer, previewSection, setPreviewSection, customerField, customerId, setCustomerId,
@@ -158,7 +156,6 @@ export function BookingPage({ tickets, mock, booking, chosenMatch, fixtures, off
         </TicketOffers>
       </div>
       <div className="dashboard-lower">
-        <SchedulePreview matches={fixtures} onOpenSchedule={() => navigate('schedule')} />
         <BookingShortcuts onLookup={() => navigate('lookup')} onHelp={() => navigate('help')} />
       </div>
     </>

@@ -76,6 +76,7 @@
   gap: 12px;
 }
 .schedule-cards .tournament-panel { min-width: 0; }
+.schedule-cards > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .schedule-cards .tournament-panel-header { padding: 10px 12px; gap: 7px; }
 .schedule-cards .tournament-panel-header h2 { font-size: 14px; }
 .schedule-cards .tournament-panel-header > svg { width: 27px; height: 27px; padding: 5px; }
