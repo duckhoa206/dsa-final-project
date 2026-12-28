@@ -6,7 +6,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 async function openBooking(page: Page) {
-  await page.goto('/')
+  await page.goto('/lich-thi-dau')
   await page.getByRole('button', { name: 'Có đặt vé', exact: true }).click()
   await page.getByRole('button', { name: 'Chọn trận để đặt vé' }).click()
 }
@@ -298,6 +298,28 @@ test('khu nhiều vé bán đủ sức chứa rồi mới xếp chờ', async ({
   } finally {
     await late.close()
   }
+})
+
+test('mỗi trang có địa chỉ riêng, tải lại và nút lùi giữ đúng trang', async ({ page }) => {
+  for (const [path, heading] of [
+    ['/dat-ve', 'Đặt vé'], ['/tra-ve', 'Tra mã vé'], ['/huong-dan', 'Hướng dẫn'],
+    ['/cai-dat', 'Hồ sơ & Cài đặt'], ['/thong-ke/bang-xep-hang', 'Bảng xếp hạng'],
+  ]) {
+    await page.goto(path)
+    await page.reload()
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
+  }
+  const before = (await (await page.request.get('/api/sections')).json()).value.sections
+  await page.goto('/dat-ve')
+  await expect(page.getByRole('heading', { name: 'Danh sách vé' })).toBeVisible()
+  expect((await (await page.request.get('/api/sections')).json()).value.sections).toEqual(before)
+  await page.getByRole('button', { name: 'Tra mã giữ vé', exact: true }).click()
+  await expect(page).toHaveURL(/\/tra-ve$/)
+  await page.goBack()
+  await expect(page).toHaveURL(/\/dat-ve$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Đặt vé' })).toBeVisible()
+  await page.goto('/tra-ve?ma=999999')
+  await expect(page.getByText('Không tìm thấy mã giữ vé.')).toBeVisible()
 })
 
 test('chỉ người có mã bí mật mới hủy được lượt', async ({ page, browser }) => {
