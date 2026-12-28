@@ -18,6 +18,7 @@ Nội dung: Giao diện HTTP cho hệ thống đặt vé sự kiện thể thao
 #include <limits>
 #include <algorithm>
 #include <mutex>
+#include <random>
 #include <string_view>
 #include <unordered_set>
 #include <utility>
@@ -56,6 +57,7 @@ crow::response reply(int status, const char* code, Json value = nullptr) {
 
 int error_status(std::string_view code) {
     if (code == "INVALID_INPUT") return 400;
+    if (code == "HOLD_FORBIDDEN") return 403;
     if (code == "UNKNOWN_SECTION" || code == "HOLD_NOT_FOUND") return 404;
     if (code == "CUSTOMER_ACTIVE" || code == "SECTION_FULL" || code == "SECTION_HAS_SPACE" ||
         code == "INVALID_STATUS" || code == "HOLD_EXPIRED" || code == "CLOCK_BACKWARD") return 409;
@@ -103,6 +105,18 @@ bool valid_utf8(std::string_view text) {
         i += length;
     }
     return true;
+}
+
+// 128 bit ngẫu nhiên từ hệ điều hành, viết dạng 32 ký tự hex.
+std::string new_access_token() {
+    static constexpr char digits[] = "0123456789abcdef";
+    std::random_device random;
+    std::string token;
+    for (int word = 0; word < 4; ++word) {
+        auto bits = static_cast<std::uint32_t>(random());
+        for (int i = 0; i < 8; ++i, bits >>= 4) token += digits[bits & 0xF];
+    }
+    return token;
 }
 
 bool configure_demo_seats(TicketService& service, const char* path) {
@@ -230,6 +244,7 @@ int main(int argc, char* argv[]) {
     };
     const auto timed_hold_json = [&](const Hold& hold) {
         auto value = hold_json(hold);
+        value["requires_token"] = !hold.access_token.empty();
         value["created_at"] = hold.created_at / ticks_per_minute;
         if (hold.expires_at) {
             value["expires_at"] = *hold.expires_at / ticks_per_minute +
@@ -301,9 +316,15 @@ int main(int argc, char* argv[]) {
         const std::string section_id(body["section_id"].s());
         const std::string customer_id(body["customer_id"].s());
         if (!valid_utf8(section_id) || !valid_utf8(customer_id)) return reply(400, "INVALID_INPUT");
+        const auto token = new_access_token();
+        // Chỉ phản hồi tạo lượt được mang mã bí mật.
         return mutate([&](TicketService& target) {
-            return (target.*action)(section_id, customer_id);
-        }, 201, timed_hold_json);
+            return (target.*action)(section_id, customer_id, token);
+        }, 201, [&](const Hold& hold) {
+            auto value = timed_hold_json(hold);
+            value["access_token"] = hold.access_token;
+            return value;
+        });
     };
 
     CROW_ROUTE(app, "/api/holds").methods(crow::HTTPMethod::Post)
@@ -325,21 +346,25 @@ int main(int argc, char* argv[]) {
         return reply(200, "OK", timed_hold_json(*hold));
     });
 
-    const auto update_hold = [&](const std::string& input, auto action, const auto& encode) {
+    const auto update_hold = [&](const crow::request& request, const std::string& input, auto action,
+                                 const auto& encode) {
         const auto id = nonnegative_integer(input);
         if (!id || *id == 0) return reply(400, "INVALID_INPUT");
+        const auto token = request.get_header_value("X-Hold-Token");
         return mutate([&](TicketService& target) {
+            const auto allowed = target.authorize(*id, token);
+            if (!allowed.ok) return decltype((target.*action)(*id)){false, allowed.code, std::nullopt};
             return (target.*action)(*id);
         }, 200, encode);
     };
 
     CROW_ROUTE(app, "/api/holds/<string>/confirm").methods(crow::HTTPMethod::Post)
-    ([&](const std::string& input) {
-        return update_hold(input, &TicketService::confirm, timed_hold_json);
+    ([&](const crow::request& request, const std::string& input) {
+        return update_hold(request, input, &TicketService::confirm, timed_hold_json);
     });
     CROW_ROUTE(app, "/api/holds/<string>/cancel").methods(crow::HTTPMethod::Post)
-    ([&](const std::string& input) {
-        return update_hold(input, &TicketService::cancel, [&](const Release& release) {
+    ([&](const crow::request& request, const std::string& input) {
+        return update_hold(request, input, &TicketService::cancel, [&](const Release& release) {
             auto value = release_json(release);
             value["hold"] = timed_hold_json(release.hold);
             if (release.promoted) value["promoted"] = timed_hold_json(*release.promoted);

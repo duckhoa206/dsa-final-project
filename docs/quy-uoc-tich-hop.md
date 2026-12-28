@@ -69,6 +69,16 @@ Lớp HTTP chuyển yêu cầu tới bộ điều phối và trả JSON dạng `
 
 Đọc hoặc cập nhật thành công dùng HTTP 200, tạo bản ghi dùng 201. Đầu vào sai dùng 400, khu hoặc mã không tồn tại dùng 404, xung đột sức chứa, trạng thái hay mốc lùi dùng 409, lỗi máy chủ dùng 500. Nếu hạn cấp lại từ phút yêu cầu vượt miền số nguyên, trả `400 INVALID_INPUT` và giữ nguyên trạng thái. Khi chạy với snapshot, mọi cập nhật chỉ có hiệu lực sau khi lưu thành công. Lỗi ghi trả `503 SNAPSHOT_WRITE_FAILED`.
 
+## Mã bí mật, giới hạn và cấu hình khu
+
+- `POST /api/holds` và `POST /api/waitlist` trả thêm `access_token` (32 ký tự hex). Đây là lần duy nhất mã này xuất hiện trong phản hồi.
+- `confirm` và `cancel` gửi header `X-Hold-Token`. Thiếu hoặc sai trả `403 HOLD_FORBIDDEN`. Mã vé không tồn tại vẫn trả `404`.
+- Mọi bản ghi lượt trả qua HTTP có `requires_token`. Lượt từ CLI và dữ liệu cũ không có mã bí mật (`false`) nên vẫn thao tác được.
+- Snapshot lưu thêm `access_token` cho lượt có mã. Tệp cũ thiếu trường này vẫn nạp được.
+- `section_id` và `customer_id` tối đa 64 byte UTF-8. Body gửi lên FastAPI tối đa 4 KB, vượt trả `413 INVALID_INPUT`.
+- Đường dẫn hoặc phương thức lạ trả `404 NOT_FOUND` hoặc `405 METHOD_NOT_ALLOWED` cùng định dạng `{ok, code, value}`.
+- Khi nạp snapshot, Crow chỉnh theo cấu hình khu mới: thêm khu, tăng sức chứa (cấp ngay cho người chờ), giảm trong phạm vi chỗ trống, bỏ khu chưa từng có lượt. Các thay đổi khác bị từ chối và tệp được giữ nguyên.
+
 ## Lưu và nạp JSON
 
 Tệp UTF-8 dùng các khóa sau. Các phần tử trong `holds` là bản ghi `Hold`. `waitlists` lưu danh sách mã chờ theo thứ tự, mỗi khu một danh sách. `sections` ánh xạ mã khu sang sức chứa. Sau khi nạp, bộ điều phối dựng bảng tra mã từ toàn bộ bản ghi, heap từ lượt `HELD`, và hàng chờ từ `waitlists`. Không lưu vùng trống hoặc vị trí trong heap vì các giá trị này được tính lại.

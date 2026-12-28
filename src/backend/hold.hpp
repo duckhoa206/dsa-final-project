@@ -1,7 +1,7 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 14/12/2026
+Lần truy cập cuối: 28/12/2026
 Nội dung: Luồng giữ vé trực tiếp cho đồ án Cấu trúc dữ liệu và Giải thuật
 */
 
@@ -23,6 +23,8 @@ struct Hold {
     Minute created_at;
     std::optional<Minute> expires_at;
     HoldStatus status;
+    // Mã bí mật để xác nhận hoặc hủy qua HTTP. Rỗng với lượt từ CLI và dữ liệu cũ.
+    std::string access_token{};
 };
 
 template<class T>

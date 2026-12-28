@@ -33,8 +33,10 @@ public:
     // Đưa danh sách khu đang lưu về đúng cấu hình mới. Khi bị từ chối, value là mã khu gây lỗi
     // và trạng thái giữ nguyên.
     Outcome<std::string> reconcile_sections(const std::map<std::string, int>& expected);
-    Outcome<Hold> create_hold(std::string section_id, std::string customer_id);
-    Outcome<Hold> join_waitlist(std::string section_id, std::string customer_id);
+    Outcome<Hold> create_hold(std::string section_id, std::string customer_id, std::string access_token = {});
+    Outcome<Hold> join_waitlist(std::string section_id, std::string customer_id, std::string access_token = {});
+    // Trả HOLD_FORBIDDEN khi lượt có mã bí mật và mã đưa vào không khớp.
+    Outcome<bool> authorize(HoldId hold_id, const std::string& access_token) const;
     Outcome<Hold> confirm(HoldId hold_id);
     Outcome<Release> cancel(HoldId hold_id);
     Outcome<std::vector<Release>> advance_clock(Minute to_minute);

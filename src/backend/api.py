@@ -4,6 +4,7 @@
 # Nội dung: API danh mục World Cup 2026 và giữ vé
 
 import os
+import re
 import sqlite3
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -150,8 +151,11 @@ async def call_core(request: Request, path: str) -> Response:
         body = await read_limited(request)
         if body is None:
             return api_error(413, "INVALID_INPUT")
+    # Chỉ chuyển tiếp mã bí mật đúng định dạng, giá trị khác coi như không gửi.
+    token = request.headers.get("x-hold-token", "")
+    headers = {"X-Hold-Token": token} if re.fullmatch(r"[0-9a-f]{32}", token) else None
     try:
-        reply = await client.request(request.method, path, content=body)
+        reply = await client.request(request.method, path, content=body, headers=headers)
     except httpx.RequestError:
         return api_error(503, "BACKEND_UNAVAILABLE")
 

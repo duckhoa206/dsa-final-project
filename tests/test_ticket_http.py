@@ -50,6 +50,13 @@ class TicketForwardingTest(unittest.TestCase):
             self.assertEqual((response.status_code, response.json()["code"]), (413, "INVALID_INPUT"), path)
         self.assertEqual(self.received, [])
 
+    def test_forwards_only_well_formed_hold_tokens(self):
+        token = "0123456789abcdef" * 2
+        self.client.post("/api/holds/1/confirm", headers={"X-Hold-Token": token})
+        self.client.post("/api/holds/1/cancel", headers={"X-Hold-Token": "không phải mã".encode()})
+        self.assertEqual(self.received[0].headers["x-hold-token"], token)
+        self.assertNotIn("x-hold-token", self.received[1].headers)
+
     def test_unknown_routes_use_the_shared_error_shape(self):
         missing = self.client.get("/api/nope")
         self.assertEqual(missing.status_code, 404)

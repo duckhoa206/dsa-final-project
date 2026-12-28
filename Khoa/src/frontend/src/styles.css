@@ -339,6 +339,7 @@ form button[type='submit'] { border-radius: 999px; font-weight: 600; }
 .ticket-lookup-card { width: 100%; }
 .ticket-lookup-card form { display: grid; gap: 12px; }
 .ticket-lookup-card dd { text-align: right; }
+.hold-token code { display: block; margin-top: 4px; overflow-wrap: anywhere; user-select: all; }
 .ticket-lookup-actions, .booking-result { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .booking-result .hold-details { flex-basis: 100%; }
 .ticket-lookup-card [role='alert'], .ticket-promotion { margin-top: 12px; }

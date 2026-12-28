@@ -1,6 +1,6 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 20/12/2026
+// Lần truy cập cuối: 28/12/2026
 // Nội dung: Danh mục World Cup 2026 cho đồ án DSA
 
 import { AccountAvatar } from './components/AccountAvatar'
@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { errorMessage, liveTickets } from './api/tickets'
 import type { Hold, Inventory, Release, TicketsClient } from './api/tickets'
+import { storedToken } from '@/lib/my-tickets'
 import { BackgroundGradientAnimation } from '@/components/ui/background-gradient-animation'
 import { SettingsPage } from './components/SettingsPage'
 import { readBackgroundSettings, saveBackgroundSettings } from '@/lib/background-settings'
@@ -63,6 +64,7 @@ function HoldDetails({ hold, offers, deadline, expanded = false }: {
 }) {
   const details = useRef<HTMLDivElement>(null)
   const offer = offers.find(item => item.sectionId === hold.section_id)
+  const token = storedToken(hold.hold_id)
 
   useEffect(() => {
     details.current?.focus()
@@ -84,6 +86,10 @@ function HoldDetails({ hold, offers, deadline, expanded = false }: {
             : 'Chưa có đồng hồ trực tiếp'}</dd></div>}
         {expanded && offer && <div><dt>Giá tham khảo</dt><dd>{formatOfferPrice(offer.priceCents)}</dd></div>}
       </dl>
+      {expanded && hold.requires_token && token && <details className="hold-token">
+        <summary>Mã bí mật để thao tác trên máy khác</summary>
+        <code>{token}</code>
+      </details>}
     </div>
   )
 }
@@ -118,6 +124,7 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
   const [inventoryError, setInventoryError] = useState('')
   const [holdError, setHoldError] = useState('')
   const [lookupId, setLookupId] = useState('')
+  const [lookupToken, setLookupToken] = useState('')
   const [lookupResult, setLookupResult] = useState<Hold | null>(null)
   const [lookupError, setLookupError] = useState('')
   const [lookingUp, setLookingUp] = useState(false)
@@ -225,6 +232,10 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
     return () => { cancelled = true; window.clearTimeout(timeout); window.clearTimeout(retry) }
   }, [lookupResult, lookupDeadline, page, tickets])
 
+  // Lượt có mã bí mật mà trình duyệt này không lưu thì phải nhập tay.
+  const needsToken = Boolean(lookupResult?.requires_token && !storedToken(lookupResult.hold_id))
+  const enteredToken = needsToken ? lookupToken.trim().toLowerCase() : undefined
+  useEffect(() => { setLookupToken('') }, [lookupResult?.hold_id])
   const lookupOffer = lookupResult && offers.find(offer => offer.sectionId === lookupResult.section_id)
   const remainingSeats = inventory && !inventoryError
     ? inventory.sections.reduce((sum, section) => sum + section.available, 0)
@@ -422,11 +433,11 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
     setPromoted(null)
     try {
       if (action === 'confirm') {
-        const confirmed = await operations.confirmHold(id)
+        const confirmed = await operations.confirmHold(id, enteredToken)
         setLookupResult(confirmed)
         setHold(current => current?.hold_id === id ? confirmed : current)
       } else {
-        const release = await operations.cancelHold(id)
+        const release = await operations.cancelHold(id, enteredToken)
         updateAfterReleases([release])
         setPromoted(release.promoted)
       }
@@ -678,9 +689,15 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
                 {lookupResult && <HoldDetails hold={lookupResult} offers={offers} deadline={mock ? undefined : lookupDeadline} expanded />}
                 {tickets.operations && lookupResult && ['HELD', 'WAITING'].includes(lookupResult.status) && (
                   <div className="ticket-lookup-actions">
-                    {lookupResult.status === 'HELD' && <Button type="button" disabled={updatingHold || lookupDeadline === null}
+                    {needsToken && <Field>
+                      <FieldLabel htmlFor="hold-token">Mã bí mật</FieldLabel>
+                      <Input id="hold-token" autoComplete="off" spellCheck={false} value={lookupToken}
+                        disabled={updatingHold} onChange={event => setLookupToken(event.target.value)} />
+                      <FieldDescription>Lượt này được tạo trên trình duyệt khác. Nhập mã bí mật để thao tác.</FieldDescription>
+                    </Field>}
+                    {lookupResult.status === 'HELD' && <Button type="button" disabled={updatingHold || lookupDeadline === null || needsToken && !enteredToken}
                       onClick={() => updateLookup('confirm')}>Xác nhận vé</Button>}
-                    <Button type="button" variant="outline" disabled={updatingHold}
+                    <Button type="button" variant="outline" disabled={updatingHold || needsToken && !enteredToken}
                       onClick={() => updateLookup('cancel')}>{lookupResult.status === 'WAITING' ? 'Hủy lượt chờ' : 'Hủy lượt giữ'}</Button>
                   </div>
                 )}

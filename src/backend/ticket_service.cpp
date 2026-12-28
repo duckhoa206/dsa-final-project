@@ -101,7 +101,17 @@ Outcome<Hold> TicketService::start_hold(Hold hold, int& available) {
     return {true, "OK", std::move(hold)};
 }
 
-Outcome<Hold> TicketService::create_hold(std::string section_id, std::string customer_id) {
+Outcome<bool> TicketService::authorize(HoldId hold_id, const std::string& access_token) const {
+    const auto hold = holds_.get(hold_id);
+    if (!hold) return {false, "HOLD_NOT_FOUND", std::nullopt};
+    if (!hold->access_token.empty() && hold->access_token != access_token) {
+        return {false, "HOLD_FORBIDDEN", std::nullopt};
+    }
+    return {true, "OK", std::nullopt};
+}
+
+Outcome<Hold> TicketService::create_hold(std::string section_id, std::string customer_id,
+                                         std::string access_token) {
     section_id = trim(section_id);
     customer_id = trim(customer_id);
     auto section = sections_.find(section_id);
@@ -115,11 +125,12 @@ Outcome<Hold> TicketService::create_hold(std::string section_id, std::string cus
         return {false, "INTERNAL_ERROR", std::nullopt};
     }
     Hold hold{next_id_, std::move(section_id), std::move(customer_id), current_minute_,
-              current_minute_ + hold_duration_, HoldStatus::HELD};
+              current_minute_ + hold_duration_, HoldStatus::HELD, std::move(access_token)};
     return start_hold(std::move(hold), *available);
 }
 
-Outcome<Hold> TicketService::join_waitlist(std::string section_id, std::string customer_id) {
+Outcome<Hold> TicketService::join_waitlist(std::string section_id, std::string customer_id,
+                                           std::string access_token) {
     section_id = trim(section_id);
     customer_id = trim(customer_id);
     auto section = sections_.find(section_id);
@@ -133,7 +144,7 @@ Outcome<Hold> TicketService::join_waitlist(std::string section_id, std::string c
     }
 
     Hold hold{next_id_, std::move(section_id), std::move(customer_id), current_minute_,
-              std::nullopt, HoldStatus::WAITING};
+              std::nullopt, HoldStatus::WAITING, std::move(access_token)};
     const auto customer = active_customers_.insert(hold.customer_id).first;
     try {
         holds_.put(hold);

@@ -1,7 +1,9 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 21/12/2026
+// Lần truy cập cuối: 28/12/2026
 // Nội dung: Danh mục World Cup 2026 cho đồ án DSA
+
+import { rememberToken, storedToken } from '../lib/my-tickets'
 
 type Section = {
   section_id: string
@@ -19,6 +21,8 @@ export type Hold = {
   expires_at: number | null
   remaining_ms?: number
   status: string
+  requires_token?: boolean
+  access_token?: string
 }
 
 export type Release = {
@@ -29,8 +33,8 @@ export type Release = {
 
 export type TicketOperations = {
   joinWaitlist: (sectionId: string, customerId: string) => Promise<Hold>
-  confirmHold: (holdId: number) => Promise<Hold>
-  cancelHold: (holdId: number) => Promise<Release>
+  confirmHold: (holdId: number, token?: string) => Promise<Hold>
+  cancelHold: (holdId: number, token?: string) => Promise<Release>
   nextExpiring: (signal?: AbortSignal) => Promise<Hold | null>
   advanceClock: (toMinute: number) => Promise<Release[]>
 }
@@ -55,6 +59,7 @@ const messages: Readonly<Record<string, string>> = {
   CLOCK_BACKWARD: 'Phút cần đến phải bằng hoặc lớn hơn giờ hiện tại.',
   SNAPSHOT_WRITE_FAILED: 'Không lưu được thay đổi. Bạn có thể thử lại.',
   RATE_LIMIT: 'Bạn thao tác hơi nhanh. Vui lòng thử lại sau.',
+  HOLD_FORBIDDEN: 'Mã bí mật không đúng nên không đổi được lượt này.',
   CATALOG_UNAVAILABLE: 'Chưa đọc được dữ liệu giá vé. Hãy thử lại.',
   SUPPORT_UNAVAILABLE: 'Chưa tạo được phiếu hỗ trợ. Hãy thử lại.',
   BACKEND_UNAVAILABLE: 'Không kết nối được máy chủ đặt vé. Hãy thử lại.',
@@ -145,16 +150,28 @@ export async function askAdvisor(question: string, signal?: AbortSignal): Promis
   }
 }
 
+// Giữ mã bí mật của lượt vừa tạo để trình duyệt này xác nhận hoặc hủy được.
+async function createTicket(path: string, sectionId: string, customerId: string): Promise<Hold> {
+  const hold = await postJson<Hold>(path, { section_id: sectionId, customer_id: customerId })
+  if (hold.access_token) rememberToken(hold.hold_id, hold.access_token)
+  return hold
+}
+
+function changeHold<T>(holdId: number, action: 'confirm' | 'cancel', token = storedToken(holdId)): Promise<T> {
+  return request<T>(`/holds/${holdId}/${action}`, {
+    method: 'POST',
+    headers: token ? { 'X-Hold-Token': token } : undefined,
+  })
+}
+
 export const liveTickets: TicketsClient = {
   lookupHold: (holdId) => request<Hold>(`/holds/${encodeURIComponent(holdId)}`),
   listSections: () => request<Inventory>('/sections'),
-  createHold: (sectionId, customerId) => postJson<Hold>('/holds', { section_id: sectionId, customer_id: customerId }),
+  createHold: (sectionId, customerId) => createTicket('/holds', sectionId, customerId),
   operations: {
-    joinWaitlist: (sectionId, customerId) => postJson<Hold>('/waitlist', {
-      section_id: sectionId, customer_id: customerId,
-    }),
-    confirmHold: (holdId) => request<Hold>(`/holds/${holdId}/confirm`, { method: 'POST' }),
-    cancelHold: (holdId) => request<Release>(`/holds/${holdId}/cancel`, { method: 'POST' }),
+    joinWaitlist: (sectionId, customerId) => createTicket('/waitlist', sectionId, customerId),
+    confirmHold: (holdId, token) => changeHold<Hold>(holdId, 'confirm', token),
+    cancelHold: (holdId, token) => changeHold<Release>(holdId, 'cancel', token),
     nextExpiring: (signal) => request<Hold | null>('/next-expiring', { signal }, true),
     advanceClock: (toMinute) => postJson<Release[]>('/clock/advance', { to_minute: toMinute }),
   },

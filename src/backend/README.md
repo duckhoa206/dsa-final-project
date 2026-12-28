@@ -80,11 +80,14 @@ Sau khi mở FastAPI ở cổng 8000, chạy các lệnh sau trong terminal khá
 base=http://127.0.0.1:8000
 curl -i "$base/api/holds" -H 'Content-Type: application/json' -d '{"section_id":"A","customer_id":"an"}'
 curl -i "$base/api/waitlist" -H 'Content-Type: application/json' -d '{"section_id":"A","customer_id":"binh"}'
+# Chép access_token trong hai phản hồi trên vào hai biến này.
+token1=...
+token2=...
 curl -i "$base/api/next-expiring"
-curl -i -X POST "$base/api/holds/1/cancel"
+curl -i -X POST "$base/api/holds/1/cancel" -H "X-Hold-Token: $token1"
 curl -i "$base/api/holds/1"
 curl -i "$base/api/clock/advance" -H 'Content-Type: application/json' -d '{"to_minute":5}'
-curl -i -X POST "$base/api/holds/2/confirm"
+curl -i -X POST "$base/api/holds/2/confirm" -H "X-Hold-Token: $token2"
 ```
 
 Hai lệnh đầu tạo mã 1 đang giữ và mã 2 đang chờ. Lượt gần hạn nhất ban đầu là mã 1. Hủy mã 1 cấp lại vé cho mã 2, còn tra mã 1 trả `CANCELLED`. Sau khi tiến đúng phút 5, xác nhận mã 2 trả `409 HOLD_EXPIRED`. Xem [hợp đồng đầy đủ](../../docs/quy-uoc-tich-hop.md#giao-diện-http-cho-react).

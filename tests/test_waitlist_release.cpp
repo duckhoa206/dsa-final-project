@@ -130,6 +130,23 @@ int main() {
     CHECK(reopened.load("reconciled.json").ok && reopened.sections().size() == 2);
     CHECK(reopened.lookup(3)->status == HoldStatus::WAITING);
 
+    // Mã bí mật: đúng, sai, thiếu, lượt không có mã, lượt được cấp lại và sau khi nạp.
+    auto guarded = make_demo_service();
+    CHECK(guarded.create_hold("A", "an", "secret-an").ok);
+    CHECK(guarded.join_waitlist("A", "binh", "secret-binh").ok);
+    CHECK(guarded.create_hold("B", "chi").ok);
+    CHECK(guarded.authorize(1, "secret-an").ok);
+    CHECK(std::string_view(guarded.authorize(1, "secret-binh").code) == "HOLD_FORBIDDEN");
+    CHECK(std::string_view(guarded.authorize(1, "").code) == "HOLD_FORBIDDEN");
+    CHECK(guarded.authorize(3, "").ok);
+    CHECK(std::string_view(guarded.authorize(9, "").code) == "HOLD_NOT_FOUND");
+    CHECK(guarded.cancel(1).value->promoted->access_token == "secret-binh");
+    CHECK(guarded.save("guarded.json").ok);
+    TicketService reloaded;
+    CHECK(reloaded.load("guarded.json").ok);
+    CHECK(reloaded.authorize(2, "secret-binh").ok && reloaded.authorize(3, "").ok);
+    CHECK(std::string_view(reloaded.authorize(2, "secret-an").code) == "HOLD_FORBIDDEN");
+
     // Mã khu và mã khách tối đa 64 byte.
     auto limits = make_demo_service();
     CHECK(std::string_view(limits.create_hold("A", std::string(65, 'x')).code) == "INVALID_INPUT");

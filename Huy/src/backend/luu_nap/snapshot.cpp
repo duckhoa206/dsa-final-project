@@ -1,7 +1,7 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 20/12/2026
+Lần truy cập cuối: 28/12/2026
 Nội dung: Đọc và ghi snapshot giữ vé
 */
 
@@ -50,9 +50,12 @@ Hold read_hold(const Json& row) {
         const auto& expires = row.at("expires_at");
         std::optional<Minute> expires_at;
         if (!expires.is_null()) expires_at = read_integer<Minute>(expires);
-        return {read_integer<HoldId>(row.at("hold_id")), row.at("section_id").get<std::string>(),
-                row.at("customer_id").get<std::string>(), read_integer<Minute>(row.at("created_at")),
-                expires_at, status};
+        Hold hold{read_integer<HoldId>(row.at("hold_id")), row.at("section_id").get<std::string>(),
+                  row.at("customer_id").get<std::string>(), read_integer<Minute>(row.at("created_at")),
+                  expires_at, status};
+        // Tệp cũ không có trường này.
+        if (row.contains("access_token")) hold.access_token = row.at("access_token").get<std::string>();
+        return hold;
     }
     throw InvalidSnapshot{};
 }
@@ -60,10 +63,12 @@ Hold read_hold(const Json& row) {
 Json write_hold(const Hold& hold) {
     for (const auto& [label, status] : statuses) {
         if (status != hold.status) continue;
-        return {{"hold_id", hold.hold_id}, {"section_id", hold.section_id},
-                {"customer_id", hold.customer_id}, {"created_at", hold.created_at},
-                {"expires_at", hold.expires_at ? Json(*hold.expires_at) : Json(nullptr)},
-                {"status", label}};
+        Json row = {{"hold_id", hold.hold_id}, {"section_id", hold.section_id},
+                    {"customer_id", hold.customer_id}, {"created_at", hold.created_at},
+                    {"expires_at", hold.expires_at ? Json(*hold.expires_at) : Json(nullptr)},
+                    {"status", label}};
+        if (!hold.access_token.empty()) row["access_token"] = hold.access_token;
+        return row;
     }
     throw InvalidSnapshot{};
 }

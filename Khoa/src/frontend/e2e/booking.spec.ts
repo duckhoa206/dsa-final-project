@@ -1,6 +1,6 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 21/12/2026
+// Lần truy cập cuối: 28/12/2026
 // Nội dung: Kiểm thử giao diện giữ vé tự động và trợ lý
 
 import { expect, test, type Page } from '@playwright/test'
@@ -260,7 +260,40 @@ test('thời gian giữ ghế trong Tra mã vé giảm từng giây', async ({ p
   await expect(page.getByText('Hạn giữ chỗ', { exact: true })).toHaveCount(0)
   const seconds = Number((await clock.innerText()).split(':')[1])
   await expect(clock).toHaveText(`00:${String(seconds - 1).padStart(2, '0')}`, { timeout: 1400 })
-  await page.request.post(`/api/holds/${receipt.value.hold_id}/cancel`)
+  await page.request.post(`/api/holds/${receipt.value.hold_id}/cancel`, {
+    headers: { 'X-Hold-Token': receipt.value.access_token },
+  })
+})
+
+test('chỉ người có mã bí mật mới hủy được lượt', async ({ page, browser }) => {
+  await openBooking(page)
+  await selectOffer(page, '146-20')
+  const code = await currentReceipt(page)
+
+  expect((await page.request.post(`/api/holds/${code}/cancel`)).status()).toBe(403)
+  expect((await page.request.post(`/api/holds/${code}/confirm`, {
+    headers: { 'X-Hold-Token': '0'.repeat(32) },
+  })).status()).toBe(403)
+  const lookup = await (await page.request.get(`/api/holds/${code}`)).json()
+  expect(lookup.value.status).toBe('HELD')
+  expect(lookup.value).not.toHaveProperty('access_token')
+
+  const token: string = await page.evaluate(id => JSON.parse(localStorage.getItem('dsa-my-tickets-v1')!)
+    .find((item: { holdId: number }) => item.holdId === Number(id)).token, code)
+  const other = await browser.newPage()
+  try {
+    await other.goto('/')
+    await other.getByRole('button', { name: 'Tra mã giữ vé', exact: true }).click()
+    await other.getByLabel('Mã giữ vé', { exact: true }).fill(code)
+    await other.getByRole('button', { name: 'Tra mã', exact: true }).last().click()
+    const cancel = other.getByRole('button', { name: 'Hủy lượt giữ' })
+    await expect(cancel).toBeDisabled()
+    await other.getByLabel('Mã bí mật').fill(token)
+    await cancel.click()
+    await expect(other.getByText('Đã hủy', { exact: true })).toBeVisible()
+  } finally {
+    await other.close()
+  }
 })
 
 test('backend cũ thiếu đồng hồ hiện thông báo rõ và giữ nút hủy', async ({ page }) => {
