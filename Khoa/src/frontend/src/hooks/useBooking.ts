@@ -8,6 +8,7 @@ import type { FormEvent } from 'react'
 import { errorMessage } from '../api/tickets'
 import type { Hold, Inventory, TicketsClient } from '../api/tickets'
 import type { SeatOffer } from '../data/demo-seats'
+import { listTickets, readActiveHold, storedToken, writeActiveHold } from '../lib/my-tickets'
 
 type Options = {
   tickets: TicketsClient
@@ -39,10 +40,31 @@ export function useBooking({ tickets, offers, inventory, loading, inventoryError
   const canWait = Boolean(tickets.operations && selected?.available === 0)
   const canHold = !sending && !loading && !inventoryError && (Boolean(selected?.available) || canWait)
 
+  const restored = useRef(false)
+  const touched = useRef(false)
+
   function receiveBookingHold(result: Hold | null) {
+    writeActiveHold(result && (result.status === 'HELD' || result.status === 'WAITING') ? result.hold_id : null)
     setHold(result)
     setHoldDeadline(result?.remaining_ms == null ? null : Date.now() + result.remaining_ms)
   }
+
+  // Tải lại trang khi đang giữ hoặc đang chờ thì mở lại đúng lượt đó.
+  useEffect(() => {
+    if (restored.current || !offers.length) return
+    restored.current = true
+    const id = readActiveHold()
+    if (!id) return
+    void tickets.lookupHold(id).then(found => {
+      const offer = offers.find(item => item.sectionId === found.section_id)
+      const mine = listTickets().find(item => item.holdId === found.hold_id)
+      if (touched.current || !offer || !storedToken(found.hold_id) ||
+          mine?.customerId !== found.customer_id ||
+          found.status !== 'HELD' && found.status !== 'WAITING') return
+      setActiveOffer(offer)
+      receiveBookingHold(found)
+    }).catch(() => undefined)
+  }, [offers, tickets])
 
   useEffect(() => {
     if (!hold || sending || (hold.status !== 'HELD' && hold.status !== 'WAITING')) return
@@ -75,6 +97,7 @@ export function useBooking({ tickets, offers, inventory, loading, inventoryError
     if (offer?.id === activeOffer?.id && activeHold && ['HELD', 'WAITING', 'CONFIRMED'].includes(activeHold.status)) {
       return true
     }
+    touched.current = true
     const operations = tickets.operations
     const existing = hold?.status === 'HELD' && operations ? hold : null
     const available = inventory?.sections.find(section => section.section_id === offer?.sectionId)?.available ?? 0

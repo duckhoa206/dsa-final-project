@@ -251,7 +251,7 @@ Mốc hiện tại là CTest 6/6, Python 18/18 và Playwright 18/18. Số ca ch�
 - [x] BE-6 · Khu có nhiều vé
 - [x] FE-1 · URL riêng và tách `App.tsx`
 - [x] FE-2 · Trang Tổng quan
-- [ ] FE-3 · Vé của tôi
+- [x] FE-3 · Vé của tôi
 - [ ] FE-4 · Lịch thi đấu và Đặt vé
 - [ ] FE-5 · Nền và màu
 - [ ] FE-6 · Danh sách vé và sơ đồ

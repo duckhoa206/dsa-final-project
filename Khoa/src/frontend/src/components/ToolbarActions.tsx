@@ -1,3 +1,8 @@
+// Tác giả: Phạm Đức Khoa
+// Id: 24149170
+// Lần truy cập cuối: 28/12/2026
+// Nội dung: Tìm kiếm, thông báo và tài khoản trên thanh đầu trang
+
 import { AccountAvatar } from './AccountAvatar'
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -5,11 +10,12 @@ import { Bell, CircleHelp, Moon, Search, Settings, Sun, Ticket } from 'lucide-re
 import { Popover } from 'radix-ui'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import type { Hold } from '../api/tickets'
+
+export type Notice = { holdId: number; text: string }
 
 type ToolbarActionsProps = {
   dark: boolean
-  hold: Hold | null
+  notices: Notice[]
   onSearch: (query: string) => void
   onLookup: (holdId?: number) => void
   onSettings: () => void
@@ -17,12 +23,13 @@ type ToolbarActionsProps = {
   onToggleTheme: () => void
 }
 
-export function ToolbarActions({ dark, hold, onSearch, onLookup, onSettings, onHelp, onToggleTheme }: ToolbarActionsProps) {
+export function ToolbarActions({ dark, notices, onSearch, onLookup, onSettings, onHelp, onToggleTheme }: ToolbarActionsProps) {
   const [query, setQuery] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
-  const [readHold, setReadHold] = useState<Hold | null>(null)
+  const [read, setRead] = useState('')
+  const unread = notices.map(notice => notice.text).join('|')
   const openingSettings = useRef(false)
   const themeLabel = dark ? 'Bật chế độ sáng' : 'Bật chế độ tối'
 
@@ -63,22 +70,22 @@ export function ToolbarActions({ dark, hold, onSearch, onLookup, onSettings, onH
       </Button>
       <Popover.Root open={notificationsOpen} onOpenChange={open => {
         setNotificationsOpen(open)
-        if (open) setReadHold(hold)
+        if (open) setRead(unread)
       }}>
         <Popover.Trigger asChild>
           <Button className="toolbar-icon toolbar-bell" type="button" variant="ghost" size="icon" aria-label="Thông báo">
-            <Bell aria-hidden="true" />{hold && hold !== readHold && <span className="toolbar-unread" aria-hidden="true" />}
+            <Bell aria-hidden="true" />{unread && unread !== read && <span className="toolbar-unread" aria-hidden="true" />}
           </Button>
         </Popover.Trigger>
         <Popover.Portal>
           <Popover.Content className="toolbar-popover" aria-label="Thông báo" align="end" sideOffset={8}>
             <h2>Thông báo</h2>
-            {hold ? (
-              <Button className="toolbar-popover-row" variant="ghost" type="button" onClick={() => {
+            {notices.length ? notices.map(notice => (
+              <Button key={notice.holdId} className="toolbar-popover-row" variant="ghost" type="button" onClick={() => {
                 setNotificationsOpen(false)
-                onLookup(hold.hold_id)
-              }}><Ticket aria-hidden="true" />Lượt giữ vé #{hold.hold_id}</Button>
-            ) : <p>Chưa có thông báo.</p>}
+                onLookup(notice.holdId)
+              }}><Ticket aria-hidden="true" />{notice.text}</Button>
+            )) : <p>Chưa có thông báo.</p>}
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>

@@ -17,9 +17,11 @@ import type { Page } from '../components/SidebarNavigation'
 import { StadiumSeatMap } from '../components/StadiumSeatMap'
 import { TicketOffers } from '../components/TicketOffers'
 import { SchedulePreview } from '../components/TournamentSchedule'
+import { sectionLabel } from '../data/demo-seats'
 import type { SeatOffer } from '../data/demo-seats'
 import type { knockoutMatches } from '../data/world-cup'
 import type { useBooking } from '../hooks/useBooking'
+import type { OwnedTicket } from '../hooks/useMyTickets'
 import type { Hold } from '../api/tickets'
 
 type Catalog = Awaited<ReturnType<typeof loadCatalog>>
@@ -39,10 +41,12 @@ type Props = {
   refreshInventory: () => Promise<void>
   navigate: (page: Page) => void
   showHold: (hold: Hold) => void
+  waiting: OwnedTicket[]
+  openTicket: (holdId: number) => void
 }
 
 export function BookingPage({ tickets, mock, booking, chosenMatch, fixtures, offers, geometry, pitchPhoto,
-  inventory, inventoryError, loading, refreshInventory, navigate, showHold }: Props) {
+  inventory, inventoryError, loading, refreshInventory, navigate, showHold, waiting, openTicket }: Props) {
   const {
     activeOffer, previewSection, setPreviewSection, customerField, customerId, setCustomerId,
     reviewing, setReviewing, holdDeadline, sending, holdError, setHoldError,
@@ -78,6 +82,11 @@ export function BookingPage({ tickets, mock, booking, chosenMatch, fixtures, off
       <BookingSteps current={bookingStep}
         reachable={activeHold?.status === 'CONFIRMED' ? 3 : activeHold?.status === 'HELD' ? 2 : 1}
         onStep={chooseBookingStep} />
+      {waiting.length > 0 && <p className="waiting-strip">Bạn đang chờ:
+        {waiting.map(({ hold }) => <Button key={hold.hold_id} variant="link" onClick={() => openTicket(hold.hold_id)}>
+          mã {hold.hold_id} · {sectionLabel(offers, hold.section_id)}
+        </Button>)}
+      </p>}
       <div className="booking-grid">
         <Card className="map-panel">
           <CardHeader className="panel-header">

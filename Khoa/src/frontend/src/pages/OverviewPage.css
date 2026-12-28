@@ -10,13 +10,13 @@
 .overview-totals > div:first-child { border-left: 0; }
 .overview-totals dd { font-size: 32px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .overview-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
-.overview-split > section, .overview-recent { padding: 16px 20px; }
+.overview-split > section { min-width: 0; padding: 16px 20px; }
 .overview-split > section + section { border-left: 1px solid var(--color-border); }
 .overview-next { display: grid; justify-items: start; margin-top: 8px; }
 .overview-next > strong { font-size: 32px; font-variant-numeric: tabular-nums; }
 .overview-next button { padding-inline: 0; }
 .overview-empty, .overview-note { margin-top: 8px; }
-.overview-list { margin-top: 6px; }
+.overview-list { margin-top: 6px; max-height: 360px; overflow-y: auto; }
 .overview-list li + li { border-top: 1px solid var(--color-border); }
 .overview-list button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; text-align: left; }
 .overview-list button > span:first-child { flex: 1; min-width: 0; }

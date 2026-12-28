@@ -3,7 +3,7 @@
 // Lần truy cập cuối: 28/12/2026
 // Nội dung: Danh mục World Cup 2026 cho đồ án DSA
 
-import { rememberToken, storedToken } from '../lib/my-tickets'
+import { rememberTicket, storedToken } from '../lib/my-tickets'
 
 type Section = {
   section_id: string
@@ -83,6 +83,9 @@ const genericError = 'Hệ thống đặt vé đang gặp lỗi. Hãy thử lạ
 export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : genericError
 }
+
+export const isMissingHold = (error: unknown) =>
+  error instanceof TicketRequestError && error.code === 'HOLD_NOT_FOUND'
 
 class TicketRequestError extends Error {
   constructor(readonly code: string, message: string) {
@@ -165,7 +168,9 @@ export async function askAdvisor(question: string, signal?: AbortSignal): Promis
 // Giữ mã bí mật của lượt vừa tạo để trình duyệt này xác nhận hoặc hủy được.
 async function createTicket(path: string, sectionId: string, customerId: string): Promise<Hold> {
   const hold = await postJson<Hold>(path, { section_id: sectionId, customer_id: customerId })
-  if (hold.access_token) rememberToken(hold.hold_id, hold.access_token)
+  if (hold.access_token) {
+    rememberTicket({ holdId: hold.hold_id, token: hold.access_token, customerId: hold.customer_id, status: hold.status })
+  }
   return hold
 }
 
@@ -235,6 +240,7 @@ export function createMockTickets(fixture: HoldFixture): TicketsClient {
         customer_id: customerId,
       }
       holds.set(String(hold.hold_id), hold)
+      rememberTicket({ holdId: hold.hold_id, token: '', customerId, status: hold.status })
       return { ...hold }
     },
     // Dữ liệu mẫu chỉ tạo được lượt đang giữ.

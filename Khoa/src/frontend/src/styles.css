@@ -357,6 +357,9 @@ form button[type='submit'] { border-radius: 999px; font-weight: 600; }
   .ticket-lookup-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .ticket-lookup-card { max-width: none; }
 }
+.promotion-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; padding: 12px 16px; border: 1px solid var(--selected-border); border-radius: 14px; background: var(--color-card); }
+.promotion-notice p { flex: 1; min-width: 220px; }
+.waiting-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-bottom: 12px; font-size: 14px; }
 .help ol { list-style: decimal; padding-left: 20px; margin-bottom: 16px; }
 .help p { color: var(--color-muted-foreground); }
 .retry { display: grid; justify-items: start; gap: 8px; margin-bottom: 12px; }

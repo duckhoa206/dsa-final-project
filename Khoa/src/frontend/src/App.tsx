@@ -17,6 +17,7 @@ import { liveTickets } from './api/tickets'
 import type { TicketsClient } from './api/tickets'
 import { AccountAvatar } from './components/AccountAvatar'
 import { ErrorNotice } from './components/ErrorNotice'
+import { HoldCountdown } from './components/HoldCountdown'
 import { FifaStatistics } from './components/FifaStatistics'
 import { SettingsPage } from './components/SettingsPage'
 import { pages, SidebarNavigation, useSidebarDock } from './components/SidebarNavigation'
@@ -25,11 +26,12 @@ import { TicketChat } from './components/TicketChat'
 import { ToolbarActions } from './components/ToolbarActions'
 import { TournamentDetails } from './components/TournamentDetails'
 import { TournamentSchedule } from './components/TournamentSchedule'
-import { seatOffers } from './data/demo-seats'
+import { sectionLabel, seatOffers } from './data/demo-seats'
 import { finalMatchNumber, finalStandings, knockoutMatches, tournamentLeaderboards, tournamentTotals } from './data/world-cup'
 import { useBooking } from './hooks/useBooking'
 import { useInventory, useInventoryPolling } from './hooks/useInventory'
 import { useLookup } from './hooks/useLookup'
+import { useMyTickets } from './hooks/useMyTickets'
 import { useRoute } from './hooks/useRoute'
 import { BookingPage } from './pages/BookingPage'
 import { HelpPage } from './pages/HelpPage'
@@ -126,6 +128,16 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
     requestAnimationFrame(() => document.querySelector('.map-panel')?.scrollIntoView({ block: 'start' }))
   }
 
+  const myTickets = useMyTickets(tickets)
+  const promoted = myTickets.filter(item => item.promoted && item.hold.status === 'HELD')
+  const waiting = myTickets.filter(item => item.hold.status === 'WAITING' && item.hold.hold_id !== booking.activeHold?.hold_id)
+  const notices = [
+    ...promoted.map(item => ({ holdId: item.hold.hold_id, text: `Mã ${item.hold.hold_id} đã được cấp vé` })),
+    ...(booking.hold && !promoted.some(item => item.hold.hold_id === booking.hold!.hold_id)
+      ? [{ holdId: booking.hold.hold_id, text: `Lượt giữ vé #${booking.hold.hold_id}` }] : []),
+  ]
+  const openTicket = (holdId: number) => go({ page: 'lookup', code: String(holdId) })
+
   function chooseMatch(number: number) {
     if (number === finalMatchNumber) navigate('booking')
   }
@@ -175,7 +187,7 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
             </SheetContent>
           </Sheet>
           <p className="toolbar-title">Welcome back, <strong>Khoa</strong></p>
-          <ToolbarActions dark={theme === 'dark'} hold={booking.hold} onSettings={() => {
+          <ToolbarActions dark={theme === 'dark'} notices={notices} onSettings={() => {
             navigate('settings')
             if (page === 'settings') pageHeading.current?.focus({ preventScroll: true })
           }}
@@ -190,6 +202,13 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
               }
             }} />
         </header>
+        {promoted.map(({ hold, receivedAt }) => (
+          <div key={hold.hold_id} className="promotion-notice" role="status">
+            <p>Lượt chờ mã {hold.hold_id} · {sectionLabel(offers, hold.section_id)} đã được cấp vé. Xác nhận trước khi hết giờ.</p>
+            {hold.remaining_ms != null && <HoldCountdown deadline={receivedAt + hold.remaining_ms} />}
+            <Button variant="outline" onClick={() => openTicket(hold.hold_id)}>Xem vé</Button>
+          </div>
+        ))}
         {(page !== 'schedule' || !statistics) && <header className="page-heading">
           <h1 ref={pageHeading} tabIndex={-1}>{page === 'settings' ? 'Hồ sơ & Cài đặt' : pages.find(item => item.id === page)?.label}</h1>
           {mock && <Badge variant="outline">Dữ liệu mẫu</Badge>}
@@ -206,8 +225,8 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
           )}
         </header>}
         {page === 'overview' && <OverviewPage tickets={tickets} match={chosenMatch} offers={offers}
-          onBook={() => navigate('booking')} onShowSection={showSection}
-          onLookup={id => go({ page: 'lookup', code: String(id) })} />}
+          myTickets={myTickets} onBook={() => navigate('booking')} onShowSection={showSection}
+          onLookup={openTicket} />}
         {page === 'booking' && !chosenMatch && (catalogError ? <div className="retry">
           <ErrorNotice message={catalogError} />
           <Button variant="outline" onClick={() => setCatalogAttempt(attempt => attempt + 1)}>Thử lại</Button>
@@ -215,7 +234,7 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
         {page === 'booking' && chosenMatch && <BookingPage tickets={tickets} mock={mock} booking={booking}
           chosenMatch={chosenMatch} fixtures={fixtures} offers={offers} geometry={geometry} pitchPhoto={pitchPhoto}
           inventory={inventory} inventoryError={inventoryError} loading={loading} refreshInventory={refreshInventory}
-          navigate={navigate} showHold={lookup.showHold} />}
+          navigate={navigate} showHold={lookup.showHold} waiting={waiting} openTicket={openTicket} />}
         {page === 'schedule' && (
           <>
             {statistics && <TournamentSchedule fixtures={fixtures} statistics={statistics} mock={mock}

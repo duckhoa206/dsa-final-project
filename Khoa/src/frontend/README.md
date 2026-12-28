@@ -64,11 +64,24 @@ Từ root chạy `npm run demo` và chọn trận chung kết.
 
 Trang Tra mã vé hiển thị phân khu trên sơ đồ MetLife, mã khách, thời điểm tạo, hạn giữ, trạng thái và giá tham khảo. Sơ đồ dùng dữ liệu ghế demo. Chế độ dữ liệu mẫu hỗ trợ giữ và tra mã, còn các thao tác điều phối dùng backend thật.
 
+## Các trang
+
+| Địa chỉ | Trang |
+| --- | --- |
+| `/` | Tổng quan: số vé theo trạng thái, lượt sắp hết hạn, hàng chờ, **Vé của tôi** và lượt tạo gần đây. Làm mới mỗi 5 giây. |
+| `/lich-thi-dau` | Lịch thi đấu |
+| `/dat-ve` | Sơ đồ và danh sách vé. Mở trang không tự giữ ghế. |
+| `/tra-ve?ma=12` | Tra mã vé, tra luôn mã trên địa chỉ |
+| `/thong-ke/bang-xep-hang`, `/thong-ke/giai-dau`, `/thong-ke/doi-tuyen`, `/thong-ke/cau-thu` | Bảng xếp hạng và thống kê |
+| `/huong-dan`, `/cai-dat` | Hướng dẫn, Cài đặt |
+
+**Vé của tôi** lưu tối đa 20 lượt tạo trên trình duyệt này (`localStorage`), trạng thái luôn đọc lại từ máy chủ. Tải lại trang khi đang giữ hoặc chờ thì lượt đó được mở lại. Lượt chờ được cấp vé sẽ có thông báo trên đầu trang và ở chuông.
+
 ## Bối cảnh World Cup 2026
 
-Ứng dụng mở ở **Lịch thi đấu**. Bản kết nối FastAPI đọc 104 trận từ danh mục SQLite, gồm ngày, sân, tỷ số và cờ đội tuyển. Ngày trên lịch tính theo giờ địa phương. Dải thông tin trận chung kết trên màn đặt vé hiển thị giờ Việt Nam. [Lịch World Cup của FIFA](https://www.fifa.com/en/tournaments/mens/worldcup/2026/articles/knockout-stage-match-schedule-bracket)
+Bản kết nối FastAPI đọc 104 trận từ danh mục SQLite, gồm ngày, sân, tỷ số và cờ đội tuyển. Ngày trên lịch tính theo giờ địa phương. Dải thông tin trận chung kết trên màn đặt vé hiển thị giờ Việt Nam. [Lịch World Cup của FIFA](https://www.fifa.com/en/tournaments/mens/worldcup/2026/articles/knockout-stage-match-schedule-bracket)
 
-Chỉ trận chung kết (trận 104) có nút **Chọn trận để đặt vé**. Chọn trận trước khi mở sơ đồ ghế. Có thể lọc vòng đấu, tìm theo đội hoặc sân, và dùng bộ lọc **Có đặt vé** để đến trận chung kết nhanh hơn. Lịch và kết quả là dữ liệu tham khảo tĩnh. Tổng vé còn lại, số khu còn vé, sức chứa từng khu và giờ mô phỏng lấy từ `GET /api/sections` hoặc fixture của chế độ **Dữ liệu mẫu**.
+Chỉ trận chung kết (trận 104) có nút **Chọn trận để đặt vé**, và trang **Đặt vé** mở thẳng trận này. Có thể lọc vòng đấu, tìm theo đội hoặc sân, và dùng bộ lọc **Có đặt vé** để đến trận chung kết nhanh hơn. Lịch và kết quả là dữ liệu tham khảo tĩnh. Tổng vé còn lại, số khu còn vé, sức chứa từng khu và giờ mô phỏng lấy từ `GET /api/sections` hoặc fixture của chế độ **Dữ liệu mẫu**.
 
 Nếu một ứng dụng khác đang dùng cổng 8000, chạy FastAPI của đồ án ở cổng trống rồi đặt `BACKEND_URL` cho Vite. Ví dụ, dùng cổng 8012 cho FastAPI rồi chạy `BACKEND_URL=http://127.0.0.1:8012 npm run dev` trong thư mục frontend. Crow vẫn dùng cổng 8080.
 

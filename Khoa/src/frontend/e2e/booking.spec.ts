@@ -353,6 +353,45 @@ test('tổng quan cập nhật khi người khác giữ, xếp chờ và hủy',
   await expect(total('Đang chờ')).toHaveText(String(waitingBefore))
 })
 
+test('tải lại trang khi đang giữ vẫn xác nhận được', async ({ page }) => {
+  await openBooking(page)
+  await selectOffer(page, '225A-22')
+  const code = await currentReceipt(page)
+  await page.reload()
+  expect(await currentReceipt(page)).toBe(code)
+  await expect(page.getByRole('timer').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Tiếp tục' }).click()
+  await page.getByRole('button', { name: 'Xác nhận vé' }).click()
+  await expect.poll(async () => (await (await page.request.get(`/api/holds/${code}`)).json()).value.status).toBe('CONFIRMED')
+  await page.goto('/')
+  await expect(page.locator('section[aria-labelledby="overview-mine"]')).toContainText(`Mã ${code} · Phân khu 225A`)
+})
+
+test('lượt chờ vẫn theo dõi được sau khi chọn ghế khác và báo khi được cấp', async ({ page }) => {
+  const blocker = (await (await page.request.post('/api/holds', {
+    data: { section_id: 'DEMO-237-18', customer_id: 'e2e-chan-cho' },
+  })).json()).value
+  await openBooking(page)
+  await selectOffer(page, '237-18')
+  await page.getByLabel('Mã khách').fill('e2e-toi-cho')
+  await page.getByRole('button', { name: 'Đăng ký chờ' }).click()
+  const code = await currentReceipt(page)
+  await page.getByRole('button', { name: 'Về danh sách vé' }).click()
+  await selectOffer(page, '250A-19')
+  await currentReceipt(page)
+  await expect(page.locator('.waiting-strip')).toContainText(`mã ${code} · Phân khu 237`)
+  await page.request.post(`/api/holds/${blocker.hold_id}/cancel`, { headers: { 'X-Hold-Token': blocker.access_token } })
+  const notice = page.locator('.promotion-notice')
+  await expect(notice).toContainText(`Lượt chờ mã ${code} · Phân khu 237 đã được cấp vé`, { timeout: 7000 })
+  await page.getByRole('button', { name: 'Thông báo' }).click()
+  await expect(page.getByRole('button', { name: `Mã ${code} đã được cấp vé` })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await notice.getByRole('button', { name: 'Xem vé' }).click()
+  await expect(page).toHaveURL(new RegExp(`/tra-ve\\?ma=${code}$`))
+  await page.getByRole('button', { name: 'Xác nhận vé' }).click()
+  await expect(notice).toHaveCount(0, { timeout: 7000 })
+})
+
 test('chỉ người có mã bí mật mới hủy được lượt', async ({ page, browser }) => {
   await openBooking(page)
   await selectOffer(page, '146-20')
