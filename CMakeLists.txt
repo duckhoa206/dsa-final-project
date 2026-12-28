@@ -89,6 +89,12 @@ if(BUILD_TESTING)
     add_test(NAME waitlist_release COMMAND test_waitlist_release)
     set_tests_properties(waitlist_release PROPERTIES
         WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/snapshot-tests")
+
+    add_executable(test_reference_model tests/test_reference_model.cpp)
+    target_link_libraries(test_reference_model PRIVATE ticket_core)
+    add_test(NAME reference_model COMMAND test_reference_model)
+    set_tests_properties(reference_model PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/snapshot-tests")
 endif()
 
 add_executable(benchmark_lookup EXCLUDE_FROM_ALL Huy/do-hieu-nang/benchmark_lookup.cpp)
