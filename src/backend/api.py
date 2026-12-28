@@ -1,6 +1,6 @@
 # Tác giả: Phạm Đức Khoa
 # Id: 24149170
-# Lần truy cập cuối: 21/12/2026
+# Lần truy cập cuối: 28/12/2026
 # Nội dung: API danh mục World Cup 2026 và giữ vé
 
 import os
@@ -19,6 +19,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, ValidationError
 from starlette.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException
 
 from advisor import (
     SCOPE_REPLY, Advisor, AdvisorQuestion, Inventory, booking_guide, is_ticket_question, result_for, support_topic,
@@ -26,6 +27,10 @@ from advisor import (
 from advisor_data import RequestLimits, create_support_ticket, normalize, read_offers, retrieve_reference
 from catalog import DATA, DEFAULT_DB, load_catalog, load_pitch_photo
 from fifa_statistics import catalog_links, load_asset, load_datasets, load_overview, scoring_preview
+
+
+# Mọi body gửi lên đều là vài trường ngắn.
+MAX_BODY = 4096
 
 
 @asynccontextmanager
@@ -63,6 +68,14 @@ def api_error(status: int, code: str) -> JSONResponse:
         status_code=status,
         headers={"Cache-Control": "no-store"},
     )
+
+
+@app.exception_handler(HTTPException)
+async def http_error(_request: Request, error: HTTPException) -> JSONResponse:
+    code = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED"}.get(error.status_code, "INVALID_INPUT")
+    response = api_error(error.status_code, code)
+    response.headers.update(error.headers or {})
+    return response
 
 
 @app.get("/api/catalog/matches")
@@ -121,9 +134,22 @@ def statistics_dataset(request: Request, kind: str, preview: bool = False):
     return scoring_preview(dataset, kind) if preview else dataset
 
 
+async def read_limited(request: Request) -> bytes | None:
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(body) + len(chunk) > MAX_BODY:
+            return None
+        body.extend(chunk)
+    return bytes(body)
+
+
 async def call_core(request: Request, path: str) -> Response:
     client: httpx.AsyncClient = request.app.state.ticket_core
-    body = await request.body() if request.method == "POST" else None
+    body = None
+    if request.method == "POST":
+        body = await read_limited(request)
+        if body is None:
+            return api_error(413, "INVALID_INPUT")
     try:
         reply = await client.request(request.method, path, content=body)
     except httpx.RequestError:
@@ -170,11 +196,9 @@ def success(value: dict, status: int = 200) -> JSONResponse:
 async def bounded_json(request: Request, model):
     if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "application/json":
         return api_error(415, "INVALID_INPUT")
-    body = bytearray()
-    async for chunk in request.stream():
-        if len(body) + len(chunk) > 4096:
-            return api_error(413, "INVALID_INPUT")
-        body.extend(chunk)
+    body = await read_limited(request)
+    if body is None:
+        return api_error(413, "INVALID_INPUT")
     try:
         return model.model_validate_json(body)
     except ValidationError:

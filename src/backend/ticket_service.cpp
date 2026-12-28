@@ -12,6 +12,13 @@ Nội dung: Luồng giữ vé trực tiếp cho đồ án Cấu trúc dữ liệ
 #include <utility>
 
 namespace {
+constexpr std::size_t max_id_bytes = 64;
+
+bool valid_ids(const std::string& section_id, const std::string& customer_id) {
+    return !section_id.empty() && !customer_id.empty() &&
+           section_id.size() <= max_id_bytes && customer_id.size() <= max_id_bytes;
+}
+
 std::string trim(const std::string& input) {
     const auto first = input.find_first_not_of(" \t\r\n\v\f");
     if (first == std::string::npos) return {};
@@ -99,7 +106,7 @@ Outcome<Hold> TicketService::create_hold(std::string section_id, std::string cus
     customer_id = trim(customer_id);
     auto section = sections_.find(section_id);
     auto* available = section == sections_.end() ? nullptr : &section->second.available;
-    const auto* rejection = hold_rejection(!section_id.empty() && !customer_id.empty(),
+    const auto* rejection = hold_rejection(valid_ids(section_id, customer_id),
                                             active_customers_.count(customer_id) > 0,
                                             available);
     if (rejection) return {false, rejection, std::nullopt};
@@ -117,7 +124,7 @@ Outcome<Hold> TicketService::join_waitlist(std::string section_id, std::string c
     customer_id = trim(customer_id);
     auto section = sections_.find(section_id);
     const int* available = section == sections_.end() ? nullptr : &section->second.available;
-    const auto* rejection = wait_rejection(!section_id.empty() && !customer_id.empty(),
+    const auto* rejection = wait_rejection(valid_ids(section_id, customer_id),
                                            active_customers_.count(customer_id) > 0,
                                            available);
     if (rejection) return {false, rejection, std::nullopt};

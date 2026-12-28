@@ -85,6 +85,26 @@ std::optional<std::int64_t> nonnegative_integer(std::string_view input) {
     return value;
 }
 
+// Crow giữ nguyên byte trong chuỗi JSON, còn snapshot chỉ ghi được UTF-8 hợp lệ.
+bool valid_utf8(std::string_view text) {
+    for (std::size_t i = 0; i < text.size();) {
+        const auto lead = static_cast<unsigned char>(text[i]);
+        const std::size_t length = lead < 0x80 ? 1 : (lead >> 5) == 0x6 ? 2 : (lead >> 4) == 0xE ? 3
+                                   : (lead >> 3) == 0x1E ? 4 : 0;
+        if (length == 0 || i + length > text.size()) return false;
+        std::uint32_t code = length == 1 ? lead : lead & (0x7F >> length);
+        for (std::size_t j = 1; j < length; ++j) {
+            const auto next = static_cast<unsigned char>(text[i + j]);
+            if ((next >> 6) != 0x2) return false;
+            code = (code << 6) | (next & 0x3F);
+        }
+        constexpr std::uint32_t minimum[] = {0, 0, 0x80, 0x800, 0x10000};
+        if (code < minimum[length] || code > 0x10FFFF || (code >= 0xD800 && code <= 0xDFFF)) return false;
+        i += length;
+    }
+    return true;
+}
+
 bool configure_demo_seats(TicketService& service, const char* path) {
     std::ifstream file(path);
     if (!file) return false;
@@ -278,9 +298,11 @@ int main(int argc, char* argv[]) {
             body["customer_id"].t() != Type::String) {
             return reply(400, "INVALID_INPUT");
         }
+        const std::string section_id(body["section_id"].s());
+        const std::string customer_id(body["customer_id"].s());
+        if (!valid_utf8(section_id) || !valid_utf8(customer_id)) return reply(400, "INVALID_INPUT");
         return mutate([&](TicketService& target) {
-            return (target.*action)(std::string(body["section_id"].s()),
-                                    std::string(body["customer_id"].s()));
+            return (target.*action)(section_id, customer_id);
         }, 201, timed_hold_json);
     };
 

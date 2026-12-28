@@ -130,5 +130,11 @@ int main() {
     CHECK(reopened.load("reconciled.json").ok && reopened.sections().size() == 2);
     CHECK(reopened.lookup(3)->status == HoldStatus::WAITING);
 
+    // Mã khu và mã khách tối đa 64 byte.
+    auto limits = make_demo_service();
+    CHECK(std::string_view(limits.create_hold("A", std::string(65, 'x')).code) == "INVALID_INPUT");
+    CHECK(std::string_view(limits.join_waitlist(std::string(65, 'x'), "an").code) == "INVALID_INPUT");
+    CHECK(limits.create_hold("A", "  " + std::string(64, 'x') + "  ").ok);
+
     std::cout << "OK: hủy, hết hạn và cấp lại đúng khu\n";
 }
