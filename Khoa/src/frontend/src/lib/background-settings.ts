@@ -1,11 +1,11 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 17/12/2026
+// Lần truy cập cuối: 28/12/2026
 // Nội dung: Tùy chỉnh và lưu hai lớp nền của frontend
 
 const orange = '#f97316'
 export const defaultGradient = {
-  enabled: true, animate: true, interactive: true, startColor: orange, endColor: orange,
+  enabled: false, animate: true, interactive: true, startColor: orange, endColor: orange,
   pointerColor: orange, colors: [orange, orange, orange],
   intensity: 1, speed: 1, size: 100, blur: 0, blend: 'normal',
 }
@@ -22,7 +22,7 @@ export const liquidPresets = {
 }
 
 export const defaultLiquid = {
-  ...ether, colors: [orange, orange, orange], enabled: true, opacity: 100, autoDemo: true,
+  ...ether, colors: [orange, orange, orange], enabled: false, opacity: 100, autoDemo: true,
   autoResumeDelay: 1000, clickBurst: false, bounceEdges: false, intro: false, lightMode: 'auto',
 }
 
@@ -80,18 +80,23 @@ function restore<T extends Record<string, string | number | boolean | string[]>>
   return result
 }
 
-const storageKey = 'dsa-ticket-background-settings-v1'
+// Khóa v2: nền chuyển động tắt mặc định, chỉ bật khi người dùng tự bật trong Cài đặt.
+const storageKey = 'dsa-ticket-background-settings-v2'
+const previousKey = 'dsa-ticket-background-settings-v1'
 
 export function readBackgroundSettings(): BackgroundSettings {
   try {
     const previous = localStorage.getItem('dsa-ticket-background-color')
     const color = isColor(previous) ? previous : orange
     const colors = [color, color, color]
-    const saved = record(JSON.parse(localStorage.getItem(storageKey) ?? 'null'))
+    const current = localStorage.getItem(storageKey)
+    const saved = record(JSON.parse(current ?? localStorage.getItem(previousKey) ?? 'null'))
     const gradient = restore(saved.gradient, { ...defaultGradient, startColor: color, endColor: color, pointerColor: color, colors }, gradientRanges, gradientPaletteLimit)
     const liquid = restore(saved.liquid, { ...defaultLiquid, colors }, liquidRanges, liquidPaletteLimit)
     gradient.blend = oneOf(record(saved.gradient).blend, gradientBlends, defaultGradient.blend)
     liquid.lightMode = oneOf(record(saved.liquid).lightMode, liquidLightModes, defaultLiquid.lightMode)
+    // Giữ màu đã chỉnh ở bản cũ nhưng không tự bật lại hai lớp nền.
+    if (current === null) gradient.enabled = liquid.enabled = false
     return { gradient, liquid }
   } catch {
     return { gradient: defaultGradient, liquid: defaultLiquid }
