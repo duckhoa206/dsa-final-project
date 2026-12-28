@@ -392,6 +392,42 @@ test('lượt chờ vẫn theo dõi được sau khi chọn ghế khác và báo
   await expect(notice).toHaveCount(0, { timeout: 7000 })
 })
 
+test('lịch ghim trận có vé, nền phẳng theo mặc định và danh sách lọc được vé còn', async ({ page }) => {
+  // Cài đặt bản cũ đã tự lưu nền động thì vẫn phải về nền phẳng.
+  await page.addInitScript(() => localStorage.setItem('dsa-ticket-background-settings-v1',
+    JSON.stringify({ gradient: { enabled: true }, liquid: { enabled: true } })))
+  await page.goto('/lich-thi-dau')
+  await expect(page.locator('.fixture-card').first()).toHaveAttribute('data-bookable', 'true')
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('dsa-ticket-background-settings-v2')!))
+  expect([saved.gradient.enabled, saved.liquid.enabled]).toEqual([false, false])
+  const hold = (await (await page.request.post('/api/holds', {
+    data: { section_id: 'DEMO-314-20', customer_id: 'e2e-loc' },
+  })).json()).value
+  await page.goto('/dat-ve')
+  await expect(page.locator('[data-offer-id="314-20"]')).toContainText('Tầng 3 · Hết vé')
+  await page.getByRole('button', { name: 'Còn vé', exact: true }).click()
+  await expect(page.locator('[data-offer-id="314-20"]')).toHaveCount(0)
+  await expect(page.locator('[data-offer-id="324-22"]')).toBeVisible()
+  await page.request.post(`/api/holds/${hold.hold_id}/cancel`, { headers: { 'X-Hold-Token': hold.access_token } })
+})
+
+test('mobile hiện tên trang, bớt nhãn sơ đồ và tra lại vé đã giữ', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openBooking(page)
+  await expect(page.locator('.toolbar-page')).toHaveText('Đặt vé')
+  await expect(page.locator('.stadium-interactive .stadium-label[data-available="false"]').first()).toBeHidden()
+  await page.getByRole('button', { name: 'Phóng to', exact: true }).click()
+  await expect(page.locator('.stadium-interactive .stadium-label[data-available="false"]').first()).toBeVisible()
+  await selectOffer(page, '333-21')
+  const code = await currentReceipt(page)
+  await page.goto('/tra-ve')
+  await page.getByRole('button', { name: new RegExp(`^Mã ${code} · Phân khu 333`) }).click()
+  await expect(page).toHaveURL(new RegExp(`/tra-ve\\?ma=${code}$`))
+  await expect(page.locator('.hold-details')).toContainText(`Mã giữ vé ${code}`)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  await page.getByRole('button', { name: 'Hủy lượt giữ' }).click()
+})
+
 test('chỉ người có mã bí mật mới hủy được lượt', async ({ page, browser }) => {
   await openBooking(page)
   await selectOffer(page, '146-20')

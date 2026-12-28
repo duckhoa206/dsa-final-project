@@ -70,7 +70,7 @@ Trang Tra mã vé hiển thị phân khu trên sơ đồ MetLife, mã khách, th
 | --- | --- |
 | `/` | Tổng quan: số vé theo trạng thái, lượt sắp hết hạn, hàng chờ, **Vé của tôi** và lượt tạo gần đây. Làm mới mỗi 5 giây. |
 | `/lich-thi-dau` | Lịch thi đấu |
-| `/dat-ve` | Sơ đồ và danh sách vé. Mở trang không tự giữ ghế. |
+| `/dat-ve` | Sơ đồ và danh sách vé, lọc **Còn vé**, giá mô phỏng theo tầng khán đài. Mở trang không tự giữ ghế. |
 | `/tra-ve?ma=12` | Tra mã vé, tra luôn mã trên địa chỉ |
 | `/thong-ke/bang-xep-hang`, `/thong-ke/giai-dau`, `/thong-ke/doi-tuyen`, `/thong-ke/cau-thu` | Bảng xếp hạng và thống kê |
 | `/huong-dan`, `/cai-dat` | Hướng dẫn, Cài đặt |

@@ -387,7 +387,7 @@ export function StadiumSeatMap({ geometry, inventory, offers, selectedSection, p
         </div>
       </div>
       <div className="stadium-viewport">
-        <svg ref={svg} className="stadium-interactive" data-dragging={dragging} data-detail={detail}
+        <svg ref={svg} className="stadium-interactive" data-dragging={dragging} data-detail={detail} data-zoomed={shownView.zoom > 1}
           viewBox={`0 0 ${width} ${height}`} tabIndex={0} role="group" aria-label="Sơ đồ sân MetLife"
           onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onKeyDown={mapKey}>
           <g transform={`scale(${shownView.zoom}) translate(${-shownView.x} ${-shownView.y})`}>

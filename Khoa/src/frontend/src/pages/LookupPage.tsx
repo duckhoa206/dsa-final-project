@@ -11,10 +11,12 @@ import type { Inventory, TicketsClient } from '../api/tickets'
 import type { loadCatalog } from '../api/catalog'
 import { ErrorNotice } from '../components/ErrorNotice'
 import { HoldDetails } from '../components/HoldDetails'
+import { MyTicketList } from '../components/MyTicketList'
 import { TicketLocationMap } from '../components/StadiumSeatMap'
 import { zoneOf } from '../data/demo-seats'
 import type { SeatOffer } from '../data/demo-seats'
 import type { useLookup } from '../hooks/useLookup'
+import type { OwnedTicket } from '../hooks/useMyTickets'
 
 type Catalog = Awaited<ReturnType<typeof loadCatalog>>
 
@@ -26,9 +28,11 @@ type Props = {
   geometry?: Catalog['stadium']['geometry']
   pitchPhoto?: Catalog['stadium']['pitch_photo']
   inventory: Inventory | null
+  myTickets: OwnedTicket[]
+  openTicket: (holdId: number) => void
 }
 
-export function LookupPage({ tickets, mock, lookup, offers, geometry, pitchPhoto, inventory }: Props) {
+export function LookupPage({ tickets, mock, lookup, offers, geometry, pitchPhoto, inventory, myTickets, openTicket }: Props) {
   const {
     lookupId, setLookupId, lookupToken, setLookupToken, lookupResult, lookupError,
     lookingUp, updatingHold, promoted, lookupDeadline, needsToken, enteredToken,
@@ -67,6 +71,10 @@ export function LookupPage({ tickets, mock, lookup, offers, geometry, pitchPhoto
           )}
           {updatingHold && <p role="status">Đang cập nhật lượt…</p>}
           {lookupError && <ErrorNotice message={lookupError} />}
+          {!lookupResult && <section className="lookup-mine" aria-labelledby="lookup-mine">
+            <h2 id="lookup-mine">Vé của tôi</h2>
+            <MyTicketList tickets={myTickets} offers={offers} onOpen={openTicket} />
+          </section>}
           {promoted && <div className="ticket-promotion" role="status">
             Vé được cấp lại cho <Button variant="link" className="clock-ticket-link"
               onClick={() => showHold(promoted)}>mã {promoted.hold_id}</Button> · Hạn phút {promoted.expires_at}

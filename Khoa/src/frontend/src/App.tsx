@@ -186,7 +186,10 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
                 onClick={() => navigate('settings')}><Settings aria-hidden="true" /> Cài đặt</Button>
             </SheetContent>
           </Sheet>
-          <p className="toolbar-title">Welcome back, <strong>Khoa</strong></p>
+          <p className="toolbar-title">
+            <span className="toolbar-greeting">Chào <strong>Khoa</strong></span>
+            <span className="toolbar-page" aria-hidden="true">{page === 'settings' ? 'Cài đặt' : pages.find(item => item.id === page)?.label}</span>
+          </p>
           <ToolbarActions dark={theme === 'dark'} notices={notices} onSettings={() => {
             navigate('settings')
             if (page === 'settings') pageHeading.current?.focus({ preventScroll: true })
@@ -257,7 +260,8 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
         {page === 'team-statistics' && <FifaStatistics key={`team-${detailSection ?? ''}`} kind="team" initialGroup={detailSection} />}
         {page === 'player-statistics' && <FifaStatistics key={`player-${detailSection ?? ''}`} kind="player" initialGroup={detailSection} />}
         {page === 'lookup' && <LookupPage tickets={tickets} mock={mock} lookup={lookup} offers={offers}
-          geometry={geometry} pitchPhoto={pitchPhoto} inventory={inventory} />}
+          geometry={geometry} pitchPhoto={pitchPhoto} inventory={inventory}
+          myTickets={myTickets} openTicket={openTicket} />}
         {page === 'help' && <HelpPage tickets={tickets} />}
         {page === 'settings' && <SettingsPage theme={theme} onThemeChange={setTheme}
           background={backgroundSettings} onBackgroundChange={setBackgroundSettings} />}

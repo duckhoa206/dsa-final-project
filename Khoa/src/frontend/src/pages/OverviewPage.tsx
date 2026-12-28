@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import type { TicketsClient } from '../api/tickets'
 import { ErrorNotice } from '../components/ErrorNotice'
 import { HoldCountdown } from '../components/HoldCountdown'
+import { MyTicketList } from '../components/MyTicketList'
 import { sectionLabel } from '../data/demo-seats'
 import type { SeatOffer } from '../data/demo-seats'
 import type { knockoutMatches } from '../data/world-cup'
@@ -77,7 +78,7 @@ export function OverviewPage({ tickets, match, offers, myTickets, onBook, onShow
 
           <section aria-labelledby="overview-queues">
             <h2 id="overview-queues">Hàng chờ theo khu</h2>
-            {queues.length ? <ul className="overview-list">
+            {queues.length ? <ul className="ticket-list">
               {queues.map(section => {
                 const offer = offers.find(item => item.sectionId === section.section_id)
                 return <li key={section.section_id}>
@@ -95,23 +96,11 @@ export function OverviewPage({ tickets, match, offers, myTickets, onBook, onShow
         <div className="overview-panel overview-split">
         <section aria-labelledby="overview-mine">
           <h2 id="overview-mine">Vé của tôi</h2>
-          {myTickets.length ? <ul className="overview-list">
-            {myTickets.map(({ hold, receivedAt }) => (
-              <li key={hold.hold_id}>
-                <button type="button" onClick={() => onLookup(hold.hold_id)}>
-                  <span>Mã {hold.hold_id} · {sectionLabel(offers, hold.section_id)}</span>
-                  {hold.status === 'HELD' && hold.remaining_ms != null &&
-                    <HoldCountdown deadline={receivedAt + hold.remaining_ms} />}
-                  <Badge variant="outline">{statusLabels[hold.status] ?? hold.status}</Badge>
-                  <ArrowRight aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul> : <p className="overview-empty">Vé bạn giữ trên trình duyệt này sẽ hiện ở đây.</p>}
+          <MyTicketList tickets={myTickets} offers={offers} onOpen={onLookup} />
         </section>
         <section className="overview-recent" aria-labelledby="overview-recent">
           <h2 id="overview-recent">Lượt tạo gần đây</h2>
-          {overview.recent.length ? <ul className="overview-list">
+          {overview.recent.length ? <ul className="ticket-list">
             {overview.recent.map(item => (
               <li key={item.hold_id}>
                 <button type="button" onClick={() => onLookup(item.hold_id)}>
