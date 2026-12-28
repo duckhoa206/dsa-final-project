@@ -26,6 +26,17 @@ Nội dung: Giao diện HTTP cho hệ thống đặt vé sự kiện thể thao
 namespace {
 using Json = crow::json::wvalue;
 
+const char* status_name(HoldStatus status) {
+    switch (status) {
+        case HoldStatus::WAITING: return "WAITING";
+        case HoldStatus::HELD: return "HELD";
+        case HoldStatus::CONFIRMED: return "CONFIRMED";
+        case HoldStatus::CANCELLED: return "CANCELLED";
+        case HoldStatus::EXPIRED: return "EXPIRED";
+    }
+    return "";
+}
+
 Json hold_json(const Hold& hold) {
     Json value;
     value["hold_id"] = hold.hold_id;
@@ -34,13 +45,7 @@ Json hold_json(const Hold& hold) {
     value["created_at"] = hold.created_at;
     if (hold.expires_at) value["expires_at"] = *hold.expires_at;
     else value["expires_at"] = nullptr;
-    switch (hold.status) {
-        case HoldStatus::WAITING: value["status"] = "WAITING"; break;
-        case HoldStatus::HELD: value["status"] = "HELD"; break;
-        case HoldStatus::CONFIRMED: value["status"] = "CONFIRMED"; break;
-        case HoldStatus::CANCELLED: value["status"] = "CANCELLED"; break;
-        case HoldStatus::EXPIRED: value["status"] = "EXPIRED"; break;
-    }
+    value["status"] = status_name(hold.status);
     return value;
 }
 
@@ -284,6 +289,63 @@ int main(int argc, char* argv[]) {
         Json value;
         value["current_minute"] = service.current_minute() / ticks_per_minute;
         value["sections"] = std::move(rows);
+        return reply(200, "OK", std::move(value));
+    });
+
+    // Số liệu công khai, không kèm mã khách hay mã bí mật.
+    CROW_ROUTE(app, "/api/overview")([&] {
+        std::lock_guard lock(mutex);
+        if (!synchronize_clock()) return reply(503, "SNAPSHOT_WRITE_FAILED");
+        const auto overview = service.overview(8);
+        int capacity = 0, available = 0, held = 0, confirmed = 0, waiting = 0;
+        Json::list sections;
+        for (const auto& summary : overview.sections) {
+            capacity += summary.section.capacity;
+            available += summary.section.available;
+            held += summary.held;
+            confirmed += summary.confirmed;
+            waiting += summary.waiting;
+            Json row;
+            row["section_id"] = summary.section.section_id;
+            row["capacity"] = summary.section.capacity;
+            row["available"] = summary.section.available;
+            row["held"] = summary.held;
+            row["confirmed"] = summary.confirmed;
+            row["waiting"] = summary.waiting;
+            sections.push_back(std::move(row));
+        }
+        Json recent{Json::list{}};
+        for (std::size_t index = 0; index < overview.recent.size(); ++index) {
+            const auto& hold = overview.recent[index];
+            recent[index]["hold_id"] = hold.hold_id;
+            recent[index]["section_id"] = hold.section_id;
+            recent[index]["status"] = status_name(hold.status);
+            recent[index]["created_at"] = hold.created_at / ticks_per_minute;
+        }
+        Json value;
+        value["current_minute"] = service.current_minute() / ticks_per_minute;
+        Json totals;
+        totals["capacity"] = capacity;
+        totals["available"] = available;
+        totals["held"] = held;
+        totals["confirmed"] = confirmed;
+        totals["waiting"] = waiting;
+        totals["cancelled"] = overview.cancelled;
+        totals["expired"] = overview.expired;
+        value["totals"] = std::move(totals);
+        if (const auto next = service.next_expiring()) {
+            auto timed = timed_hold_json(*next);
+            Json expiring;
+            expiring["hold_id"] = next->hold_id;
+            expiring["section_id"] = next->section_id;
+            expiring["expires_at"] = std::move(timed["expires_at"]);
+            if (minute_length.count() > 0) expiring["remaining_ms"] = std::move(timed["remaining_ms"]);
+            value["next_expiring"] = std::move(expiring);
+        } else {
+            value["next_expiring"] = nullptr;
+        }
+        value["sections"] = std::move(sections);
+        value["recent"] = std::move(recent);
         return reply(200, "OK", std::move(value));
     });
 

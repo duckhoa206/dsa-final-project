@@ -84,6 +84,7 @@ curl -i "$base/api/waitlist" -H 'Content-Type: application/json' -d '{"section_i
 token1=...
 token2=...
 curl -i "$base/api/next-expiring"
+curl -i "$base/api/overview"
 curl -i -X POST "$base/api/holds/1/cancel" -H "X-Hold-Token: $token1"
 curl -i "$base/api/holds/1"
 curl -i "$base/api/clock/advance" -H 'Content-Type: application/json' -d '{"to_minute":5}'

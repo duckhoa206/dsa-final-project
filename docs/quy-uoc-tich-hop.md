@@ -65,6 +65,7 @@ Lớp HTTP chuyển yêu cầu tới bộ điều phối và trả JSON dạng `
 | `POST /api/holds/{hold_id}/confirm` | Mã trên URL.                  | Bản ghi sau xác nhận.                                                                    |
 | `POST /api/holds/{hold_id}/cancel`  | Mã trên URL.                  | `Release`, có thể có lượt vừa được cấp lại.                                    |
 | `GET /api/next-expiring`           | —                             | Lượt đang giữ gần hết hạn nhất, hoặc `null` khi heap rỗng.                     |
+| `GET /api/overview`                 | —                             | Số liệu tổng quan, xem mục dưới.                                               |
 | `POST /api/clock/advance`           | `{ to_minute }` với phút nguyên không âm. | Mảng `Release` theo thứ tự hạn rồi mã, hoặc `[]` khi chưa có lượt đến hạn. |
 
 Đọc hoặc cập nhật thành công dùng HTTP 200, tạo bản ghi dùng 201. Đầu vào sai dùng 400, khu hoặc mã không tồn tại dùng 404, xung đột sức chứa, trạng thái hay mốc lùi dùng 409, lỗi máy chủ dùng 500. Nếu hạn cấp lại từ phút yêu cầu vượt miền số nguyên, trả `400 INVALID_INPUT` và giữ nguyên trạng thái. Khi chạy với snapshot, mọi cập nhật chỉ có hiệu lực sau khi lưu thành công. Lỗi ghi trả `503 SNAPSHOT_WRITE_FAILED`.
@@ -78,6 +79,20 @@ Lớp HTTP chuyển yêu cầu tới bộ điều phối và trả JSON dạng `
 - `section_id` và `customer_id` tối đa 64 byte UTF-8. Body gửi lên FastAPI tối đa 4 KB, vượt trả `413 INVALID_INPUT`.
 - Đường dẫn hoặc phương thức lạ trả `404 NOT_FOUND` hoặc `405 METHOD_NOT_ALLOWED` cùng định dạng `{ok, code, value}`.
 - Khi nạp snapshot, Crow chỉnh theo cấu hình khu mới: thêm khu, tăng sức chứa (cấp ngay cho người chờ), giảm trong phạm vi chỗ trống, bỏ khu chưa từng có lượt. Các thay đổi khác bị từ chối và tệp được giữ nguyên.
+
+## Số liệu tổng quan
+
+`GET /api/overview` chỉ đọc. `value` gồm:
+
+| Trường | Nội dung |
+| --- | --- |
+| `current_minute` | Phút hiện tại của lõi. |
+| `totals` | `capacity`, `available`, `held`, `confirmed`, `waiting`, `cancelled`, `expired`. |
+| `sections` | Mỗi khu có `section_id`, `capacity`, `available`, `held`, `confirmed`, `waiting`. Luôn đúng `capacity = available + held + confirmed`. |
+| `next_expiring` | `{ hold_id, section_id, expires_at }`, thêm `remaining_ms` khi đồng hồ tự chạy, hoặc `null`. |
+| `recent` | Tối đa 8 lượt **tạo** gần nhất: `{ hold_id, section_id, status, created_at }`. |
+
+Phản hồi không chứa mã khách và mã bí mật. Lõi đếm lại từ các bản ghi ở mỗi lần gọi (O(N)). Đo ngày 28/12/2026, bản Release, 17 khu: 10.000 lượt mất trung bình 0,8 ms, 100.000 lượt mất 12,6 ms (chậm nhất 16 ms).
 
 ## Lưu và nạp JSON
 

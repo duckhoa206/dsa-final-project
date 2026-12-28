@@ -306,6 +306,11 @@ async def cancel_hold(hold_id: str, request: Request) -> Response:
     return await call_hold(request, hold_id, "/cancel")
 
 
+@app.get("/api/overview")
+async def overview(request: Request) -> Response:
+    return await call_core(request, "/api/overview")
+
+
 @app.get("/api/next-expiring")
 async def next_expiring(request: Request) -> Response:
     return await call_core(request, "/api/next-expiring")

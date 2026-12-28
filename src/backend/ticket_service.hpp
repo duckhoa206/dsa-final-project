@@ -22,6 +22,20 @@ struct Section {
     int available;
 };
 
+struct SectionSummary {
+    Section section;
+    int held = 0;
+    int confirmed = 0;
+    int waiting = 0;
+};
+
+struct Overview {
+    std::vector<SectionSummary> sections;
+    int cancelled = 0;
+    int expired = 0;
+    std::vector<Hold> recent;  // lượt tạo gần nhất đứng trước
+};
+
 class TicketService {
 public:
     enum class ClockResolution : Minute { minute = 1, millisecond = 60000 };
@@ -43,6 +57,8 @@ public:
     std::optional<Hold> lookup(HoldId id) const;
     std::optional<Hold> next_expiring() const;
     std::vector<Section> sections() const;
+    // Đếm lại từ các bản ghi ở mỗi lần gọi, O(N), để không phải đồng bộ thêm bộ đếm.
+    Overview overview(std::size_t recent_limit) const;
     Minute current_minute() const;
     Outcome<bool> save(const std::filesystem::path& path) const;
     Outcome<bool> load(const std::filesystem::path& path);

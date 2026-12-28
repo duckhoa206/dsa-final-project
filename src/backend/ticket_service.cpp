@@ -9,6 +9,7 @@ Nội dung: Luồng giữ vé trực tiếp cho đồ án Cấu trúc dữ liệ
 #include "hold_rules.hpp"
 
 #include <limits>
+#include <unordered_map>
 #include <utility>
 
 namespace {
@@ -249,6 +250,30 @@ std::optional<Hold> TicketService::next_expiring() const {
 std::vector<Section> TicketService::sections() const {
     std::vector<Section> result;
     for (const auto& entry : sections_) result.push_back(entry.second);
+    return result;
+}
+
+Overview TicketService::overview(std::size_t recent_limit) const {
+    Overview result;
+    std::unordered_map<std::string, std::size_t> positions;
+    for (const auto& [id, section] : sections_) {
+        positions.emplace(id, result.sections.size());
+        result.sections.push_back({section});
+    }
+    for (const auto& hold : holds_.records()) {
+        auto& summary = result.sections[positions.at(hold.section_id)];
+        switch (hold.status) {
+            case HoldStatus::WAITING: ++summary.waiting; break;
+            case HoldStatus::HELD: ++summary.held; break;
+            case HoldStatus::CONFIRMED: ++summary.confirmed; break;
+            case HoldStatus::CANCELLED: ++result.cancelled; break;
+            case HoldStatus::EXPIRED: ++result.expired; break;
+        }
+    }
+    // Mã tăng theo thứ tự tạo, nên lùi từ mã mới nhất và tra bảng băm.
+    for (HoldId id = next_id_ - 1; id > 0 && result.recent.size() < recent_limit; --id) {
+        if (auto hold = holds_.get(id)) result.recent.push_back(std::move(*hold));
+    }
     return result;
 }
 

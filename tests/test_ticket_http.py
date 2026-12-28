@@ -44,6 +44,10 @@ class TicketForwardingTest(unittest.TestCase):
         self.assertEqual(self.client.post("/api/holds", content=body).status_code, 200)
         self.assertEqual(self.received[0].content, body)
 
+    def test_forwards_the_overview_request(self):
+        self.assertEqual(self.client.get("/api/overview").status_code, 200)
+        self.assertEqual(self.received[0].url.path, "/api/overview")
+
     def test_rejects_large_bodies_before_reaching_core(self):
         for path in ("/api/holds", "/api/waitlist", "/api/holds/1/cancel", "/api/clock/advance"):
             response = self.client.post(path, content=b"x" * 4097)

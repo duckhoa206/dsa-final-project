@@ -134,6 +134,30 @@ bool same_state(const Model& model, const TicketService& service) {
     return true;
 }
 
+// Số liệu tổng quan phải khớp với việc đếm lại trên mô hình.
+bool same_overview(const Model& model, const TicketService& service) {
+    const auto overview = service.overview(8);
+    const auto count = [&](const std::string& section, HoldStatus status) {
+        return std::count_if(model.holds.begin(), model.holds.end(), [&](const Hold& hold) {
+            return (section.empty() || hold.section_id == section) && hold.status == status;
+        });
+    };
+    if (overview.sections.size() != model.capacity.size()) return false;
+    for (const auto& summary : overview.sections) {
+        const auto& id = summary.section.section_id;
+        if (summary.held != count(id, HoldStatus::HELD) || summary.confirmed != count(id, HoldStatus::CONFIRMED) ||
+            summary.waiting != count(id, HoldStatus::WAITING) ||
+            summary.section.capacity != summary.section.available + summary.held + summary.confirmed) return false;
+    }
+    if (overview.cancelled != count("", HoldStatus::CANCELLED) ||
+        overview.expired != count("", HoldStatus::EXPIRED)) return false;
+    if (overview.recent.size() != std::min<std::size_t>(8, model.holds.size())) return false;
+    for (std::size_t index = 0; index < overview.recent.size(); ++index) {
+        if (!same_hold(overview.recent[index], model.holds[model.holds.size() - 1 - index])) return false;
+    }
+    return true;
+}
+
 }
 
 int main() {
@@ -192,7 +216,7 @@ int main() {
                     }
             }
 
-            if (expected != actual || !same_state(model, service)) {
+            if (expected != actual || !same_state(model, service) || !same_overview(model, service)) {
                 std::cerr << "Lệch tại seed " << seed << ", bước " << step << ": mô hình=" << expected
                           << ", lõi=" << actual << '\n';
                 return EXIT_FAILURE;
