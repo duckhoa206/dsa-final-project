@@ -1,7 +1,7 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 28/12/2026
+Lần truy cập cuối: 29/12/2026
 Nội dung: Bố cục hai bảng thống kê World Cup
 */
 
@@ -78,7 +78,7 @@ Nội dung: Bố cục hai bảng thống kê World Cup
 .fifa-identity { display: flex; align-items: center; gap: .5rem; max-width: 240px; }
 .fifa-identity-name { display: block; }
 .fifa-identity-meta { color: var(--color-muted-foreground); font-weight: 400; }
-.fifa-portrait { width: 32px; height: 38px; flex: none; border-radius: var(--r-control); object-fit: cover; object-position: center 30%; background: var(--color-muted); }
+.fifa-portrait { width: 40px; height: 40px; flex: none; border: 1px solid var(--color-border); border-radius: 50%; object-fit: cover; background: var(--color-card); }
 .fifa-flag { width: 20px; height: 14px; flex: none; border: 1px solid var(--color-border); border-radius: 0; object-fit: cover; }
 .fifa-pagination { row-gap: .625rem; }
 .fifa-page-buttons { flex-wrap: nowrap; }

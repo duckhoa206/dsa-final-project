@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Tác giả: Phạm Đức Khoa
 # Id: 24149170
-# Lần truy cập cuối: 16/12/2026
+# Lần truy cập cuối: 29/12/2026
 # Nội dung: Nhập số liệu và ảnh World Cup 2026 từ dữ liệu công khai của FIFA.
 
 """Create the local FIFA bundle consumed by the SQLite importer."""
@@ -169,6 +169,9 @@ EXTRA_LABELS = {
 }
 IMAGE_HOSTS = {"api.fifa.com", "digitalhub.fifa.com", "img.fifa.com"}
 IMAGE_LIMIT = 12 * 1024 * 1024
+# Ảnh FIFA là ảnh toàn thân. Tải bản rộng 640 px rồi cắt đầu và vai cho khung tròn trên web.
+PORTRAIT_SOURCE = "?io=transform:fit,width:640&quality=85"
+PORTRAIT_SIZE = 192
 
 
 def write_file(path, body):
@@ -292,23 +295,48 @@ def asset_format(body):
     raise ValueError("Unexpected image format")
 
 
+def portrait_box(picture):
+    """Ô vuông quanh đầu và vai, tính theo phần không trong suốt của ảnh đã tách nền."""
+    mask = picture.getchannel("A").point(lambda value: 255 if value > 40 else 0)
+    bounds = mask.getbbox()
+    if bounds is None or bounds == (0, 0, *picture.size):
+        side = min(picture.size)
+        left = (picture.width - side) // 2
+        return left, 0, left + side, side
+    left, top, right, bottom = bounds
+    height = bottom - top
+    head = mask.crop((0, top, picture.width, top + max(1, height // 10))).getbbox()
+    center = (head[0] + head[2]) / 2 if head else (left + right) / 2
+    # Ảnh toàn thân cao gấp hơn hai lần bề ngang, ảnh nửa người thì lấy khung lớn hơn.
+    side = height * (0.23 if height > 2 * (right - left) else 0.45)
+    start = top - side * 0.08
+    return round(center - side / 2), round(start), round(center + side / 2), round(start + side)
+
+
+def shrink(body, image_module):
+    with image_module.open(BytesIO(body)) as picture:
+        picture = picture.convert("RGBA")
+        picture = picture.crop(portrait_box(picture)).resize((PORTRAIT_SIZE, PORTRAIT_SIZE), image_module.LANCZOS)
+        small = BytesIO()
+        picture.save(small, format="WEBP", quality=86, method=4)
+        return small.getvalue()
+
+
 def collect_assets(urls, output, cache, options, image_module):
     def save(url):
         address = urlparse(url)
         if address.scheme != "https" or address.hostname not in IMAGE_HOSTS:
             return url, None, "unexpected asset URL"
-        path = cache / "assets" / (sha256(url.encode()).hexdigest() + ".body")
+        portrait = bool(image_module) and address.hostname == "digitalhub.fifa.com"
+        download = url + PORTRAIT_SOURCE if portrait else url
+        path = cache / "assets" / (sha256(download.encode()).hexdigest() + ".body")
         try:
-            body = get_bytes(url, path, options.offline, IMAGE_LIMIT)
+            body = get_bytes(download, path, options.offline, IMAGE_LIMIT)
             kind = asset_format(body)
             if not path.exists():
                 write_file(path, body)
-            if image_module and address.hostname == "digitalhub.fifa.com":
-                with image_module.open(BytesIO(body)) as picture:
-                    picture.thumbnail((256, 256))
-                    small = BytesIO()
-                    picture.save(small, format="WEBP", quality=84, method=3)
-                    body, kind = small.getvalue(), "webp"
+            if portrait:
+                body, kind = shrink(body, image_module), "webp"
             key = sha256(body).hexdigest()
             relative_path = f"assets/{key}.{kind}"
             if not (output / relative_path).is_file():
@@ -379,6 +407,23 @@ def make_groups(group_config, records, statistics, assets_by_url):
     return result
 
 
+def refresh_photos(options, cache, image_module):
+    """Làm lại ảnh cầu thủ trong bundle đã tải, giữ nguyên số liệu và cờ."""
+    bundle = json.loads(options.output.read_bytes())
+    rows = [row for group in bundle["datasets"]["player"]["groups"] for row in group["rows"] if row.get("photo")]
+    sources = {row["photo"]: bundle["assets"][row["photo"]]["source"] for row in rows}
+    assets, linked, failures = collect_assets(set(sources.values()), options.output.parent, cache, options, image_module)
+    if failures:
+        raise SystemExit(f"{len(failures)} ảnh tải lỗi, bundle cũ được giữ nguyên. Chạy lại để tải tiếp.")
+    for row in rows:
+        row["photo"] = linked[sources[row["photo"]]]
+    for digest in sources:
+        bundle["assets"].pop(digest, None)
+    bundle["assets"].update(assets)
+    write_file(options.output, json.dumps(bundle, ensure_ascii=False, separators=(",", ":")).encode() + b"\n")
+    print(f"{len(assets)} ảnh cầu thủ đã làm lại · {options.output}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=DEFAULT_BUNDLE, help="Path of bundle.json")
@@ -386,6 +431,7 @@ def main():
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--offline", action="store_true", help="Only read previously downloaded responses")
     parser.add_argument("--full-size", action="store_true", help="Store the original player images")
+    parser.add_argument("--photos-only", action="store_true", help="Only rebuild player photos in an existing bundle")
     parser.add_argument("--no-assets", action="store_true", help="Fetch statistics only for testing")
     options = parser.parse_args()
     if not 1 <= options.workers <= 24:
@@ -397,6 +443,10 @@ def main():
         except ImportError:
             parser.error("Install Pillow with uv run --with pillow or pass --full-size")
     cache = options.cache_dir or options.output.parent / "cache"
+    if options.photos_only:
+        if not image_module:
+            parser.error("--photos-only cần Pillow và không đi cùng --full-size, --no-assets")
+        return refresh_photos(options, cache, image_module)
     teams, players = roster(cache, options.offline, options.workers)
     datasets = {}
     for kind, records in (("team", teams), ("player", players)):

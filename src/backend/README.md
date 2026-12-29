@@ -147,7 +147,7 @@ python3 src/backend/catalog.py --pitch-photo ./mat-san.webp \
 
 Hai tab thống kê dùng 15 nhóm chỉ số từ danh mục World Cup 2026 của FIFA. Script đọc cấu hình nhóm trên FIFA.com, lấy số liệu theo mùa giải từ FIFA Data Hub, rồi lấy ảnh cầu thủ và cờ theo danh sách đội hình FIFA. [Thống kê đội tuyển](https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/statistics/team-statistics) · [Thống kê cầu thủ](https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/statistics/player-statistics)
 
-Chạy từ thư mục gốc. Tệp tải về mặc định nằm trong `src/backend/.local/fifa/`. Ảnh cầu thủ mặc định được thu nhỏ tối đa 256 px và chuyển sang WebP. Cờ giữ định dạng FIFA cung cấp.
+Chạy từ thư mục gốc. Tệp tải về mặc định nằm trong `src/backend/.local/fifa/`. Ảnh cầu thủ FIFA là ảnh toàn thân, script cắt lấy đầu và vai thành ô vuông 192 px dạng WebP để hiện trong khung tròn. Chỉ cần làm lại ảnh của bundle đã tải thì thêm `--photos-only`, số liệu được giữ nguyên. Cờ giữ định dạng FIFA cung cấp.
 
 ```sh
 uv run --no-project --with pillow python src/backend/scripts/fetch_fifa_statistics.py

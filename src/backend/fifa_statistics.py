@@ -1,6 +1,6 @@
 # Tác giả: Phạm Đức Khoa
 # Id: 24149170
-# Lần truy cập cuối: 16/12/2026
+# Lần truy cập cuối: 29/12/2026
 # Nội dung: Lưu thống kê FIFA và ảnh trong SQLite
 
 import argparse
@@ -52,6 +52,9 @@ def import_bundle(path, db_path):
                     raise ValueError(f"Asset không hợp lệ: {digest}")
                 db.execute("INSERT OR IGNORE INTO fifa_assets VALUES (?, ?, ?, ?)",
                            (digest, asset["source"], mime, body))
+            # Bỏ ảnh của lần nhập trước mà bundle này không còn dùng.
+            db.execute("DELETE FROM fifa_assets WHERE digest NOT IN (SELECT value FROM json_each(?))",
+                       (json.dumps(list(payload["assets"])),))
 
             for kind, dataset in payload["datasets"].items():
                 for group in dataset["groups"]:
