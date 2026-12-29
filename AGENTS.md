@@ -14,6 +14,8 @@
 | --- | --- |
 | [`src/backend/`](src/backend/AGENTS.md) | Mô hình, bộ điều phối và HTTP dùng chung. CMake ở gốc ghép mã từ các workspace thành viên. |
 | [`Khoa/src/frontend/`](Khoa/src/frontend/AGENTS.md) | React, sơ đồ khu, biểu mẫu giữ chỗ và giao tiếp HTTP. |
+| [`Khoa/src/mobile/`](Khoa/src/mobile/AGENTS.md) | App iPhone chạy bằng Expo, dùng chung API với web. |
+| [`presentation/`](presentation/AGENTS.md) | Slide báo cáo chạy trên Vite. |
 | [Huy](Huy/README.md), [Khoa](Khoa/README.md), [Thiện](Thiện/README.md), [Quân](Quân/README.md) | Theo thứ tự, tra mã và lưu/nạp, theo dõi hạn và frontend, nghiệp vụ vé, hàng chờ và CLI. Đặt mã C++ và test riêng trong `src/backend/` và `tests/` của workspace tương ứng. |
 | [`tests/`](tests/README.md), [`benchmarks/`](benchmarks/README.md) | Test qua nhiều module, fixture chung và quy ước đo hiệu năng. |
 
