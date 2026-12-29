@@ -14,6 +14,7 @@ Lập ngày 28/12/2026 từ đợt rà soát hệ thống trên commit `d3be0e4`
 | 4. Dọn giao diện | Bớt lặp, dễ đọc, dùng tốt trên mobile | FE-4 đến FE-7 | FE-1 |
 | 5. Để sau | Bán vé nhiều trận | BE-7 | Cần duyệt riêng |
 | 6. Làm đẹp giao diện | Một phong cách thống nhất, sơ đồ lên màn hình đầu, vé trông như vé thật | UI-1 đến UI-7 | Đợt 4 |
+| 7. Phân tích cầu thủ | Khung trung bình giải, thẻ di chuột, mạng nhện từng cầu thủ | PA-1 đến PA-7 (xong) | Đợt 6 |
 
 Mỗi việc là một commit riêng và phải qua đủ [bước kiểm tra chung](#kiểm-tra-chung).
 
@@ -386,6 +387,190 @@ Còn chờ người khác: Huy xem lại `snapshot.cpp` (BE-2). BE-7 đã bỏ.
 
 Ảnh cầu thủ ở bảng thống kê đổi sang ảnh đầu và vai trong khung tròn như FIFA.com.
 
+## Đợt 7 · Phân tích cầu thủ
+
+Trạng thái: **đã xong ngày 29/12/2026**, xem [kết quả](#kết-quả-đợt-7).
+
+**Mục tiêu:** trang Thống kê cầu thủ dùng được như một trang phân tích giải đấu. Bảng nằm bên trái, khung phân tích nằm bên phải.
+
+| Thao tác | Kết quả |
+| --- | --- |
+| Chưa chọn ai | Khung bên phải hiện trung bình toàn giải, có biểu đồ mạng nhện |
+| Di chuột vào một cầu thủ | Thẻ nhỏ hiện ảnh, thông tin và vài số cơ bản. Khung bên phải giữ nguyên |
+| Bấm vào cầu thủ | Khung bên phải đổi thành phân tích của người đó, mạng nhện vẽ chồng lên đường trung bình |
+| Bấm lại, nhấn Esc hoặc nút "Về trung bình giải" | Khung trở về trung bình toàn giải |
+
+### Dữ liệu đã kiểm
+
+Nguồn là FIFA Data Hub, đã nằm trong SQLite. Đối chiếu ngày 29/12/2026:
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Số liệu trong SQLite so với FIFA hiện tại | Trùng hoàn toàn |
+| Tổng cầu thủ so với tổng 48 đội | Khớp ở cú sút, xG, kiến tạo, chuyền, áp lực, thẻ, cứu thua, quãng đường |
+| Bàn thắng | 294 bàn + 14 phản lưới = 308, đúng tổng của giải |
+| Cầu thủ | 1.248 người, 1.039 người có ra sân, 209 người không đá phút nào |
+| 11 mã FIFA không khớp đội hình | Đều 0 phút, chỉ có thẻ vàng. Không ảnh hưởng phân tích |
+
+Những chỗ dữ liệu không dùng được:
+
+| Trường | Vấn đề | Cách xử lý |
+| --- | --- | --- |
+| Số bàn thua, trận giữ sạch lưới của cầu thủ | Nguồn để trống | Không hiện. Không suy ra từ số của đội, vì 14 đội dùng hơn một thủ môn |
+| `AttemptAtGoalAgainstOnTarget` | Luôn bằng 0 với cầu thủ | Không dùng |
+| `GoalkeeperSavePercentage` | Là tổng tỷ lệ từng trận (Unai Simón ra 5,5), không phải phần trăm | Không dùng |
+| `shotConversion`, `xgEfficiency` | Ít cú sút thì vọt lên 200% và 2.598% | Hiện số gốc "10 bàn / 41 cú sút", không xếp hạng |
+| Tắc bóng, cắt bóng, phá bóng | FIFA không công bố | Ghi rõ trong khung, vì hậu vệ sẽ bị thiệt khi chỉ nhìn mạng nhện |
+
+`TakeOnsCompleted` (rê bóng qua người) có ở nguồn nhưng chưa được lấy về. Số này hợp thực tế: dẫn đầu là Yamal 35, Mbappé 28, Messi 25, Vinícius 23, Doku 21. Cần bổ sung.
+
+### Phương pháp tính
+
+1. **Quy về 90 phút:** `chỉ số × 90 / số phút`. Không so tổng số, vì đội vào chung kết đá 8 trận còn đội bị loại sớm đá 3 trận.
+2. **Trung bình:** cộng chỉ số của cả nhóm rồi chia cho tổng số phút của nhóm, tính trên mọi người đã ra sân. Cách này không để người đá 1 phút kéo lệch kết quả. Tỷ lệ phần trăm cũng tính từ tổng, ví dụ tổng đường chuyền đúng chia tổng đường chuyền.
+3. **Nhóm để xếp hạng:** người đá từ 180 phút, gồm 523 cầu thủ ngoài sân (219 hậu vệ, 181 tiền vệ, 123 tiền đạo) và 48 thủ môn.
+4. **Thang mạng nhện:** mỗi trục chạy từ mức phân vị 5 đến phân vị 95 của nhóm 180 phút, vượt thì chạm mép. Không dùng thứ hạng phần trăm cho trục, vì khi đó đường trung bình luôn là một hình đều và không nói lên gì.
+5. **Thứ hạng phần trăm:** đếm số người **cùng vị trí** có chỉ số thật sự thấp hơn, chia cho số người còn lại, làm tròn xuống. Người bằng điểm không được tính là thấp hơn, để câu "Cao hơn 97% tiền đạo" luôn đúng nghĩa.
+6. **Không chấm điểm tổng.** FIFA không công bố điểm này, tự đặt trọng số sẽ thành số bịa.
+
+| Số phút | Cách hiện |
+| --- | --- |
+| Từ 180 | Đủ mạng nhện và thứ hạng |
+| 90 đến dưới 180 (192 người) | Có mạng nhện nét đứt, ghi "Mới đá N phút, số liệu dễ dao động". Không xếp hạng |
+| Dưới 90 (276 người) | Chỉ hiện tổng số, không vẽ mạng nhện |
+| Chưa ra sân (209 người) | Thông tin cá nhân và dòng "Chưa ra sân ở giải này" |
+
+### Các trục
+
+Cầu thủ ngoài sân dùng chung tám trục, nên so được với nhau và với cả giải. Số trong ngoặc là vị trí trên thang 0–100.
+
+| Trục (mỗi 90 phút) | Trường FIFA | Trung bình giải | Hậu vệ | Tiền vệ | Tiền đạo | Mbappé |
+| --- | --- | --- | --- | --- | --- | --- |
+| Bàn kỳ vọng (xG) | `XG` | 0,11 (26) | 0,04 (8) | 0,09 (22) | 0,25 (60) | 0,76 (100) |
+| Góp vào pha dứt điểm | `NumberOfShotEndingSequences` | 3,46 (47) | 2,63 (32) | 3,76 (53) | 4,44 (65) | 8,53 (100) |
+| Rê qua người | `TakeOnsCompleted` | 0,72 (27) | 0,37 (14) | 0,65 (25) | 1,40 (53) | 3,27 (100) |
+| Nhận bóng khi bị ép | `ReceptionsUnderPressure` | 15,28 (49) | 10,80 (27) | 18,61 (65) | 18,14 (63) | 21,51 (80) |
+| Chuyền đúng | `PassesCompleted` | 33,86 (47) | 40,28 (60) | 36,98 (53) | 18,73 (17) | 23,50 (27) |
+| Đưa bóng xuyên tuyến | `LinebreaksAttemptedCompleted` | 8,67 (46) | 10,29 (56) | 9,72 (53) | 4,51 (20) | 9,35 (51) |
+| Gây áp lực | `DefensivePressuresApplied` | 22,40 (47) | 12,37 (21) | 28,41 (63) | 30,85 (69) | 19,41 (39) |
+| Buộc mất bóng | `ForcedTurnovers` | 3,55 (41) | 2,72 (28) | 4,14 (51) | 4,12 (50) | 2,10 (19) |
+
+Kết quả thử hợp với thực tế: Haaland cao hơn 98% tiền đạo về bàn kỳ vọng nhưng thấp nhất về chuyền, Rodri cao hơn 98% tiền vệ về chuyền đúng, Yamal cao hơn 96% tiền đạo về rê bóng.
+
+Thủ môn dùng sáu trục riêng và chỉ so với thủ môn:
+
+| Trục | Trung bình | E. Martínez | Unai Simón |
+| --- | --- | --- | --- |
+| Cứu thua / 90 phút | 2,68 | 1,93 | 1,47 |
+| Can thiệp trong vòng cấm / 90 phút | 16,82 | 10,69 | 12,60 |
+| Can thiệp ngoài vòng cấm / 90 phút | 14,17 | 9,34 | 9,76 |
+| Chuyền đúng / 90 phút | 20,22 | 18,78 | 26,56 |
+| Tỷ lệ chuyền đúng | 71,04% | 72,76% | 80,57% |
+| Đưa bóng xuyên tuyến / 90 phút | 6,48 | 6,36 | 6,30 |
+
+Khung thủ môn phải có dòng: "Cứu thua ít có thể do đội ít bị sút, không có nghĩa là bắt kém." Hai thủ môn đá chung kết đều dưới trung bình ở trục này.
+
+### Phác thảo
+
+Chưa chọn ai, 1440 px:
+
+```
+┌ [Chiếc giày vàng] [Tấn công] … ────────────────────────────────┐
+├ Tìm cầu thủ…            [Tất cả đội] ┬ Trung bình toàn giải     │
+│ (ảnh) Kylian MBAPPE        10   4    │ 1.039 cầu thủ đã ra sân  │
+│ (ảnh) Lionel MESSI          8   4    │ [Tất cả][Hậu vệ][Tiền vệ]│
+│ (ảnh) Jude BELLINGHAM       7   1    │ [Tiền đạo][Thủ môn]      │
+│ …                                    │        mạng nhện         │
+│                                      │ Mỗi 90 phút: xG 0,11 …   │
+│ 1–12 / 1.248            [Trang sau]  │ Bấm một cầu thủ để so    │
+└──────────────────────────────────────┴──────────────────────────┘
+```
+
+Đã chọn Mbappé:
+
+```
+┌ (ảnh 72) Kylian MBAPPE                    [Về trung bình giải] ┐
+│ Pháp, tiền đạo, số 10, 27 tuổi    8 trận, 770 phút             │
+│ 10 bàn   4 kiến tạo   41 cú sút   6,54 xG                      │
+├ So với: [Tiền đạo] [Toàn giải] ────────────────────────────────┤
+│      mạng nhện: vùng cam là cầu thủ, nét đứt là trung bình     │
+├ Tấn công ──────────────────────────────────────────────────────┤
+│ Bàn kỳ vọng     0,76   TB 0,25   ███████████▏ cao hơn 97%      │
+│ Rê qua người    3,27   TB 1,40   ██████████▏  cao hơn 92%      │
+├ Chuyền bóng · Không bóng · Thể lực (cùng kiểu) ────────────────┤
+│ Nguồn FIFA. So với 123 tiền đạo đá từ 180 phút.                │
+└────────────────────────────────────────────────────────────────┘
+```
+
+Thẻ khi di chuột: ảnh 64 px, tên, cờ, vị trí, số áo, tuổi, số trận, số phút và ba số theo vị trí.
+
+| Vị trí | Ba số trên thẻ |
+| --- | --- |
+| Tiền đạo | Bàn thắng, kiến tạo, cú sút |
+| Tiền vệ | Bàn thắng, kiến tạo, tỷ lệ chuyền đúng |
+| Hậu vệ | Tỷ lệ chuyền đúng, lần xuyên tuyến, lần buộc mất bóng |
+| Thủ môn | Cứu thua, tỷ lệ chuyền đúng, số trận |
+
+### Quyết định thiết kế
+
+| Câu hỏi | Quyết định | Lý do |
+| --- | --- | --- |
+| Tính ở đâu | Backend, một mô-đun Python chạy lúc khởi động | Có unittest để kiểm công thức. Trình duyệt chỉ vẽ |
+| Mặc định so với ai | Trung bình cùng vị trí, đổi được sang toàn giải | So hậu vệ với tiền đạo là không công bằng |
+| Vẽ mạng nhện | SVG tự viết | Chỉ cần đa giác và nhãn, không đáng thêm thư viện biểu đồ |
+| Thẻ di chuột | `HoverCard` của `radix-ui`, đã có trong dự án | Mở được bằng bàn phím, tự tránh mép màn hình |
+| Màu | Cầu thủ dùng cam, trung bình dùng nét đứt màu chữ phụ | Theo bảng màu đợt 6. Phân biệt cả bằng kiểu nét, không chỉ bằng màu |
+| Chữ | "Cao hơn 97% tiền đạo", không ghi "tốt hơn" | Chạy nhiều hay gây áp lực nhiều chưa chắc là đá hay hơn |
+| Người đang chọn | Nằm trên địa chỉ: `?cauthu=389867` | Tải lại không mất, gửi được liên kết |
+| Độ rộng | Giữ cột chung 1040 px: bảng khoảng 640 px, khung khoảng 380 px | Không làm khung to trở lại. Bảng nhiều cột vẫn cuộn ngang, cột tên đứng yên |
+| Màn hẹp | Khung trung bình nằm trên bảng, thu gọn được. Chạm vào cầu thủ thì mở bảng trượt từ dưới | Màn cảm ứng không có di chuột. Thông tin trên thẻ đều có trong khung |
+| Trang Thống kê đội tuyển | Giữ nguyên | Ngoài yêu cầu |
+
+### Việc cần làm
+
+| Mã | Kết quả | Nơi sửa chính | Xong khi |
+| --- | --- | --- | --- |
+| **PA-1** Dữ liệu | Lấy thêm `TakeOnsCompleted`. Thêm chế độ `--stats-only` để không tải lại 1.248 ảnh | `fetch_fifa_statistics.py`, `fifa_statistics.py` | Tổng rê bóng của cầu thủ là 1.748. Số liệu và ảnh cũ không đổi. Có bản sao SQLite trước khi nhập |
+| **PA-2** Tính toán | Mô-đun `player_analysis.py`: quy 90 phút, trung bình, thang, thứ hạng | `src/backend/player_analysis.py` (mới), `tests/test_player_analysis.py` (mới) | Ra đúng số trong hai bảng trục ở trên. Có ca cho 0 phút, dưới 90, 90–180, bằng điểm và thiếu số liệu |
+| **PA-3** API | `GET /api/statistics/players/summary` trả trung bình và thang. `GET /api/statistics/players/{id}` trả phân tích một người | `api.py`, `src/backend/README.md` | Mã lạ trả 404, chưa nhập dữ liệu trả 503, cùng định dạng lỗi chung |
+| **PA-4** Khung trung bình | Bố cục hai cột, component `RadarChart`, nút chọn vị trí | `RadarChart.tsx`, `PlayerAnalysis.tsx` (mới), `FifaStatistics.tsx` | Vào trang là thấy trung bình toàn giải. Có bảng số kèm biểu đồ cho trình đọc màn hình |
+| **PA-5** Thẻ di chuột | Hiện sau 200 ms, không gọi API vì số đã có trong bảng | `PlayerHoverCard.tsx` (mới) | Lướt nhanh qua bảng không nháy. Phím Tab cũng mở được |
+| **PA-6** Khung cầu thủ | Bấm để đổi khung, đổi nhóm so sánh, thanh thứ hạng, địa chỉ `?cauthu=` | `PlayerAnalysis.tsx`, `FifaStatistics.tsx` | Đổi tab, lọc, sang trang vẫn giữ người đang chọn. Bấm nhanh nhiều người thì hiện đúng người bấm sau cùng |
+| **PA-7** Mobile và kiểm cuối | Bảng trượt từ dưới, giao diện tối, giảm chuyển động | CSS, `e2e/booking.spec.ts` hoặc file E2E mới | Ảnh ở 1440, 1024 và 390 px, sáng và tối, không tràn ngang |
+
+Thứ tự: PA-1 đến PA-3 trước, vì số phải đúng rồi mới vẽ.
+
+**Ca kiểm thử chính**
+
+- Unittest dùng số tính tay: Mbappé có 6,54 xG trong 769,8 phút nên phải ra 0,76 mỗi 90 phút.
+- Tổng bàn thắng cầu thủ cộng phản lưới phải bằng 308. Nhập nhầm dữ liệu thì ca này báo lỗi.
+- E2E bốn ca: khung trung bình khi mới vào, thẻ di chuột, bấm rồi tải lại vẫn đúng người, cầu thủ chưa ra sân.
+- E2E hiện chạy với database tạm chưa có số liệu FIFA, nên cần một bộ mẫu nhỏ, đủ bốn vị trí và đủ bốn mức phút.
+
+### Rủi ro của đợt này
+
+| Rủi ro | Cách giảm |
+| --- | --- |
+| Người xem hiểu mạng nhện là điểm mạnh yếu tuyệt đối | Ghi rõ nhóm so sánh, số phút và phần FIFA không công bố |
+| Hậu vệ cánh và trung vệ chung một nhóm, vì FIFA chỉ chia bốn vị trí | Ghi trong phần nguồn, không tự đoán vị trí chi tiết |
+| Trang đang tải 7,8 MB số liệu trước khi hiện bảng | Không tăng thêm: phân tích từng người lấy qua API riêng. Giảm tải bảng là việc riêng, làm nếu thấy chậm |
+| Bạn trong nhóm chưa nhập lại dữ liệu nên thiếu rê bóng | Trục thiếu số thì ẩn và báo cần nhập lại, không coi là 0 |
+
+### Kết quả đợt 7
+
+| Mục | Kết quả |
+| --- | --- |
+| Đối chiếu số liệu | 28.151 giá trị API trả về khớp với script tính độc lập từ số liệu FIFA |
+| Python | 36/36, thêm 11 ca |
+| Playwright | 33/33, thêm 6 ca |
+| TypeScript, build | Đạt |
+| CTest | Không chạy lại vì không đổi mã C++ |
+| Trình duyệt | Đã xem ở 1440, 1280, 1024 và 390 px, không tràn ngang. Giao diện tối đã xem ở 1440 px |
+
+Khác với kế hoạch ban đầu: thứ hạng phần trăm chỉ đếm người thấp hơn hẳn. Cách tính giữa hạng làm câu "Cao hơn 21%" sai với người có chỉ số bằng 0.
+
+Sau khi lấy mã mới, mỗi máy cần chạy lại bước lấy và nhập số liệu trong [README backend](src/backend/README.md) để có chỉ số rê bóng.
+
 ## Kiểm tra chung
 
 ```sh
@@ -397,7 +582,7 @@ npm --prefix Khoa/src/frontend run build
 npm run test:fe
 ```
 
-Mốc hiện tại (29/12/2026) là CTest 7/7, Python 25/25 và Playwright 27/27. Số ca chỉ được tăng.
+Mốc hiện tại (29/12/2026) là CTest 7/7, Python 36/36 và Playwright 33/33. Số ca chỉ được tăng.
 
 - Thử thủ công bằng dữ liệu riêng: `TICKETING_DATA_DIR=src/backend/.local/thu npm run demo`. Sao lưu `src/backend/.local/holds.json` trước khi chạy BE-2 và BE-3 trên dữ liệu thật.
 - Thay đổi giao diện phải xem lại bằng `playwright-cli`.
@@ -436,3 +621,10 @@ Mốc hiện tại (29/12/2026) là CTest 7/7, Python 25/25 và Playwright 27/27
 - [x] UI-5 · Đặt vé và sơ đồ
 - [x] UI-6 · Tổng quan và Tra mã vé
 - [x] UI-7 · Các trang còn lại và mobile
+- [x] PA-1 · Bổ sung dữ liệu rê bóng
+- [x] PA-2 · Công thức và kiểm thử
+- [x] PA-3 · API phân tích
+- [x] PA-4 · Khung trung bình giải và mạng nhện
+- [x] PA-5 · Thẻ khi di chuột
+- [x] PA-6 · Khung phân tích cầu thủ
+- [x] PA-7 · Mobile và kiểm cuối
