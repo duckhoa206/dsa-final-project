@@ -16,6 +16,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import termios
 import time
 from urllib.error import URLError
 from urllib.request import ProxyHandler, build_opener
@@ -24,9 +25,13 @@ from urllib.request import ProxyHandler, build_opener
 ROOT = Path(__file__).resolve().parents[1]
 BACKEND = ROOT / "src/backend"
 FRONTEND = ROOT / "Khoa/src/frontend"
+PRESENTATION = ROOT / "presentation"
+MOBILE = ROOT / "Khoa/src/mobile"
 BUILD = ROOT / "build/local"
 LOCAL = ROOT / os.environ.get("TICKETING_DATA_DIR", "src/backend/.local")
 HOST = "127.0.0.1"
+NO_LAN = ("Không tìm được địa chỉ IP LAN. Kiểm tra Wi-Fi hoặc mạng dây, "
+          "hoặc đặt REACT_NATIVE_PACKAGER_HOSTNAME=<IP của máy> trước lệnh.")
 HTTP = build_opener(ProxyHandler({}))
 
 
@@ -64,8 +69,27 @@ def fetched_libraries():
     return stamp, tags, ready
 
 
-def prepare(local):
-    missing = [tool for tool in ("git", "uv", "node", "npm") if not shutil.which(tool)]
+def install_npm(directory, entrypoint):
+    lockfile = directory / "package-lock.json"
+    if not lockfile.is_file():
+        raise RuntimeError(f"Thiếu {lockfile.relative_to(ROOT)}. Kiểm tra bản mã vừa tải.")
+
+    modules = directory / "node_modules"
+    stamp = modules / ".run-dependencies"
+    lock_digest = hashlib.sha256(lockfile.read_bytes()).hexdigest()
+    if not (modules / entrypoint).is_file() or (
+        not stamp.is_file() or stamp.read_text() != lock_digest
+    ):
+        print(f"Đang cài gói npm cho {directory.relative_to(ROOT)}…", flush=True)
+        command("npm", "ci", cwd=directory)
+        stamp.write_text(lock_digest)
+
+
+def prepare(local, *, slide, app):
+    missing = [tool for tool in ("git", "uv", "node", "npm", "make") if not shutil.which(tool)]
+    compiler = os.environ.get("CXX", "c++").split()
+    if not compiler or not shutil.which(compiler[0]):
+        missing.append("trình biên dịch C++17 (c++)")
     if missing:
         raise RuntimeError(f"Cài các công cụ còn thiếu: {', '.join(missing)}")
 
@@ -79,16 +103,13 @@ def prepare(local):
     stamp.write_text(tags)
     command(*cmake, "--build", BUILD, "--target", "ticket_http", "--parallel", "2")
 
-    print("Đang kiểm tra thư viện Python và frontend…", flush=True)
+    print("Đang kiểm tra thư viện Python…", flush=True)
     command("uv", "sync", "--project", BACKEND, "--locked")
-    modules = FRONTEND / "node_modules"
-    stamp = modules / ".run-dependencies"
-    lock_digest = hashlib.sha256((FRONTEND / "package-lock.json").read_bytes()).hexdigest()
-    if not (modules / "vite/bin/vite.js").is_file() or (
-        not stamp.is_file() or stamp.read_text() != lock_digest
-    ):
-        command("npm", "ci", cwd=FRONTEND)
-        stamp.write_text(lock_digest)
+    install_npm(FRONTEND, "vite/bin/vite.js")
+    if slide:
+        install_npm(PRESENTATION, "vite/bin/vite.js")
+    if app:
+        install_npm(MOBILE, "expo/bin/cli")
 
     database = local / "worldcup.sqlite"
     bundle = local / "fifa/bundle.json"
@@ -103,12 +124,18 @@ def preferred_port(name, default):
     return int(value)
 
 
-def reserve_port(preferred):
+def reserve_port(preferred, host=HOST):
     reservation = socket.socket()
+    # Dùng lại cổng vừa đóng và giữ cổng riêng cho dịch vụ sắp chạy.
+    reservation.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     try:
-        reservation.bind((HOST, preferred))
+        reservation.bind((host, preferred))
+        reservation.listen()
     except OSError:
-        reservation.bind((HOST, 0))
+        reservation.close()
+        reservation = socket.socket()
+        reservation.bind((host, 0))
+        reservation.listen()
     return reservation
 
 
@@ -121,7 +148,7 @@ def start(services, name, reservation, path, args, *, cwd=ROOT, **settings):
     if name != "FastAPI":
         for key in ("GEMINI_API_KEY", "GEMINI_MODEL", "OPENROUTER_API_KEY", "OPENROUTER_MODEL"):
             environment.pop(key, None)
-    process = subprocess.Popen(args(port), cwd=cwd, env=environment,
+    process = subprocess.Popen(args(port), cwd=cwd, env=environment, stdin=subprocess.DEVNULL,
                                start_new_session=True)
     services.append((name, process))
     deadline = time.monotonic() + 45
@@ -161,11 +188,80 @@ def stop(services):
         process.wait()
 
 
-def serve(local, *, test_fe=False):
+def get_lan_ip():
+    # Máy có VPN hoặc nhiều card mạng có thể tự chỉ định địa chỉ mà iPhone thấy được.
+    if chosen := os.environ.get("REACT_NATIVE_PACKAGER_HOSTNAME"):
+        return chosen
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            # Chọn đường ra theo bảng định tuyến. UDP connect không gửi gói tin.
+            probe.connect(("1.1.1.1", 80))
+            address = probe.getsockname()[0]
+    except OSError as error:
+        raise RuntimeError(NO_LAN) from error
+    if address == "0.0.0.0" or address.startswith("127."):
+        raise RuntimeError(NO_LAN)
+    return address
+
+
+def run_app(services, reservation, api_url, lan_ip):
+    port = reservation.getsockname()[1]
+    print(
+        "\nCài Expo Go trên iPhone và kết nối cùng Wi-Fi với máy tính.\n"
+        "Đăng nhập cùng một tài khoản Expo trên iPhone và trên máy tính "
+        "(chạy npx expo login trong Khoa/src/mobile).",
+        flush=True,
+    )
+    if shutil.which("systemctl") and subprocess.run(
+        ["systemctl", "is-active", "--quiet", "ufw"], check=False,
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    ).returncode == 0:
+        subnet = lan_ip.rsplit(".", 1)[0] + ".0/24"
+        print(
+            "Nếu iPhone bị tường lửa chặn, tự chạy lệnh sau.\n"
+            f"sudo ufw allow from {subnet} to any port {port} proto tcp",
+            flush=True,
+        )
+
+    print(f"Đang mở Expo tại {lan_ip}:{port}. Quét mã QR bên dưới bằng iPhone.", flush=True)
+    terminal = termios.tcgetattr(sys.stdin) if sys.stdin.isatty() else None
+    reservation.close()
+    # Expo đọc phím trực tiếp từ terminal và nhận tín hiệu cùng nhóm tiến trình.
+    process = subprocess.Popen(
+        ["node", "node_modules/expo/bin/cli", "start", "--lan", "--port", str(port)],
+        cwd=MOBILE,
+        env={**os.environ, "BACKEND_URL": api_url, "REACT_NATIVE_PACKAGER_HOSTNAME": lan_ip},
+    )
+    try:
+        while (status := process.poll()) is None:
+            check_services(services)
+            time.sleep(0.2)
+        if status in (130, -signal.SIGINT):
+            raise KeyboardInterrupt
+        if status != 0:
+            raise RuntimeError(f"Expo đã dừng (mã thoát {status}). Xem log phía trên.")
+    finally:
+        try:
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+        finally:
+            if terminal is not None:
+                termios.tcsetattr(sys.stdin, termios.TCSANOW, terminal)
+
+
+def serve(local, *, test_fe=False, app=False):
+    lan_ip = get_lan_ip() if app else None
     services = []
     with reserve_port(preferred_port("TICKETING_CROW_PORT", 8080)) as crow, \
             reserve_port(preferred_port("TICKETING_API_PORT", 8000)) as api, \
-            reserve_port(preferred_port("TICKETING_WEB_PORT", 5174)) as web:
+            reserve_port(preferred_port("TICKETING_WEB_PORT", 5174)) as web, \
+            (nullcontext() if test_fe else reserve_port(preferred_port("TICKETING_SLIDE_PORT", 5180))) as slide, \
+            (reserve_port(preferred_port("TICKETING_APP_PORT", 8081), "0.0.0.0") if app else nullcontext()) as expo:
         try:
             core_url = start(services, "Crow", crow, "/api/sections",
                              lambda _: [BUILD / "ticket_http", FRONTEND / "src/assets/demo-seats.json",
@@ -193,7 +289,13 @@ def serve(local, *, test_fe=False):
                                        "DSA_TEST_OUTPUT": str(BUILD / "playwright")}, check=True,
                 )
                 return
-            print(f"\nMở web: {web_url}\nNhấn Ctrl+C để dừng cả ba tiến trình.", flush=True)
+            slide_url = start(services, "Slide", slide, "/",
+                              lambda port: ["node", "node_modules/vite/bin/vite.js", "--host", HOST,
+                                            "--port", str(port), "--strictPort"], cwd=PRESENTATION)
+            print(f"\nNhấn Ctrl+C để dừng các dịch vụ.\nMở web: {web_url} | Mở slide: {slide_url}", flush=True)
+            if app:
+                run_app(services, expo, api_url, lan_ip)
+                return
             while True:
                 check_services(services)
                 time.sleep(0.5)
@@ -206,13 +308,21 @@ def interrupt(_signum, _frame):
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--test-fe", action="store_true")
+    parser = argparse.ArgumentParser(description="Chuẩn bị và chạy hệ thống đặt vé.")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--setup", action="store_true", help="Cài gói và biên dịch lõi C++.")
+    modes.add_argument("--app", action="store_true", help="Chạy web, slide và Expo.")
+    modes.add_argument("--test-fe", action="store_true", help="Kiểm thử web bằng Playwright.")
     args = parser.parse_args()
     signal.signal(signal.SIGTERM, interrupt)
+    # Đóng cửa sổ terminal cũng phải dừng các dịch vụ, nếu không chúng giữ cổng mãi.
+    signal.signal(signal.SIGHUP, interrupt)
     try:
         if sys.version_info < (3, 11):
             raise RuntimeError("Cần Python 3.11 trở lên.")
+        mobile_ready = (MOBILE / "package-lock.json").is_file()
+        if args.app and not mobile_ready:
+            raise RuntimeError("Thiếu Khoa/src/mobile/package-lock.json. Kiểm tra bản mã vừa tải.")
         BUILD.mkdir(parents=True, exist_ok=True)
         runtime = tempfile.TemporaryDirectory(prefix="dsa-fe-") if args.test_fe else nullcontext(LOCAL)
         lock_path = BUILD / ("test-fe.lock" if args.test_fe else "run.lock")
@@ -225,13 +335,18 @@ def main():
             local.mkdir(parents=True, exist_ok=True)
             with (BUILD / "prepare.lock").open("a") as setup_lock:
                 fcntl.flock(setup_lock, fcntl.LOCK_EX)
-                prepare(local)
+                prepare(local, slide=not args.test_fe, app=args.app or (args.setup and mobile_ready))
+            if args.setup:
+                print("Đã chuẩn bị xong. Chạy npm run demo để mở web và slide.", flush=True)
+                if mobile_ready:
+                    print("Để chạy thêm Expo cho iPhone, dùng npm run app.", flush=True)
+                return 0
             if args.test_fe:
                 database = local / "worldcup.sqlite"
                 python = BACKEND / ".venv/bin/python"
                 command(python, BACKEND / "catalog.py", "--db", database)
                 command(python, ROOT / "tests/fixtures/fifa_players.py", "--db", database)
-            serve(local, test_fe=args.test_fe)
+            serve(local, test_fe=args.test_fe, app=args.app)
     except KeyboardInterrupt:
         print("\nĐã dừng.", flush=True)
         return 130

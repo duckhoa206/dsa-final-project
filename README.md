@@ -13,32 +13,95 @@
 
 ## Chạy local
 
-Trên Linux, macOS hoặc WSL, cài **Git, Python 3.11+, uv, Node.js 22.12+ và npm**, cùng **trình biên dịch C++17 và Make**. Lệnh dùng CMake có sẵn trong PATH hoặc để uv tải CMake.
+### 1. Cài công cụ
 
-Từ thư mục gốc của repo:
+Dùng Linux, macOS hoặc WSL. Trên Windows, chạy các lệnh trong Ubuntu qua WSL vì tập lệnh dùng `fcntl`.
+
+Dùng Python từ 3.11 và Node.js dòng 22 từ 22.13 trở lên. npm đi kèm Node.js. Cài thêm trình biên dịch C++17, Make và CMake.
+
+**Ubuntu 24.04 hoặc Ubuntu 24.04 trên WSL**
+
+```bash
+sudo apt update
+sudo apt install git curl python3 build-essential cmake
+curl -LsSf https://astral.sh/uv/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+export NVM_DIR="$HOME/.nvm"
+. "$NVM_DIR/nvm.sh"
+nvm install 22
+```
+
+**macOS với Homebrew**
+
+```bash
+xcode-select --install
+```
+
+Sau khi cài bộ công cụ dòng lệnh của Xcode, chạy lệnh sau.
+
+```bash
+brew install git python uv node@22 cmake
+export PATH="$(brew --prefix node@22)/bin:$PATH"
+```
+
+Thêm dòng `export PATH` của Node.js vào `~/.zshrc` nếu dùng Zsh để terminal mới cũng tìm được Node.js.
+
+### 2. Tải mã và chuẩn bị
+
+```bash
+git clone https://github.com/duckhoa206/dsa-final-project.git
+cd dsa-final-project
+npm run setup
+```
+
+Lần đầu cần mạng để tải thư viện và gói npm. Lệnh biên dịch lõi C++ và chuẩn bị môi trường Python, web, slide. Nếu app có `package-lock.json`, lệnh cài luôn gói của app.
+
+### 3. Mở web và slide
 
 ```bash
 npm run demo
 ```
 
-Không cần cài hay build gì trước. **Lần chạy đầu cần mạng** và lâu hơn vì phải tải Asio, Crow, nlohmann/json, thư viện Python, gói npm rồi biên dịch lõi C++. Từ lần sau lệnh này dùng lại những gì đã tải và mở web sau vài giây.
+- Web mặc định ở <http://127.0.0.1:5174>.
+- Slide mặc định ở <http://127.0.0.1:5180>.
 
-Chỉ phải tải lại khi:
+Mở hai địa chỉ ở dòng cuối khi lệnh khởi động xong. Giữ terminal mở khi sử dụng. Nhấn **Ctrl+C** để dừng các dịch vụ.
 
-- thư mục `build/`, `node_modules/` hoặc `src/backend/.venv/` bị xóa;
-- phiên bản thư viện trong `CMakeLists.txt`, `package-lock.json` hoặc `uv.lock` thay đổi.
+Sau khi `git pull`, chạy lại `npm run setup` rồi `npm run demo`. Lệnh setup dùng lại gói npm đã cài nếu `package-lock.json` giữ nguyên. Nếu chạy thẳng `npm run demo`, lệnh tự chuẩn bị phần web và slide còn thiếu.
 
-Máy chưa cài CMake thì uv chạy một bản tạm và đôi khi phải tải lại bản đó. Muốn tránh, cài cố định một lần bằng `uv tool install cmake`.
+### Đổi cổng
 
-Lệnh build và chạy **Crow (C++)**, **FastAPI** và **Vite**, đồng thời chuẩn bị SQLite từ dữ liệu trong repo nếu máy chưa có database. Mở URL sau dòng **Mở web**. Vite ưu tiên cổng 5174, FastAPI 8000 và Crow 8080. Mỗi dịch vụ tự dùng cổng trống nếu cổng ưu tiên đang bận. Nhấn **Ctrl+C** để dừng cả ba.
-
-Đổi cổng bằng biến môi trường đặt trước lệnh:
+Nếu cổng ưu tiên đang bận, lệnh tự chọn cổng trống. Có thể đặt một hoặc nhiều biến môi trường trước lệnh.
 
 ```bash
-TICKETING_WEB_PORT=3000 npm run demo
+TICKETING_WEB_PORT=3000 TICKETING_SLIDE_PORT=3001 npm run demo
 ```
 
-`TICKETING_WEB_PORT` là cổng của trang web. `TICKETING_API_PORT` (FastAPI) và `TICKETING_CROW_PORT` (Crow) đổi tương tự, có thể đặt cùng lúc.
+| Biến | Dịch vụ | Cổng ưu tiên |
+| --- | --- | --- |
+| `TICKETING_WEB_PORT` | Web | 5174 |
+| `TICKETING_SLIDE_PORT` | Slide | 5180 |
+| `TICKETING_API_PORT` | FastAPI | 8000 |
+| `TICKETING_CROW_PORT` | Crow | 8080 |
+| `TICKETING_APP_PORT` | Expo | 8081 |
+
+### Lỗi thường gặp
+
+- **Báo thiếu lệnh hoặc sai phiên bản.** Kiểm tra `python3 --version`, `node --version`, `npm --version` và `uv --version` trong terminal đang dùng. Nạp lại cấu hình Node.js hoặc `PATH` ở bước 1 nếu cần. Nếu thiếu CMake, uv sẽ tải CMake khi chạy.
+- **Không tải được thư viện.** Kiểm tra mạng và dung lượng ổ đĩa rồi chạy lại `npm run setup`.
+- **Báo một phiên cùng loại đang chạy.** Nhấn **Ctrl+C** ở terminal của phiên đang mở rồi chạy lại.
+- **Địa chỉ mặc định mở nhầm trang.** Dùng địa chỉ web và slide mà terminal in ra.
+
+### Chạy trên iPhone
+
+1. Cài **Expo Go** trên iPhone. Kết nối điện thoại và máy tính vào cùng Wi-Fi.
+2. Đăng nhập cùng một tài khoản Expo trên điện thoại và máy tính. Sau bước setup, chạy `npx expo login` trong `Khoa/src/mobile`.
+3. Từ gốc repo, chạy `npm run app`. Lệnh mở web, slide và Expo. Quét mã QR hiện trong terminal bằng iPhone. Nhấn **Ctrl+C** để dừng.
+
+Nếu UFW đang chạy và iPhone không kết nối được, terminal in lệnh mở cổng Expo cho mạng con hiện tại. Chạy lệnh đó trên máy tính nếu cần. Nếu Wi-Fi chặn các thiết bị kết nối với nhau, thử phát Wi-Fi từ điện thoại rồi cho máy tính kết nối.
+
+### Dữ liệu và cấu hình tùy chọn
 
 Để bật Gemini và OpenRouter cho trợ lý tư vấn vé, dùng [tệp mẫu `.env.example`](src/backend/.env.example) theo [hướng dẫn cấu hình API](src/backend/README.md#cấu-hình-gemini-và-openrouter).
 
@@ -77,5 +140,7 @@ flowchart LR
 | [`docs/`](docs/README.md)                           | Đề bài, báo cáo, kế hoạch, hợp đồng tích hợp và tài liệu tham khảo.                                        |
 | [`src/backend/`](src/backend/README.md)             | Mô hình C++ dùng chung, bộ điều phối và lớp HTTP.                                                                 |
 | [`Khoa/src/frontend/`](Khoa/src/frontend/README.md) | Ứng dụng React + Vite cho người đặt vé, gồm kế hoạch 2D và 3D.                                                  |
+| [`presentation/`](presentation/) | Slide báo cáo chạy trên Vite. |
+| [`Khoa/src/mobile/`](Khoa/src/mobile/) | Ứng dụng đặt vé trên iPhone chạy bằng Expo. |
 | [`tests/`](tests/README.md)                         | Kiểm thử tích hợp và dữ liệu mẫu dùng chung.                                                                      |
 | [`benchmarks/`](benchmarks/README.md)               | Bộ sinh dữ liệu, quy trình đo và tóm tắt dùng chung.                                                              |
