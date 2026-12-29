@@ -13,6 +13,7 @@ Lập ngày 28/12/2026 từ đợt rà soát hệ thống trên commit `d3be0e4`
 | 3. Giao diện chính | Trang Tổng quan, URL riêng cho từng trang, Vé của tôi | FE-1 đến FE-3 | BE-2, BE-5 |
 | 4. Dọn giao diện | Bớt lặp, dễ đọc, dùng tốt trên mobile | FE-4 đến FE-7 | FE-1 |
 | 5. Để sau | Bán vé nhiều trận | BE-7 | Cần duyệt riêng |
+| 6. Làm đẹp giao diện | Một phong cách thống nhất, sơ đồ lên màn hình đầu, vé trông như vé thật | UI-1 đến UI-7 | Đợt 4 |
 
 Mỗi việc là một commit riêng và phải qua đủ [bước kiểm tra chung](#kiểm-tra-chung).
 
@@ -213,6 +214,174 @@ Luật cuối nằm trong yêu cầu đồ án, nên cả nhóm phải duyệt t
 - **Đăng nhập, thanh toán, chạy nhiều máy chủ.** Ngoài phạm vi đồ án.
 - **Chuyển vé sang SQLite.** Đề yêu cầu truy vấn chạy trên cấu trúc trong bộ nhớ.
 
+## Đợt 6 · Làm đẹp giao diện
+
+Trạng thái: **đã làm xong ngày 28/12/2026, lên `main` ngày 29/12/2026**. Lập sau khi chụp 10 trang ở 1440×900 và 390×844.
+
+### Vì sao đang xấu
+
+| Vấn đề | Bằng chứng |
+| --- | --- |
+| Chữ thiếu cá tính | Web chạy Arial. Font Be Vietnam Pro có trong `package.json` nhưng chưa được nạp |
+| Không có thang cỡ | Các file CSS có 27 giá trị cỡ chữ, 26 giá trị bo góc và 79 mã màu. Nút "Đặt vé" vuông, nút "Tra mã" tròn, đều là nút chính |
+| Mọi thứ giống nhau | Trang nào cũng là thẻ trắng bo 20 px xếp chồng, không có điểm nhìn chính |
+| Thanh bên lạc tông | Nền chuyển xanh, vàng, xám kèm bóng, trong khi phần còn lại phẳng |
+| Nội dung chính bị đẩy xuống | Ở trang Đặt vé, sơ đồ bắt đầu từ 550 px trên màn hình cao 900 px |
+| Lặp | "Chào Khoa" rồi đến tên trang. Bốn đường vào Tra mã vé. Chi tiết vé ghi khu, hàng, ghế hai lần |
+| Vé không giống vé | Vé đang giữ là một bảng chữ, kèm ảnh huấn luyện viên không liên quan |
+| Chữ cam khó đọc | Liên kết cam trên nền trắng có tương phản 2,71, mức cần là 4,5 |
+
+### Hướng thiết kế
+
+**Ý tưởng chính: tấm vé.** Lượt giữ hiện như một tấm vé thật, có cuống xé, số khu, hàng, ghế lớn và đồng hồ. Đây là điểm nhấn duy nhất. Mọi thứ quanh nó phẳng, ít màu, ít khung.
+
+| Biến | Sáng | Tối | Dùng cho |
+| --- | --- | --- | --- |
+| Cam | `#F77A0B` | `#F77A0B` | Nút chính (chữ màu mực), khu còn vé, cuống vé |
+| Cam chữ | `#B74C08` | `#FF9A45` | Mọi liên kết và chữ nhấn. Bỏ liên kết xanh đang dùng lẫn với cam |
+| Xanh sân | `#0F3D2E` | `#0F3D2E` | Dải trận đấu, nơi duy nhất có nền đậm |
+| Mực | `#1B2430` | `#E8EDF2` | Chữ chính |
+| Chữ phụ | `#5B6773` | `#A3B0BD` | Tầng, giờ, ghi chú |
+| Nền trang | `#F3F5F7` | `#12181F` | Tách khung trắng khỏi nền mà không cần bóng |
+| Nền khung | `#FFFFFF` | `#1A222C` | Vé, danh sách, sơ đồ |
+| Đường kẻ | `#D9DFE6` | `#2E3945` | Phân cách 1 px |
+| Xanh chọn | `#075985` | `#5BB8E8` | Chỉ cho khu đang chọn trên sơ đồ |
+
+- **Chữ:** một họ Be Vietnam Pro, năm cỡ 13, 15, 18, 24 và 40 px. Cỡ 40 chỉ dành cho số khu trên vé và đồng hồ.
+- **Bo góc:** nút và ô nhập 8 px, khung nội dung 12 px, nhãn trạng thái bo tròn. Bỏ các kiểu còn lại.
+- **Phân nhóm:** dùng khoảng trắng và đường kẻ 1 px. Không lồng khung trong khung.
+- **Chuyển động:** chỉ hai chỗ, vé hiện ra khi giữ thành công và cuống vé tách ra khi xác nhận. Tắt khi máy bật giảm chuyển động.
+- **Giao diện tối:** cùng cấu trúc, đổi giá trị biến màu, không viết CSS riêng cho từng trang.
+
+Đã cân nhắc và bỏ: nền kem với chữ có chân, nền đen với một màu chói, và hàng thẻ số liệu lớn. Ba kiểu này phổ biến và không nói gì về việc bán vé.
+
+### Phác thảo
+
+Đặt vé, 1440 px:
+
+```
+┌ Đặt vé ─────────────────────────────── [Tìm…]  chuông  Khoa ┐
+│ ▓ Tây Ban Nha – Argentina   02:00, 20/07, MetLife   27/30 vé ▓ │  xanh sân, 72 px
+│  ✓ Chọn trận ── 2 Chọn vé ── 3 Xác nhận ── 4 Hoàn tất        │
+├────────────────────────────────────────┬────────────────────┤
+│                                        │ [Còn vé]  Giá thấp │
+│            SƠ ĐỒ KHÁN ĐÀI              │ Khu 302, hàng 21   │
+│        (thấy trọn khi mở trang)        │ Khu 303, hàng 17   │
+│  chú giải                    [−][+][⛶] │ …                  │
+└────────────────────────────────────────┴────────────────────┘
+```
+
+Tấm vé, thay cho bảng chi tiết:
+
+```
+┌──────────────────────────────┬ ─ ─ ─ ─ ─ ┐
+│ Chung kết World Cup 2026     │   Mã 5     │
+│ KHU     HÀNG     GHẾ         │            │
+│ 212     19       15          │   04:57    │
+│ Tầng 2, vé tiêu chuẩn  $118  │  Đang giữ  │
+└──────────────────────────────┴ ─ ─ ─ ─ ─ ┘
+[ Tiếp tục ]   Hủy lượt giữ
+```
+
+Tổng quan:
+
+```
+Vé của tôi            [tấm vé đang giữ, hoặc lời mời Đặt vé]
+Tình trạng bán vé     Tầng 1 ███████░░  Tầng 2 ████░  Tầng 3 ██████
+                      còn trống, đang giữ, đã xác nhận
+Hàng chờ              Khu 302: 1 người │ Lượt mới nhất: mã 4, 3, 2…
+```
+
+### Việc cần làm
+
+| Mã | Kết quả | Nơi sửa chính | Xong khi |
+| --- | --- | --- | --- |
+| **UI-1** Lỗi nhìn còn lại | Viền khu đang chọn không phình khi phóng to. Đang giữ thì không ghi "Hết vé". Tiêu đề không bị khung cam khi vừa mở trang. Liên kết cam đủ tương phản. Nút trợ lý không che giá trên desktop. Tên trang không bị cắt trên mobile | `StadiumSeatMap.tsx`, `App.tsx`, `styles.css` | Có ảnh trước và sau cho từng lỗi. Phím Tab vẫn thấy khung focus |
+| **UI-2** Nền tảng | Nạp font, đặt năm cỡ chữ, bảng màu và ba kiểu bo góc thành biến. Một kiểu nút chính | `styles.css`, `components/ui/`, các file CSS | Không còn cỡ chữ, bo góc hay mã màu ngoài biến, trừ sơ đồ SVG |
+| **UI-3** Khung trang | Thanh bên phẳng. Tên trang nằm trên thanh đầu, bỏ lời chào. Bỏ nút "Tra mã" ở đầu trang và khối "Thao tác nhanh" | `App.tsx`, `SidebarNavigation.tsx`, `ToolbarActions.tsx` | Nội dung bắt đầu trong 96 px đầu ở 1440×900 (nay là 160 px) |
+| **UI-4** Tấm vé | Component `TicketStub` cho sáu trường hợp: ghế đơn, vé theo khu, đang chờ, đã xác nhận, đã hủy, hết hạn | `components/TicketStub.tsx` (mới), `HoldDetails.tsx` | Dùng chung ở Đặt vé, Tra mã vé, Tổng quan. Trạng thái có chữ, không chỉ màu |
+| **UI-5** Đặt vé | Gộp dải trận và tiến trình. Đưa danh sách lên cạnh sơ đồ. Vẽ mặt sân bằng SVG thay ảnh cỏ loang | `BookingPage.tsx`, `TicketOffers.tsx`, `StadiumSeatMap.tsx` | Mở trang ở 1440×900 thấy trọn sơ đồ và ít nhất 5 dòng vé, không cần cuộn |
+| **UI-6** Tổng quan, Tra mã | "Vé của tôi" lên đầu. Thanh tình trạng theo tầng thay bốn số lớn. Tra mã đặt vé cạnh sơ đồ | `OverviewPage.tsx`, `LookupPage.tsx` | Số trên thanh khớp `/api/overview`. Không cần sửa backend |
+| **UI-7** Còn lại | Thẻ trận bỏ viền kép xanh. Bảng thống kê gọn cột. Cài đặt giấu phần chỉnh nền vào "Nâng cao". Mobile có thanh hành động cố định ở bước giữ vé | `TournamentSchedule.*`, `FifaStatistics.*`, `SettingsPage.*` | Đủ 10 trang ở hai cỡ màn hình, sáng và tối, không tràn ngang |
+
+Làm theo thứ tự UI-1 đến UI-7, mỗi việc một commit để có thể hoàn tác riêng. Sau mỗi việc:
+
+1. Chụp lại 10 trang ở hai cỡ màn hình, so với ảnh trước.
+2. Tự phê bình theo skill `frontend-design`: điểm nhìn chính là gì, bỏ được chi tiết nào. Sửa xong mới commit.
+3. Chạy `npm run build` và `npm run test:fe`.
+
+**Nếu thiếu thời gian**, dừng sau UI-5. Khi đó luồng đặt vé, phần được trình diễn nhiều nhất, đã hoàn chỉnh.
+
+**Lưu ý khi làm**
+- Be Vietnam Pro không có chữ số đều chiều rộng. Đồng hồ và cột giá phải đặt mỗi chữ số trong ô cố định, nếu không sẽ giật mỗi giây.
+- Nạp cả tập `latin` và `vietnamese` ở ba độ đậm 400, 600, 700. Chữ `â ê ô` nằm ở tập `latin`.
+- UI-3 bỏ nút "Tra mã" nên ba chỗ trong `e2e/booking.spec.ts` đang bấm nút "Tra mã giữ vé" phải chuyển sang mục "Tra mã vé" ở thanh bên. Số ca không được giảm.
+- Tấm vé ghi rõ "Mô phỏng", không có mã vạch hay QR, để không bị hiểu là vé thật.
+- Không đổi API, lõi C++ hay thêm thư viện giao diện mới.
+- Cập nhật quy tắc thiết kế trong `Khoa/src/frontend/AGENTS.md` cùng commit UI-2.
+
+### Skill sử dụng
+
+| Skill | Nguồn, lượt cài | Trạng thái | Dùng để |
+| --- | --- | --- | --- |
+| `find-skills` | `vercel-labs/skills` | Đã cài | Tìm và kiểm tra skill |
+| `frontend-design` | `anthropics/skills`, 1,3 triệu | Đã cài | Định hướng thiết kế, tự phê bình qua ảnh chụp |
+| `web-design-guidelines` | `vercel-labs/agent-skills`, 1 triệu | Đã cài | Rà khả năng tiếp cận, form và focus trước khi kết thúc đợt |
+| `emil-design-eng` | `emilkowalski/skills`, 566 nghìn | Chưa cần | Hoạt ảnh, vì đợt này chỉ có hai chuyển động |
+| `impeccable` | `pbakaus/impeccable`, 515 nghìn | Không cài | Kèm script và agent riêng, trùng vai trò với `frontend-design` |
+
+Skill nằm trong `.claude/skills/`, khóa phiên bản ở `skills-lock.json`. Giữ ở máy Khoa, không commit.
+
+### Đã chốt cho đợt này
+
+Khoa giao quyền quyết định ngày 28/12/2026.
+
+| Câu hỏi | Quyết định | Lý do |
+| --- | --- | --- |
+| Điểm nhấn | Tấm vé | Gắn thẳng với đề tài giữ vé, dùng lại được ở ba trang |
+| Màu | Cam chủ đạo, thêm xanh sân cho dải trận đấu | Nền đậm ở một chỗ giúp cam nổi hơn, và gợi mặt sân |
+| Lời chào, nút "Tra mã" ở đầu trang, "Thao tác nhanh" | Bỏ cả ba | Trùng với thanh bên và ô tìm kiếm, đẩy nội dung xuống |
+| Chỉnh nền chuyển động | Giữ, thu vào "Nâng cao" | Không mất chức năng, Cài đặt gọn lại |
+| Nút trợ lý | Đưa vào thanh đầu trên mobile, giữ góc dưới trên desktop và chừa chỗ cho danh sách | Không còn che giá vé |
+| Giao diện tối | Giữ, chỉ đổi biến màu | Không phải bảo trì hai bộ CSS |
+| `web-design-guidelines` | Cài ở UI-7 | Chỉ cần cho bước rà cuối |
+| Commit thư mục skill | Không | Công cụ cá nhân, không thuộc sản phẩm đồ án |
+
+### Kết quả ngày 28/12/2026
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| `npm run build` | Đạt |
+| `npm run test:fe` | 26/26 |
+| Test Python | 25/25 |
+| 10 trang ở 1440×900 và 390×844, sáng và tối | Không tràn ngang, không lỗi JavaScript |
+| Đặt vé ở 1440×900 | Sơ đồ kết thúc ở 700 px, thấy 6 dòng vé |
+| Phím Tab | Mọi điểm dừng trên Đặt vé, Tổng quan, Cài đặt có khung focus |
+| Cỡ chữ, bo góc, màu trong CSS | Đều lấy từ biến, trừ sơ đồ SVG và mặt nạ khía vé |
+
+Khác với đề xuất ban đầu:
+
+- Nút trợ lý trên mobile vẫn nổi ở góc dưới, không đưa lên thanh đầu, để giữ tính năng kéo thả đang có test. Giá trong danh sách vé đã nằm bên trái và hàng nút giữ vé chừa chỗ cho nó.
+- Sân trong `stadium-field.svg` là sân bóng bầu dục Mỹ nên được thay bằng sân bóng đá vẽ trong mã.
+- `stadium-header.webp` và `stadium-field.svg` không còn được web dùng, file vẫn giữ.
+- Ca E2E đồng hồ từng hỏng do ô chữ số làm đồng hồ bị đọc thành nhiều dòng. Đã sửa ở CSS, không sửa test.
+
+Hai điểm còn lại theo `web-design-guidelines` đã làm ngày 29/12/2026.
+
+### Bổ sung ngày 29/12/2026
+
+| Việc | Kết quả |
+| --- | --- |
+| Khung bị giãn trên màn rộng | Mọi trang dùng chung một cột tối đa 1040 px, canh giữa |
+| Hủy nhầm là mất chỗ | Nút hủy phải bấm hai lần, tự trở về sau 4 giây, nhấp đúp không tính |
+| Tải lại mất bộ lọc | Bộ lọc Lịch thi đấu và tab thống kê nằm trên địa chỉ trang |
+| `npm run demo` tải lại thư viện | Crow và nlohmann/json chỉ tải khi thiếu hoặc đổi phiên bản |
+| Đổi cổng | `TICKETING_WEB_PORT`, `TICKETING_API_PORT`, `TICKETING_CROW_PORT` |
+
+Mỗi đợt dự định một commit cho từng việc UI, nhưng cả đợt 6 được ghép chung vì các việc sửa cùng file.
+
+Còn chờ người khác: Huy xem lại `snapshot.cpp` (BE-2). BE-7 cần cả nhóm duyệt.
+
 ## Kiểm tra chung
 
 ```sh
@@ -224,7 +393,7 @@ npm --prefix Khoa/src/frontend run build
 npm run test:fe
 ```
 
-Mốc hiện tại là CTest 6/6, Python 18/18 và Playwright 18/18. Số ca chỉ được tăng.
+Mốc hiện tại (29/12/2026) là CTest 7/7, Python 25/25 và Playwright 27/27. Số ca chỉ được tăng.
 
 - Thử thủ công bằng dữ liệu riêng: `TICKETING_DATA_DIR=src/backend/.local/thu npm run demo`. Sao lưu `src/backend/.local/holds.json` trước khi chạy BE-2 và BE-3 trên dữ liệu thật.
 - Thay đổi giao diện phải xem lại bằng `playwright-cli`.
@@ -256,3 +425,10 @@ Mốc hiện tại là CTest 6/6, Python 18/18 và Playwright 18/18. Số ca ch�
 - [x] FE-5 · Nền và màu
 - [x] FE-6 · Danh sách vé và sơ đồ
 - [x] FE-7 · Mobile, đầu trang và Tra mã vé
+- [x] UI-1 · Lỗi nhìn còn lại
+- [x] UI-2 · Font, cỡ chữ, màu và bo góc
+- [x] UI-3 · Khung trang
+- [x] UI-4 · Tấm vé
+- [x] UI-5 · Đặt vé và sơ đồ
+- [x] UI-6 · Tổng quan và Tra mã vé
+- [x] UI-7 · Các trang còn lại và mobile
