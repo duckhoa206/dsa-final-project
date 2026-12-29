@@ -1,0 +1,5 @@
+{"frames":[
+  {"op":"lookup","buckets":[[],[],[],[],[],[],[],[],[],[],[],[],[1,14],[],[],[]],"queries":[{"id":1,"bucket":12,"visited":1,"found":true},{"id":14,"bucket":12,"visited":2,"found":true},{"id":27,"bucket":12,"visited":2,"found":false}]},
+  {"op":"threshold","buckets":[[],[],[],[6],[11],[4,5,9],[],[2,8],[],[],[],[],[1,14],[7,10],[3],[]],"queries":[{"id":14,"bucket":12,"visited":2,"found":true}]},
+  {"op":"expand","buckets":[[],[],[],[],[11],[],[],[2,8],[],[],[],[],[1],[10],[3],[],[],[],[],[6],[],[4,5,9,12],[],[],[],[],[],[],[14],[7],[],[]],"queries":[{"id":14,"bucket":28,"visited":1,"found":true}]}
+]}

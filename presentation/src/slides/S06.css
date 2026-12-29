@@ -1,0 +1,41 @@
+/* Hallmark · theme: HCMUTE (by request) · shape: component · genre: editorial · signature: mã rời hàng vào vé
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 29/12/2026
+Nội dung: Hai hàng chờ riêng và vé của từng khu.
+*/
+.s06-body {
+  margin-top: var(--space-xl);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.s06-body svg { width: 1152px; }
+.s06-body text { fill: var(--ink); font: 700 36px var(--font-mono); text-anchor: middle; }
+.s06-body .s06-name { text-anchor: start; font: 850 44px var(--font-display); }
+.s06-body .s06-label { font: 750 32px var(--font-display); fill: var(--muted); }
+.s06-ticket, .s06-transfer { fill: var(--blue); }
+.s06-wait { fill: var(--pale); stroke: var(--line); stroke-width: 2; }
+.s06-body .s06-code { font-size: 46px; }
+.s06-body .s06-held { fill: var(--white); }
+.s06-rail, .s06-divider, .s06-arrow, .s06-pointer path { fill: none; stroke: var(--line); stroke-width: 3; }
+.s06-divider { stroke-width: 2; }
+.s06-arrow, .s06-pointer path { stroke: var(--blue); stroke-width: 4; }
+.s06-pointer text { fill: var(--blue); }
+.s06-strike { stroke: var(--red); stroke-width: 7; }
+.s06-body aside {
+  width: 548px;
+  min-height: 500px;
+  border-left: 2px solid var(--line);
+  padding: var(--space-md) 0 0 var(--space-xl);
+}
+.s06-body h2 { font-size: 44px; text-wrap: balance; }
+.s06-body p { margin-top: var(--space-lg); color: var(--ink); font-weight: 500; }
+.s06-result {
+  margin-top: var(--space-xl);
+  border-top: 2px solid var(--line);
+  padding-top: 28px;
+  font-weight: 750;
+  color: var(--blue);
+}
+.s06-result .cost { margin-top: 0; margin-bottom: var(--space-sm); }

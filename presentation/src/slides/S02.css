@@ -1,0 +1,58 @@
+/*
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 29/12/2026
+Nội dung: Sơ đồ trạng thái, thanh sức chứa và bố cục yêu cầu.
+*/
+.s02-body { margin-top: 28px; transition: transform .45s ease; }
+/* Khi mới có một, hai phần thì đặt giữa vùng trống, rồi nhường chỗ cho phần sau. */
+.s02-body[data-step="1"] { transform: translateY(190px); }
+.s02-body[data-step="2"] { transform: translateY(110px); }
+.s02-lifecycle { display: block; width: 100%; }
+.s02-links path { fill: none; stroke: var(--blue); stroke-width: 3px; marker-end: url(#s02-arrow); }
+.s02-links .s02-cancel { stroke-dasharray: 10 8; }
+.s02-lifecycle marker path { fill: var(--blue); }
+.s02-actions { fill: var(--muted); font-size: 28px; font-weight: 650; }
+.s02-state rect { fill: var(--pale); stroke: var(--line); stroke-width: 2px; }
+.s02-state text {
+  fill: var(--ink);
+  font-size: 36px;
+  font-weight: 760;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.s02-held rect { fill: var(--blue); stroke: var(--blue); }
+.s02-held text { fill: var(--white); }
+.s02-terminal rect { fill: var(--white); }
+.s02-expired rect { stroke: var(--red); }
+
+.s02-capacity {
+  border-top: 2px solid var(--line);
+  margin-top: 14px;
+  padding-top: 26px;
+  display: grid;
+  grid-template-columns: 410px 1fr;
+  align-items: center;
+}
+.s02-capacity h2 { font-size: 36px; }
+.s02-capacity h2 span { color: var(--blue); margin-left: 16px; font-family: var(--font-mono); }
+.s02-capacity-bar { display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid var(--blue); }
+.s02-capacity-part {
+  padding: 18px 8px;
+  text-align: center;
+  font-size: 32px;
+  font-weight: 750;
+}
+.s02-capacity-part:nth-child(2) { color: var(--white); background: var(--blue); }
+.s02-capacity-part:nth-child(3) { color: var(--ink); background: var(--pale); }
+
+.s02-requirements {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 64px;
+  margin-top: 38px;
+}
+.s02-requirements > div { border-top: 2px solid var(--line); padding: 17px 0 19px; }
+.s02-requirements dt { display: flex; gap: 26px; align-items: baseline; font-size: 32px; }
+.s02-requirements b { color: var(--blue); width: 170px; flex: none; }
+.s02-requirements dd { margin-top: 4px; padding-left: 196px; color: var(--muted); font-size: 28px; }

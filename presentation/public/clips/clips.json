@@ -1,0 +1,88 @@
+{
+  "clips": [
+    {
+      "id": "C0",
+      "src": "/clips/C0.mp4",
+      "poster": "/clips/C0.jpg",
+      "duration": 12,
+      "caption": "Tổng quan tình trạng bán vé"
+    },
+    {
+      "id": "A1",
+      "src": "/clips/A1.mp4",
+      "poster": "/clips/A1.jpg",
+      "duration": 8,
+      "caption": "Lọc lịch thi đấu và chọn trận chung kết"
+    },
+    {
+      "id": "A2",
+      "src": "/clips/A2.mp4",
+      "poster": "/clips/A2.jpg",
+      "duration": 9,
+      "caption": "Giữ vé khu 124 và nhận mã"
+    },
+    {
+      "id": "A3",
+      "src": "/clips/A3.mp4",
+      "poster": "/clips/A3.jpg",
+      "duration": 8,
+      "caption": "Xác nhận vé và hoàn tất"
+    },
+    {
+      "id": "A4",
+      "src": "/clips/A4.mp4",
+      "poster": "/clips/A4.jpg",
+      "duration": 10,
+      "caption": "Tra mã và định vị khu 124 trên sơ đồ"
+    },
+    {
+      "id": "A5",
+      "src": "/clips/A5.mp4",
+      "poster": "/clips/A5.jpg",
+      "duration": 9,
+      "caption": "Tra mã 999999 không có trong hệ thống"
+    },
+    {
+      "id": "B1",
+      "src": "/clips/B1.mp4",
+      "poster": "/clips/B1.jpg",
+      "duration": 10,
+      "caption": "Bình đăng ký chờ tại khu 113"
+    },
+    {
+      "id": "B2",
+      "src": "/clips/B2.mp4",
+      "poster": "/clips/B2.jpg",
+      "duration": 10,
+      "caption": "Hai người chờ và lượt của Dũng sắp hết hạn"
+    },
+    {
+      "id": "B3",
+      "src": "/clips/B3.mp4",
+      "poster": "/clips/B3.jpg",
+      "duration": 12,
+      "caption": "An bấm hai lần để hủy lượt giữ"
+    },
+    {
+      "id": "B4",
+      "src": "/clips/B4.mp4",
+      "poster": "/clips/B4.jpg",
+      "duration": 10,
+      "caption": "Bình nhận vé với mã chờ ban đầu"
+    },
+    {
+      "id": "B5",
+      "src": "/clips/B5.mp4",
+      "poster": "/clips/B5.jpg",
+      "duration": 14,
+      "caption": "Vé của Bình hết hạn và được cấp cho Chi"
+    },
+    {
+      "id": "B6",
+      "src": "/clips/B6.mp4",
+      "poster": "/clips/B6.jpg",
+      "duration": 8,
+      "caption": "Tra lại mã của An và thấy trạng thái đã hủy"
+    }
+  ]
+}

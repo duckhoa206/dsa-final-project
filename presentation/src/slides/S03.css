@@ -1,0 +1,43 @@
+/*
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 29/12/2026
+Nội dung: Căn lưới bảng Q1–Q4 và giữ cột cố định qua các bước.
+*/
+.s03-body { margin-top: 45px; }
+.s03-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 30px;
+  line-height: 1.25;
+  white-space: pre-line;
+  text-align: left;
+}
+.s03-table :is(th, td) {
+  padding: 18px 16px;
+  border-bottom: 2px solid var(--line);
+  vertical-align: middle;
+}
+.s03-table thead th {
+  height: 92px;
+  background: var(--pale);
+  color: var(--ink);
+  font-size: 28px;
+  font-weight: 800;
+}
+.s03-table thead b { display: block; margin-bottom: 2px; color: var(--blue); }
+.s03-table tbody tr { height: 110px; }
+.s03-table tbody th { color: var(--blue); }
+.s03-table td:nth-child(6) { color: var(--blue); font-weight: 760; background: var(--pale); }
+.s03-table :is(th, td):nth-child(7) { color: var(--muted); }
+.s03-body[data-step="1"] [data-reveal="2"],
+.s03-body:not([data-step="3"]) [data-reveal="3"] { visibility: hidden; }
+.s03-note {
+  display: flex;
+  gap: 42px;
+  margin-top: 29px;
+  color: var(--muted);
+  font-size: 28px;
+}

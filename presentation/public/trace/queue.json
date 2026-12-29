@@ -1,0 +1,6 @@
+{"frames":[
+  {"op":"start","A":{"held":1,"waiting":[2,5]},"B":{"held":3,"waiting":[4]}},
+  {"op":"promote","cancelled":1,"A":{"held":2,"waiting":[5]},"B":{"held":3,"waiting":[4]}},
+  {"op":"append","A":{"held":2,"waiting":[5,6,7]},"B":{"held":3,"waiting":[4]}},
+  {"op":"remove","cancelled":6,"A":{"held":2,"waiting":[5,7]},"B":{"held":3,"waiting":[4]}}
+]}

@@ -1,0 +1,37 @@
+/* Hallmark · theme: HCMUTE (by request) · shape: component · genre: editorial · signature: chi phí dọn heap theo thời điểm
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 29/12/2026
+Nội dung: Đối chiếu hai cấu trúc và hai thời điểm xử lý lượt hủy.
+*/
+.s07-body { margin-top: var(--space-xl); }
+.s07-body h2 { font-size: 44px; text-wrap: balance; }
+.s07-conflict { display: grid; grid-template-columns: 880px 880px; padding-top: 32px; }
+.s07-conflict section + section { padding-left: 76px; border-left: 2px solid var(--line); }
+.s07-conflict p { margin-top: var(--space-md); }
+.s07-conflict svg { display: block; width: 800px; margin: 36px 0; }
+.s07-conflict path, .s07-conflict line { fill: none; stroke: var(--line); stroke-width: 4; }
+.s07-conflict text { text-anchor: middle; font: 700 32px var(--font-mono); }
+.s07-pair rect { fill: var(--pale); stroke: var(--line); stroke-width: 2; }
+.s07-pair .s07-target { fill: none; stroke: var(--blue); stroke-width: 5; }
+.s07-pair text { fill: var(--ink); }
+.s07-root rect { fill: var(--blue); }
+.s07-root text { fill: var(--white); }
+.s07-record path { stroke-width: 2; }
+.s07-record text { text-anchor: start; font: 550 32px var(--font-display); fill: var(--muted); }
+.s07-record text:nth-of-type(even) { text-anchor: end; font-weight: 750; fill: var(--ink); }
+.s07-record text:nth-of-type(2), .s07-record tspan { font-family: var(--font-mono); }
+.s07-problem { font-weight: 750; color: var(--blue); }
+.s07-grid { display: grid; grid-template-columns: 360px 580px 580px; gap: 120px; }
+.s07-head { color: var(--muted); font-weight: 700; margin: 44px 0 16px; }
+.s07-row { border-top: 2px solid var(--line); padding: 20px 0 24px; }
+.s07-row h2 { margin-top: 8px; }
+.s07-row p { margin-top: 12px; font-size: 30px; }
+.s07-measure > b { display: block; font-size: 52px; }
+.s07-measure svg { display: block; background: var(--pale); width: 580px; margin-top: 8px; }
+.s07-measure rect { fill: var(--blue); }
+.s07-row-1 .s07-measure rect { fill: var(--muted); }
+.s07-note, .s07-decision { border-top: 2px solid var(--line); padding-top: 28px; }
+.s07-note { color: var(--muted); font-size: 29px; }
+.s07-decision h2 { font-size: 40px; color: var(--blue); }
+.s07-decision p { margin-top: var(--space-sm); }

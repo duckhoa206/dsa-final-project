@@ -1,0 +1,49 @@
+/* Hallmark · theme: HCMUTE (by request) · shape: app screen · genre: editorial · signature: mã rời hàng vào heap
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 29/12/2026
+Nội dung: Khung hình demo và ba cấu trúc trong lõi.
+*/
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V4 · weakest: E, kiểm tra hai nút khi cấp vé */
+.demo { position: absolute; inset: 0; }
+.demo h1 { position: absolute; left: 790px; top: 56px; font-size: 58px; }
+.demo-action {
+  position: absolute; left: 60px; top: 164px; width: 1128px; display: flex; align-items: baseline;
+  font-size: 32px; gap: var(--space-lg);
+}
+.demo-action > b, .demo-action .machine { padding-right: var(--space-lg); border-right: 2px solid var(--line); }
+.demo-action strong { font-weight: 800; }
+.clock-note { margin-left: auto; font-size: 28px; color: var(--faint); }
+.core {
+  position: absolute; right: 0; top: 161px; bottom: 60px; width: 680px; padding: 28px 44px 0;
+  color: var(--ink); background: var(--white);
+}
+.core header {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding-bottom: 20px; border-bottom: 2px solid var(--line);
+}
+.core h2 { font-size: 45px; }
+.core header b { font-size: 32px; color: var(--blue); }
+.demo-chart { width: 592px; overflow: visible; font-size: 28px; fill: var(--ink); }
+.demo-chart .label { font-weight: 850; font-size: 32px; letter-spacing: -.02em; }
+.demo-chart .active .label, .demo-chart .active .note { fill: var(--blue); }
+.demo-chart .note, .demo-chart .alert { font-weight: 650; }
+.demo-chart .quiet { opacity: .72; }
+.demo-chart .unit { fill: var(--muted); }
+.demo-chart .num, .demo-chart tspan:not(.person) { font: 700 28px var(--font-mono); }
+.demo-chart .num { text-anchor: middle; }
+.demo-chart .person { font-family: var(--font-display); }
+.demo-chart .rule, .demo-chart .link, .demo-chart .empty { fill: none; stroke: var(--line); stroke-width: 2px; }
+.demo-chart .link { stroke-width: 3px; }
+.demo-chart .empty { stroke-dasharray: 6 6; fill: var(--white); }
+.demo-chart .cell { fill: var(--pale); }
+.demo-chart .ticket rect { fill: var(--pale); stroke: var(--line); stroke-width: 2px; }
+.demo-chart .picked rect { fill: var(--blue); stroke: var(--blue); }
+.demo-chart .picked text { fill: var(--white); }
+.demo-chart .miss { stroke: var(--red); stroke-width: 3px; fill: var(--white); }
+.demo-chart .alert { fill: var(--red); }
+.demo-chart .ticket.quiet rect { fill: var(--pale); stroke: var(--line); }
+.demo-chart .ticket.quiet text { fill: var(--muted); }
+.demo-chart .pointer { fill: var(--blue); }
+.demo-chart .pointer.error { fill: var(--red); }
+.demo-chart .ticket.active.picked path { color: var(--white); }

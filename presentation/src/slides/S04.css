@@ -1,0 +1,37 @@
+/* Hallmark · theme: HCMUTE (by request) · shape: component · genre: editorial · signature: đường đi của mã qua hàm băm
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 29/12/2026
+Nội dung: Ô băm, chuỗi mã và kết quả tra.
+*/
+.s04-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 32px;
+}
+.s04-body svg { width: 1152px; }
+.s04-body text { fill: var(--ink); font: 700 30px var(--font-mono); text-anchor: middle; }
+.s04-body .s04-label { font: 750 33px var(--font-display); fill: var(--muted); }
+.s04-index { font-family: var(--font-mono); }
+.s04-body .s04-code { font-size: 43px; }
+.s04-line { fill: none; stroke: var(--line); stroke-width: 4; }
+.s04-node, .s04-gate { fill: var(--pale); stroke: var(--line); stroke-width: 2; }
+.s04-slot { fill: var(--pale); }
+.s04-token, .s04-ring, .s04-test { opacity: 0; }
+.s04-ring { fill: none; stroke: var(--blue); stroke-width: 5; }
+.s04-focus, .s04-token rect { fill: var(--blue); }
+.s04-focus + text, .s04-token text { fill: var(--white); }
+.s04-body .s04-test { fill: var(--blue); font-size: 34px; }
+.s04-body aside {
+  width: 548px;
+  min-height: 515px;
+  border-left: 2px solid var(--line);
+  padding: var(--space-md) 0 0 var(--space-xl);
+}
+.s04-body h2 { font-size: 44px; text-wrap: balance; }
+.s04-body p { margin-top: var(--space-md); }
+.s04-body .cost { font-size: 66px; margin-bottom: 0; }
+.s04-result { border-top: 2px solid var(--line); margin-top: 32px; padding-top: 24px; }
+.s04-result strong { color: var(--blue); font-size: 36px; }
+.s04-result .cost { margin-top: 0; }

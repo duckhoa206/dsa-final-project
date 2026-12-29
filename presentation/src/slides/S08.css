@@ -1,0 +1,36 @@
+/*
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 29/12/2026
+Nội dung: Màu và trạng thái của sơ đồ ba tầng.
+*/
+.s08 { margin-top: 24px; }
+
+.s08 svg { display: block; width: 1760px; overflow: visible; }
+.s08 text { font: 500 32px var(--font-display); fill: var(--ink); }
+.s08-slab { opacity: .5; transition: opacity .35s ease; }
+.s08-slab.is-on { opacity: 1; }
+.s08-top { fill: var(--pale); stroke: var(--line); stroke-width: 2; }
+.s08-side { fill: #0a5f99; }
+.s08-edge { fill: var(--blue); }
+.s08-part polygon, .s08-part ellipse { fill: var(--white); stroke: var(--line); stroke-width: 2; transition: fill .3s ease; }
+.s08-part polyline { fill: none; stroke: var(--line); stroke-width: 3; }
+.s08-part.is-active :is(polygon, ellipse) { stroke: var(--blue); }
+.s08-part.is-active .s08-hit { fill: var(--blue); }
+.s08 .s08-button { font-size: 40px; font-weight: 800; text-anchor: middle; fill: var(--blue); }
+.s08-part.is-active .s08-button { fill: var(--white); }
+.s08-trail { fill: none; stroke: var(--blue); stroke-width: 4; stroke-dasharray: 2 12; stroke-linecap: round; }
+.s08-token :is(rect, path) { fill: var(--ink); }
+.s08 .s08-token text { fill: var(--white); font: 700 30px var(--font-mono); text-anchor: middle; }
+.s08-label { transition: opacity .35s ease; }
+.s08-label.is-quiet { opacity: .6; }
+.s08-label polyline { fill: none; stroke: var(--line); stroke-width: 2; }
+.s08 .s08-name { font-size: 46px; font-weight: 900; letter-spacing: -.02em; }
+.s08 .s08-tech { font: 700 32px var(--font-mono); font-variant-ligatures: none; fill: var(--blue); }
+.s08 .s08-link text { fill: var(--muted); font-size: 28px; }
+.s08-work { opacity: .5; transition: opacity .3s ease; }
+.s08-work:is(.is-active, .is-done) { opacity: 1; }
+.s08 .s08-order { font: 700 30px var(--font-mono); fill: var(--blue); }
+.s08 .s08-what { font-weight: 750; }
+.s08-work.is-active text { fill: var(--blue); }
+.s08 .s08-close { font-weight: 750; font-size: 34px; fill: var(--blue); }

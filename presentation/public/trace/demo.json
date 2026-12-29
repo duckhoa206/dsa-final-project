@@ -1,0 +1,15 @@
+{
+"A1":{"count":16,"records":[],"heap":[],"queue":[]},
+"A2":{"count":16,"records":[{"id":1,"bucket":12,"name":"Khách","zone":124,"status":"Đang giữ"}],"heap":[[30,1]],"queue":[]},
+"A3":{"count":16,"records":[{"id":1,"bucket":12,"name":"Khách","zone":124,"status":"Đã xác nhận"}],"heap":[],"queue":[]},
+"A4":{"count":16,"records":[{"id":1,"bucket":12,"name":"Khách","zone":124,"status":"Đã xác nhận"}],"heap":[],"queue":[],"query":{"id":1,"bucket":12,"found":true}},
+"A5":{"count":16,"records":[{"id":1,"bucket":12,"name":"Khách","zone":124,"status":"Đã xác nhận"}],"heap":[],"queue":[],"query":{"id":999999,"bucket":10,"found":false}},
+"B0":{"count":16,"records":[{"id":2,"bucket":7,"name":"An","zone":113,"status":"Đang giữ"},{"id":1,"bucket":12,"name":"Dũng","zone":128,"status":"Đang giữ"}],"heap":[[30,1],[30.45,2]],"queue":[]},
+"Binh":{"count":16,"records":[{"id":2,"bucket":7,"name":"An","zone":113,"status":"Đang giữ"},{"id":1,"bucket":12,"name":"Dũng","zone":128,"status":"Đang giữ"},{"id":3,"bucket":14,"name":"Bình","zone":113,"status":"Đang chờ"}],"heap":[[30,1],[30.45,2]],"queue":[3]},
+"B1":{"count":16,"records":[{"id":4,"bucket":5,"name":"Chi","zone":113,"status":"Đang chờ"},{"id":2,"bucket":7,"name":"An","zone":113,"status":"Đang giữ"},{"id":1,"bucket":12,"name":"Dũng","zone":128,"status":"Đang giữ"},{"id":3,"bucket":14,"name":"Bình","zone":113,"status":"Đang chờ"}],"heap":[[30,1],[30.45,2]],"queue":[3,4]},
+"B2":{"count":16,"records":[{"id":4,"bucket":5,"name":"Chi","zone":113,"status":"Đang chờ"},{"id":2,"bucket":7,"name":"An","zone":113,"status":"Đang giữ"},{"id":1,"bucket":12,"name":"Dũng","zone":128,"status":"Đang giữ"},{"id":3,"bucket":14,"name":"Bình","zone":113,"status":"Đang chờ"}],"heap":[[30,1],[30.45,2]],"queue":[3,4]},
+"B3":{"count":16,"records":[{"id":4,"bucket":5,"name":"Chi","zone":113,"status":"Đang chờ"},{"id":2,"bucket":7,"name":"An","zone":113,"status":"Đã hủy"},{"id":1,"bucket":12,"name":"Dũng","zone":128,"status":"Đang giữ"},{"id":3,"bucket":14,"name":"Bình","zone":113,"status":"Đang giữ"}],"heap":[[30,1],[54,3]],"queue":[4],"query":{"id":2,"bucket":7,"found":true}},
+"B4":{"count":16,"records":[{"id":4,"bucket":5,"name":"Chi","zone":113,"status":"Đang chờ"},{"id":2,"bucket":7,"name":"An","zone":113,"status":"Đã hủy"},{"id":1,"bucket":12,"name":"Dũng","zone":128,"status":"Hết hạn"},{"id":3,"bucket":14,"name":"Bình","zone":113,"status":"Đang giữ"}],"heap":[[54,3]],"queue":[4]},
+"B5":{"count":16,"records":[{"id":4,"bucket":5,"name":"Chi","zone":113,"status":"Đang giữ"},{"id":2,"bucket":7,"name":"An","zone":113,"status":"Đã hủy"},{"id":1,"bucket":12,"name":"Dũng","zone":128,"status":"Hết hạn"},{"id":3,"bucket":14,"name":"Bình","zone":113,"status":"Hết hạn"}],"heap":[[84,4]],"queue":[]},
+"B6":{"count":16,"records":[{"id":4,"bucket":5,"name":"Chi","zone":113,"status":"Đang giữ"},{"id":2,"bucket":7,"name":"An","zone":113,"status":"Đã hủy"},{"id":1,"bucket":12,"name":"Dũng","zone":128,"status":"Hết hạn"},{"id":3,"bucket":14,"name":"Bình","zone":113,"status":"Hết hạn"}],"heap":[[84,4]],"queue":[],"query":{"id":2,"bucket":7,"found":true}}
+}

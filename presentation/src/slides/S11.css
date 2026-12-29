@@ -1,0 +1,53 @@
+/*
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 29/12/2026
+Nội dung: Hai biểu đồ thang log với cùng trục và dải kết quả kiểm thử.
+*/
+.s11-body { margin-top: 20px; }
+.s11-method {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--line);
+  padding-bottom: 14px;
+  color: var(--muted);
+  font-size: 28px;
+}
+.s11-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 64px;
+  margin-top: 22px;
+}
+.s11-chart { position: relative; }
+.s11-chart + .s11-chart::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -33px;
+  border-left: 2px solid var(--line);
+}
+.s11-chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+.s11-chart h2 { font-size: 36px; }
+.s11-chart h2 b { color: var(--blue); margin-right: 6px; }
+.s11-chart-head p { font-size: 28px; color: var(--muted); }
+.s11-chart svg { display: block; width: 100%; margin-top: 17px; overflow: visible; }
+.s11-chart svg text { fill: var(--ink); font-size: 28px; }
+.s11-chart .s11-number { font-family: var(--font-mono); font-weight: 700; }
+.s11-chart .s11-tick { fill: var(--muted); font: 700 28px var(--font-mono); }
+.s11-chart .s11-sample { font-weight: 760; }
+.s11-chart .s11-ratio { fill: var(--blue); font-weight: 750; }
+.s11-gridline { stroke: var(--line); fill: none; }
+.s11-indexed { fill: var(--blue); }
+.s11-scan { fill: var(--line); }
+.s11-tests {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 64px;
+  border-top: 2px solid var(--line);
+  margin-top: 24px;
+  padding-top: 18px;
+}
+.s11-check { display: flex; gap: 26px; align-items: center; }
+.s11-check > b { color: var(--blue); font-size: 57px; }
+.s11-check p { font-size: 31px; font-weight: 750; }
+.s11-check span { color: var(--muted); font-size: 28px; font-weight: 500; }
