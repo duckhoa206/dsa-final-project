@@ -1,11 +1,11 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 28/12/2026
+// Lần truy cập cuối: 29/12/2026
 // Nội dung: Khung ứng dụng và điều hướng giữa các trang
 
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { ArrowLeft, CalendarDays, ChevronLeft, Menu, Settings, Ticket } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, Menu, Settings, Ticket } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
@@ -58,7 +58,7 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
   const page = route.page
   const detailSection = route.section
   const pageHeading = useRef<HTMLHeadingElement>(null)
-  const [scheduleQuery, setScheduleQuery] = useState('')
+  const [scheduleQuery, setScheduleQuery] = useState(() => new URLSearchParams(window.location.search).get('tim') ?? '')
   const [menuOpen, setMenuOpen] = useState(false)
   const sidebar = useRef<HTMLElement>(null)
   const [collapsed, setCollapsed] = useState(() => window.innerWidth < 1280)
@@ -68,6 +68,8 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
+    // Thanh trình duyệt trên điện thoại theo màu nền trang.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#12181f' : '#f3f5f7')
     try {
       window.localStorage.setItem(themeKey, theme)
     } catch {
@@ -102,7 +104,6 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
     : catalog?.statistics
   const offers = mock ? seatOffers : catalog?.stadium.offers ?? []
   const geometry = mock ? mockGeometry : catalog?.stadium.geometry
-  const pitchPhoto = catalog?.stadium.pitch_photo
   // Bản demo chỉ bán vé trận chung kết nên trang Đặt vé mở thẳng trận này.
   const chosenMatch = fixtures.find(match => match.number === finalMatchNumber)
 
@@ -148,9 +149,10 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
         '--backdrop-start-color': gradient.enabled ? gradient.startColor : 'var(--backdrop-base)',
         '--backdrop-end-color': gradient.enabled ? gradient.endColor : 'var(--backdrop-base)',
       } as CSSProperties}>
+      <a className="skip-link" href="#noi-dung">Bỏ qua đến nội dung</a>
       <BackgroundGradientAnimation settings={backgroundSettings} dark={theme === 'dark'} />
       <aside ref={sidebar} className="desktop-nav">
-        <div className="brand"><Ticket aria-hidden="true" /><span className="wordmark">Vé <em>World Cup</em></span></div>
+        <div className="brand"><Ticket aria-hidden="true" /><span className="wordmark">Vé World Cup</span></div>
         <SidebarNavigation active={page} collapsed={collapsed} onSelect={navigate} />
         <div className="sidebar-footer">
           <Button className="settings-link sidebar-dock-item" variant="ghost" aria-label="Cài đặt" aria-current={page === 'settings' ? 'page' : undefined}
@@ -168,7 +170,7 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
           <ChevronLeft aria-hidden="true" />
         </Button>
       </aside>
-      <main>
+      <main id="noi-dung" tabIndex={-1}>
         <header className="toolbar">
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
@@ -186,10 +188,8 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
                 onClick={() => navigate('settings')}><Settings aria-hidden="true" /> Cài đặt</Button>
             </SheetContent>
           </Sheet>
-          <p className="toolbar-title">
-            <span className="toolbar-greeting">Chào <strong>Khoa</strong></span>
-            <span className="toolbar-page" aria-hidden="true">{page === 'settings' ? 'Cài đặt' : pages.find(item => item.id === page)?.label}</span>
-          </p>
+          <h1 ref={pageHeading} className="toolbar-page" tabIndex={-1}>{page === 'settings' ? 'Hồ sơ & Cài đặt' : pages.find(item => item.id === page)?.label}</h1>
+          {mock && <Badge variant="outline">Dữ liệu mẫu</Badge>}
           <ToolbarActions dark={theme === 'dark'} notices={notices} onSettings={() => {
             navigate('settings')
             if (page === 'settings') pageHeading.current?.focus({ preventScroll: true })
@@ -212,35 +212,25 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
             <Button variant="outline" onClick={() => openTicket(hold.hold_id)}>Xem vé</Button>
           </div>
         ))}
-        {(page !== 'schedule' || !statistics) && <header className="page-heading">
-          <h1 ref={pageHeading} tabIndex={-1}>{page === 'settings' ? 'Hồ sơ & Cài đặt' : pages.find(item => item.id === page)?.label}</h1>
-          {mock && <Badge variant="outline">Dữ liệu mẫu</Badge>}
-          {!mock && page === 'booking' && chosenMatch && <Badge variant="outline">Mô phỏng</Badge>}
-          {page === 'booking' && chosenMatch && (
-            <Button variant="ghost" className="change-match" onClick={() => booking.chooseBookingStep(0)}>
-              <CalendarDays aria-hidden="true" /> Lịch thi đấu
-            </Button>
-          )}
-          {(page === 'standings' || page === 'tournament-statistics') && (
-            <Button variant="ghost" className="change-match" onClick={() => navigate('schedule')}>
-              <ArrowLeft aria-hidden="true" /> Lịch thi đấu
-            </Button>
-          )}
-        </header>}
+        {(page === 'standings' || page === 'tournament-statistics') && (
+          <Button variant="ghost" className="back-link" onClick={() => navigate('schedule')}>
+            <ArrowLeft aria-hidden="true" /> Lịch thi đấu
+          </Button>
+        )}
         {page === 'overview' && <OverviewPage tickets={tickets} match={chosenMatch} offers={offers}
-          myTickets={myTickets} onBook={() => navigate('booking')} onShowSection={showSection}
+          inventory={inventory} myTickets={myTickets} onBook={() => navigate('booking')} onShowSection={showSection}
           onLookup={openTicket} />}
         {page === 'booking' && !chosenMatch && (catalogError ? <div className="retry">
           <ErrorNotice message={catalogError} />
           <Button variant="outline" onClick={() => setCatalogAttempt(attempt => attempt + 1)}>Thử lại</Button>
         </div> : <p role="status">Đang tải trận đấu…</p>)}
         {page === 'booking' && chosenMatch && <BookingPage tickets={tickets} mock={mock} booking={booking}
-          chosenMatch={chosenMatch} offers={offers} geometry={geometry} pitchPhoto={pitchPhoto}
+          chosenMatch={chosenMatch} offers={offers} geometry={geometry}
           inventory={inventory} inventoryError={inventoryError} loading={loading} refreshInventory={refreshInventory}
-          navigate={navigate} showHold={lookup.showHold} waiting={waiting} openTicket={openTicket} />}
+          showHold={lookup.showHold} waiting={waiting} openTicket={openTicket} />}
         {page === 'schedule' && (
           <>
-            {statistics && <TournamentSchedule fixtures={fixtures} statistics={statistics} mock={mock}
+            {statistics && <TournamentSchedule fixtures={fixtures} statistics={statistics}
               query={scheduleQuery} onQueryChange={setScheduleQuery} onSelectMatch={chooseMatch} onOpenDetails={navigate} />}
             {!statistics && !catalogError && <p role="status">Đang tải lịch thi đấu…</p>}
             {catalogError && <div className="retry">
@@ -260,9 +250,9 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
         {page === 'team-statistics' && <FifaStatistics key={`team-${detailSection ?? ''}`} kind="team" initialGroup={detailSection} />}
         {page === 'player-statistics' && <FifaStatistics key={`player-${detailSection ?? ''}`} kind="player" initialGroup={detailSection} />}
         {page === 'lookup' && <LookupPage tickets={tickets} mock={mock} lookup={lookup} offers={offers}
-          geometry={geometry} pitchPhoto={pitchPhoto} inventory={inventory}
+          geometry={geometry} inventory={inventory}
           myTickets={myTickets} openTicket={openTicket} />}
-        {page === 'help' && <HelpPage tickets={tickets} />}
+        {page === 'help' && <HelpPage tickets={tickets} onBook={() => navigate('booking')} />}
         {page === 'settings' && <SettingsPage theme={theme} onThemeChange={setTheme}
           background={backgroundSettings} onBackgroundChange={setBackgroundSettings} />}
       </main>

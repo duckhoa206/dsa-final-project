@@ -6,7 +6,7 @@ Khoa lưu ảnh sự kiện và mô hình sân `.glb` tại đây khi có file. 
 
 ## Sơ đồ MetLife tương tác
 
-`stadium-map.svg` là bản vector MetLife có sẵn từ Figma. Chạy `python3 scripts/extract-stadium-map.py` từ thư mục frontend để tạo lại dữ liệu đường viền 146 phân khu trong `stadium-sections.json` và phần sân trong `stadium-field.svg`.
+`stadium-map.svg` là bản vector MetLife có sẵn từ Figma. Chạy `python3 scripts/extract-stadium-map.py` từ thư mục frontend để tạo lại dữ liệu đường viền 146 phân khu trong `stadium-sections.json` và phần sân trong `stadium-field.svg`. Sân trong file này vẽ theo bóng bầu dục Mỹ nên web không dùng, mà tự vẽ sân bóng đá trong `StadiumSeatMap.tsx`.
 
 Hàng ghế là hình học minh họa được vẽ trên các phân khu. Khu A của backend dùng vị trí 302, khu B dùng vị trí 303. Số vé lấy từ API hoặc fixture. Ở chế độ **Dữ liệu mẫu**, cả 15 dòng được cấp một vé riêng, kể cả nhiều hàng trong cùng phân khu. Mã hàng và ghế trên sơ đồ chỉ để minh họa vì hợp đồng giữ vé nhận mã khu, chưa nhận mã ghế.
 

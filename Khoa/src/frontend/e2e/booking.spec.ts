@@ -86,6 +86,8 @@ test('về danh sách trước khi xác nhận trả ghế về sức chứa', a
   await page.getByRole('button', { name: 'Tiếp tục' }).click()
   await expect(page.getByRole('timer')).toBeVisible()
   await page.getByRole('button', { name: 'Hủy lượt giữ', exact: true }).click()
+  expect((await (await page.request.get(`/api/holds/${code}`)).json()).value.status).toBe('HELD')
+  await page.getByRole('button', { name: 'Bấm lần nữa để hủy' }).click()
   await expect(page.locator('.u444 [aria-current="step"]')).toHaveText('2Chọn vé')
   await expect(page.getByRole('heading', { name: 'Danh sách vé' })).toBeVisible()
   await expect.poll(async () => (await (await page.request.get(`/api/holds/${code}`)).json()).value.status).toBe('CANCELLED')
@@ -252,7 +254,7 @@ test('thời gian giữ ghế trong Tra mã vé giảm từng giây', async ({ p
   })).json()
   expect(receipt.ok).toBe(true)
   await page.goto('/')
-  await page.getByRole('button', { name: 'Tra mã giữ vé', exact: true }).click()
+  await page.getByRole('button', { name: 'Tra mã vé', exact: true }).click()
   await page.getByLabel('Mã giữ vé', { exact: true }).fill(String(receipt.value.hold_id))
   await page.getByRole('button', { name: 'Tra mã', exact: true }).last().click()
   const clock = page.getByRole('timer')
@@ -313,7 +315,7 @@ test('mỗi trang có địa chỉ riêng, tải lại và nút lùi giữ đún
   await page.goto('/dat-ve')
   await expect(page.getByRole('heading', { name: 'Danh sách vé' })).toBeVisible()
   expect((await (await page.request.get('/api/sections')).json()).value.sections).toEqual(before)
-  await page.getByRole('button', { name: 'Tra mã giữ vé', exact: true }).click()
+  await page.getByRole('button', { name: 'Tra mã vé', exact: true }).click()
   await expect(page).toHaveURL(/\/tra-ve$/)
   await page.goBack()
   await expect(page).toHaveURL(/\/dat-ve$/)
@@ -426,6 +428,7 @@ test('mobile hiện tên trang, bớt nhãn sơ đồ và tra lại vé đã gi�
   await expect(page.locator('.hold-details')).toContainText(`Mã giữ vé ${code}`)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   await page.getByRole('button', { name: 'Hủy lượt giữ' }).click()
+  await page.getByRole('button', { name: 'Bấm lần nữa để hủy' }).click()
 })
 
 test('chỉ người có mã bí mật mới hủy được lượt', async ({ page, browser }) => {
@@ -446,13 +449,14 @@ test('chỉ người có mã bí mật mới hủy được lượt', async ({ p
   const other = await browser.newPage()
   try {
     await other.goto('/')
-    await other.getByRole('button', { name: 'Tra mã giữ vé', exact: true }).click()
+    await other.getByRole('button', { name: 'Tra mã vé', exact: true }).click()
     await other.getByLabel('Mã giữ vé', { exact: true }).fill(code)
     await other.getByRole('button', { name: 'Tra mã', exact: true }).last().click()
     const cancel = other.getByRole('button', { name: 'Hủy lượt giữ' })
     await expect(cancel).toBeDisabled()
     await other.getByLabel('Mã bí mật').fill(token)
     await cancel.click()
+    await other.getByRole('button', { name: 'Bấm lần nữa để hủy' }).click()
     await expect(other.getByText('Đã hủy', { exact: true })).toBeVisible()
   } finally {
     await other.close()
@@ -472,7 +476,22 @@ test('backend cũ thiếu đồng hồ hiện thông báo rõ và giữ nút h�
   await page.getByRole('button', { name: 'Tiếp tục' }).click()
   await expect(page.getByRole('button', { name: 'Xác nhận vé' })).toBeDisabled()
   await page.getByRole('button', { name: 'Hủy lượt giữ', exact: true }).click()
+  await page.getByRole('button', { name: 'Bấm lần nữa để hủy' }).click()
   await expect(page.getByRole('heading', { name: 'Danh sách vé' })).toBeVisible()
+})
+
+test('tải lại vẫn giữ bộ lọc lịch thi đấu và tab thống kê', async ({ page }) => {
+  await page.goto('/lich-thi-dau')
+  await page.getByLabel('Sắp xếp theo ngày').selectOption('newest')
+  await page.getByLabel('Tìm đội tuyển hoặc sân').fill('Argentina')
+  await page.reload()
+  await expect(page.getByLabel('Sắp xếp theo ngày')).toHaveValue('newest')
+  await expect(page.getByLabel('Tìm đội tuyển hoặc sân')).toHaveValue('Argentina')
+
+  await page.goto('/thong-ke/giai-dau')
+  await page.getByRole('button', { name: 'Kiến tạo', exact: true }).click()
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Kiến tạo', exact: true })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('hướng dẫn đặt vé theo đúng luồng thay vì liệt kê ghế', async ({ page }) => {

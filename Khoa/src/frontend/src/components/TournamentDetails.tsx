@@ -1,6 +1,6 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 16/12/2026
+// Lần truy cập cuối: 29/12/2026
 // Nội dung: Bảng xếp hạng và thống kê tổng quan World Cup
 
 import { ArrowRight, ExternalLink } from 'lucide-react'
@@ -8,6 +8,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import type { TournamentStats } from '@/data/world-cup'
 import { TournamentScale, TournamentStandingsTable, TournamentStatistics, useTeamFlags } from './TournamentSchedule'
+import { replaceQuery } from '@/lib/routes'
 import './TournamentDetails.css'
 
 const fifaStatsUrl = 'https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/statistics'
@@ -55,7 +56,7 @@ export function TournamentDetails({ page, statistics, initialMetric, onOpenDetai
         <>
           <TournamentScale totals={statistics.totals} source={statistics.totalsSource} />
           <TournamentStatistics leaderboards={statistics.leaderboards} flags={flags}
-            initialMetric={initialMetric} onMetricChange={setMetric} />
+            initialMetric={initialMetric} onMetricChange={id => { setMetric(id); replaceQuery({ muc: id }) }} />
         </>
       )}
     </section>

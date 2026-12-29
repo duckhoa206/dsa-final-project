@@ -1,7 +1,7 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 17/12/2026
+Lần truy cập cuối: 28/12/2026
 Nội dung: Bố cục điều khiển hai lớp nền
 */
 
@@ -11,12 +11,12 @@ Nội dung: Bố cục điều khiển hai lớp nền
   gap: 4px;
   padding: 4px;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--r-box);
   background: var(--color-muted);
 }
 .background-settings-tabs button {
   min-height: 38px;
-  border-radius: 8px;
+  border-radius: var(--r-control);
   font-weight: 600;
 }
 .background-settings-tabs button[data-state='active'] {
@@ -24,7 +24,7 @@ Nội dung: Bố cục điều khiển hai lớp nền
   color: var(--brand-accent);
 }
 .background-settings-panel:not([hidden]) { display: grid; gap: 10px; padding-block: 12px 4px; }
-.background-settings-panel { min-width: 0; font-size: 13px; }
+.background-settings-panel { min-width: 0; font-size: var(--fs-s); }
 .background-settings-note { color: var(--color-muted-foreground); }
 .background-panel-actions {
   display: flex;
@@ -49,7 +49,7 @@ Nội dung: Bố cục điều khiển hai lớp nền
   height: 21px;
   padding: 2px;
   border: 1px solid var(--color-input);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--color-muted);
   cursor: pointer;
   flex: none;
@@ -78,7 +78,7 @@ Nội dung: Bố cục điều khiển hai lớp nền
   padding: 8px;
   gap: 4px;
   background: var(--color-muted);
-  border-radius: 9px;
+  border-radius: var(--r-control);
 }
 .background-range output { color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .background-range input { grid-column: 1 / -1; width: 100%; min-height: 24px; }
@@ -89,7 +89,7 @@ Nội dung: Bố cục điều khiển hai lớp nền
   height: 32px;
   padding: 2px;
   border: 1px solid var(--color-border);
-  border-radius: 6px;
+  border-radius: var(--r-control);
   background: var(--color-background);
   cursor: pointer;
 }
@@ -101,6 +101,6 @@ Nội dung: Bố cục điều khiển hai lớp nền
   max-width: 58%;
   padding: 6px;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--r-control);
   background: var(--color-background);
 }

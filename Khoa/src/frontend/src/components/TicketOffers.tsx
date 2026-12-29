@@ -9,7 +9,6 @@ import { ArrowDownUp, ChevronLeft } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardHeader, CardTitle } from '@/components/ui/card'
-import stadiumPhoto from '@/assets/stadium-header.webp'
 import { formatOfferPrice, zoneOf } from '@/data/demo-seats'
 import type { SeatOffer } from '@/data/demo-seats'
 import type { Inventory } from '../api/tickets'
@@ -20,6 +19,8 @@ type OfferProps = {
   active: SeatOffer | null
   holding: boolean
   held?: boolean
+  // Đã có lượt giữ thì tấm vé thay cho phần tóm tắt ghế.
+  hasTicket?: boolean
   onPreview: (stadiumSection: string | null) => void
   onOpen: (offer: SeatOffer) => void
   onBack: () => void
@@ -40,7 +41,7 @@ function offerStatus(offer: SeatOffer, inventory: Inventory | null) {
   return section.available > 0 ? 'Còn 1 vé' : 'Hết vé'
 }
 
-export function TicketOffers({ inventory, seatOffers, active, holding, held, onPreview, onOpen, onBack, children }: OfferProps) {
+export function TicketOffers({ inventory, seatOffers, active, holding, held, hasTicket, onPreview, onOpen, onBack, children }: OfferProps) {
   const [lowestFirst, setLowestFirst] = useState(true)
   const [onlyOpen, setOnlyOpen] = useState(false)
   const list = useRef<HTMLUListElement>(null)
@@ -74,28 +75,30 @@ export function TicketOffers({ inventory, seatOffers, active, holding, held, onP
             </Button>
             <CardTitle><h2 ref={detailHeading} id="ticket-offers-heading" tabIndex={-1}>Chi tiết vé</h2></CardTitle>
           </CardHeader>
-          <div className="offer-detail">
-            <figure className="offer-photo">
-              <img src={stadiumPhoto} alt="" />
-              <figcaption>Ảnh minh họa sân vận động</figcaption>
-            </figure>
-            <dl className="offer-seat">
-              <div><dt>Phân khu</dt><dd>{active.stadiumSection}</dd></div>
-              {activeZone ? <div><dt>Loại vé</dt><dd>Theo khu</dd></div> : <>
-                <div><dt>Hàng</dt><dd>{active.row}</dd></div>
-                {active.number != null && <div><dt>Ghế demo</dt><dd>{active.number}</dd></div>}
-              </>}
-            </dl>
-            <div className="offer-detail-meta">
-              <strong>Vé tiêu chuẩn</strong>
-              <Badge variant="outline">{held ? (activeZone ? 'Bạn đang giữ vé' : 'Bạn đang giữ ghế') : offerStatus(active, inventory)}</Badge>
-            </div>
-            {available(active, inventory) && (
-              <p className="offer-selection-hint">Bấm lại ghế trên sơ đồ để bỏ chọn.</p>
+          {(!hasTicket || held) && <div className="offer-detail">
+            {hasTicket ? (
+              held && <p className="offer-held">{activeZone ? 'Bạn đang giữ vé' : 'Bạn đang giữ ghế'}</p>
+            ) : (
+              <>
+                <dl className="offer-seat">
+                  <div><dt>Phân khu</dt><dd>{active.stadiumSection}</dd></div>
+                  {activeZone ? <div><dt>Loại vé</dt><dd>Theo khu</dd></div> : <>
+                    <div><dt>Hàng</dt><dd>{active.row}</dd></div>
+                    {active.number != null && <div><dt>Ghế</dt><dd>{active.number}</dd></div>}
+                  </>}
+                </dl>
+                <div className="offer-detail-meta">
+                  <strong>Vé tiêu chuẩn</strong>
+                  <Badge variant="outline">{offerStatus(active, inventory)}</Badge>
+                </div>
+                {available(active, inventory) && (
+                  <p className="offer-selection-hint">Bấm lại ghế trên sơ đồ để bỏ chọn.</p>
+                )}
+              </>
             )}
-          </div>
+          </div>}
           <div className="offer-footer">
-            <div className="offer-total"><span>Tạm tính · 1 vé demo</span><strong>{formatOfferPrice(active.priceCents)}</strong></div>
+            {!hasTicket && <div className="offer-total"><span>Tạm tính, 1 vé</span><strong>{formatOfferPrice(active.priceCents)}</strong></div>}
             {children}
           </div>
         </>

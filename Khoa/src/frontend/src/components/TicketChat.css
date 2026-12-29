@@ -1,6 +1,6 @@
 /* Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 20/12/2026
+Lần truy cập cuối: 28/12/2026
 Nội dung: Kiểu hiển thị bong bóng trợ lý vé */
 .u215 {
   --ux-surface: var(--color-card);
@@ -9,7 +9,6 @@ Nội dung: Kiểu hiển thị bong bóng trợ lý vé */
   --ux-ink-3: var(--color-muted-foreground);
   --ux-line: var(--color-border);
   --ux-accent: var(--color-primary);
-  --ux-grad: color-mix(in srgb, var(--color-primary) 20%, var(--color-card));
   position: fixed;
   bottom: max(16px, env(safe-area-inset-bottom));
   right: max(16px, env(safe-area-inset-right));
@@ -18,23 +17,18 @@ Nội dung: Kiểu hiển thị bong bóng trợ lý vé */
   color: var(--ux-ink);
   z-index: 32;
 }
-.u215 .u215-ln{position:absolute;right:0;bottom:0;z-index:3;width:54px;height:54px;border:0;border-radius:50%;background:var(--ux-accent);color:var(--color-primary-foreground);display:grid;place-items:center;cursor:pointer;box-shadow:0 14px 28px -10px var(--ux-accent);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.u215 .u215-ln{position:absolute;right:0;bottom:0;z-index:3;width:54px;height:54px;border:0;border-radius:50%;background:var(--ux-accent);color:var(--color-primary-foreground);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow-float);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .u215 .u215-ln svg{position:absolute;width:24px;height:24px;transition:transform .35s cubic-bezier(.3,1.5,.5,1),opacity .2s}
 .u215 .u215-ln .x{transform:rotate(-90deg) scale(.5);opacity:0}
 .u215.is-open .u215-ln .c{transform:rotate(90deg) scale(.5);opacity:0}
 .u215.is-open .u215-ln .x{transform:none;opacity:1}
 .u215 .u215-ln:active{transform:scale(.92)}
-.u215 .u215-wg{position:absolute;right:0;bottom:66px;width:min(410px,calc(100vw - 32px));height:min(530px,calc(100dvh - 100px));z-index:2;display:flex;flex-direction:column;border-radius:22px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line),0 30px 50px -20px rgba(0,0,0,.4);overflow:hidden;transform-origin:calc(100% - 27px) calc(100% + 39px);transform:scale(.1);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.3,1.15,.4,1),opacity .25s}
+.u215 .u215-wg{position:absolute;right:0;bottom:66px;width:min(410px,calc(100vw - 32px));height:min(530px,calc(100dvh - 100px));z-index:2;display:flex;flex-direction:column;border-radius:var(--r-box);background:var(--ux-surface);border:1px solid var(--ux-line);box-shadow:var(--shadow-float);overflow:hidden;transform-origin:calc(100% - 27px) calc(100% + 39px);transform:scale(.1);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.3,1.15,.4,1),opacity .25s}
 .u215.is-open .u215-wg{transform:none;opacity:1;pointer-events:auto}
-.u215 .u215-wh{padding:16px 16px 14px;background:var(--ux-grad);color:var(--ux-ink)}
-.u215 .u215-wh b{display:block;font-size:15px;font-weight:900}
-.u215 .u215-wh small{display:flex;align-items:center;gap:5px;margin-top:2px;font-size:10px;font-weight:700;opacity:.9}
-.u215 .u215-wh small::before{content:"";width:6px;height:6px;border-radius:50%;background:#4ADE80}
-.u215 .u215-ar{display:flex;align-items:center;gap:8px;margin-top:6px;padding:7px;border-radius:10px;background:var(--ux-surface);box-shadow:inset 0 0 0 1px var(--ux-line)}
-.u215 .u215-ar i{flex:none;width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#A5B4FC,#F0ABFC)}
-.u215 .u215-ar b{display:block;font-size:10.5px;font-weight:850}
-.u215 .u215-ar small{display:block;font-size:9px;font-weight:700;color:var(--ux-ink-3)}
-.u215 .u215-qk:disabled{opacity:.35;cursor:default}
+.u215 .u215-wh{padding:16px 16px 14px;background:var(--ux-surface);color:var(--ux-ink)}
+.u215 .u215-wh b{display:block;font-size:var(--fs-m);font-weight:700}
+.u215 .u215-wh small{display:flex;align-items:center;gap:5px;margin-top:2px;font-size:var(--fs-s);font-weight:700;opacity:.9}
+.u215 .u215-ar{display:flex;align-items:center;gap:8px;margin-top:6px;padding:7px;border-radius:var(--r-control);background:var(--ux-surface);box-shadow:inset 0 0 0 1px var(--ux-line)}
 .u215 button:focus-visible{outline:2px solid var(--ux-accent);outline-offset:2px}
 .u215 .u215-ar { width:100%; text-align:left }
 @media (prefers-reduced-motion: reduce) {
@@ -51,6 +45,6 @@ Nội dung: Kiểu hiển thị bong bóng trợ lý vé */
   transform-origin:27px 0;
 }
 .u215 .u215-options { padding:0; list-style:none; display:grid; gap:6px }
-.u215 .u215-options li { padding:.4rem; border:1px solid var(--ux-line); border-radius:8px }
+.u215 .u215-options li { padding:.4rem; border:1px solid var(--ux-line); border-radius:var(--r-control)}
 .u215 .u215-options span,.u215 .u215-options small { display:block }
 .u215 .u215-options small { color:var(--ux-ink-3) }

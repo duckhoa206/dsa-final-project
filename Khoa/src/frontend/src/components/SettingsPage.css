@@ -1,16 +1,14 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 17/12/2026
+Lần truy cập cuối: 28/12/2026
 Nội dung: Bố cục trang hồ sơ và cài đặt
 */
 
-.settings-page { display: grid; gap: 20px; container-type: inline-size; }
-.settings-columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: 16px; }
-.settings-column { display: grid; gap: 16px; }
-.settings-surface, .settings-page .background-settings-card {
+.settings-page { display: grid; gap: 20px; max-width: 640px; }
+.settings-surface {
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--r-box);
   background: var(--panel);
 }
 .settings-profile {
@@ -20,10 +18,15 @@ Nội dung: Bố cục trang hồ sơ và cài đặt
   padding: 16px;
 }
 .settings-profile .account-avatar { width: 48px; height: 48px; }
-.settings-profile h2 { font-size: 18px; font-weight: 650; }
-.settings-profile p { color: var(--color-muted-foreground); font-size: 14px; overflow-wrap: anywhere; }
-.settings-columns h2 { margin: 0 0 8px 4px; font-size: 14px; font-weight: 650; }
-.settings-appearance, .settings-page .background-settings-card { padding: 14px; }
+.settings-profile h2 { font-size: var(--fs-l); font-weight: 600; }
+.settings-profile p { color: var(--color-muted-foreground); font-size: var(--fs-m); overflow-wrap: anywhere; }
+.settings-page > section > h2 { margin-bottom: 8px; font-size: var(--fs-m); }
+.settings-appearance { padding: 14px; }
+.settings-advanced { padding: 0 14px; }
+.settings-advanced summary { min-height: 48px; padding-block: 13px; cursor: pointer; font-weight: 600; }
+.settings-advanced[open] { padding-bottom: 14px; }
+/* Tiêu đề của bảng điều khiển đã có ở dòng Nâng cao. */
+.settings-advanced .background-settings > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .settings-themes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .settings-themes label {
   display: flex;
@@ -32,14 +35,11 @@ Nội dung: Bố cục trang hồ sơ và cài đặt
   min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--r-box);
   cursor: pointer;
 }
 .settings-themes label:has([aria-checked='true']) { border-color: var(--selected-border); background: var(--color-accent); }
-.settings-info { font-size: 14px; }
+.settings-info { font-size: var(--fs-m); }
 .settings-info div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; }
 .settings-info div + div { border-top: 1px solid var(--color-border); }
 .settings-info dd { color: var(--color-muted-foreground); text-align: right; }
-@container (max-width: 680px) {
-  .settings-columns { grid-template-columns: minmax(0, 1fr); }
-}

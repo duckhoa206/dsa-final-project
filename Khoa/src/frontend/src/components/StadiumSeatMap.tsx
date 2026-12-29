@@ -7,8 +7,7 @@ import { memo, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { Minus, Plus, Scan } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import field from '@/assets/stadium-field.svg'
-import type { PitchPhoto, StadiumGeometry } from '@/api/catalog'
+import type { StadiumGeometry } from '@/api/catalog'
 import { zoneOf } from '@/data/demo-seats'
 import type { SeatOffer } from '@/data/demo-seats'
 import type { Inventory } from '../api/tickets'
@@ -29,7 +28,6 @@ type MapProps = {
   focusedOffer: SeatOffer | null
   allowWaitlist: boolean
   heldSection?: string
-  pitchPhoto?: PitchPhoto | null
 }
 
 const fit: Camera = { x: 0, y: 0, zoom: 1 }
@@ -67,20 +65,31 @@ function getAvailability(inventory: Inventory | null, seat?: SeatOffer) {
   return seat ? (inventory?.sections.find(entry => entry.section_id === seat.sectionId)?.available ?? 0) : 0
 }
 
-function PitchArt({ geometry, photo }: { geometry: StadiumGeometry; photo?: PitchPhoto | null }) {
-  return photo
-    ? <image href={photo.url} x={geometry.width * .35} y={geometry.height * .387} width={geometry.width * .30}
-        height={geometry.height * .226} preserveAspectRatio="xMidYMid meet" pointerEvents="none" />
-    : <image href={field} width={geometry.width} height={geometry.height} pointerEvents="none" />
-}
-
-function PitchCredit({ photo }: { photo: PitchPhoto }) {
-  return <p className="seat-map-note">Ảnh minh họa mặt sân: <a href={photo.source}>{photo.author}</a> · <a href={photo.license_url}>Giấy phép</a></p>
+// Sân bóng đá 105 × 68 đặt giữa lòng chảo, vẽ theo tỉ lệ thật.
+function Pitch({ geometry }: { geometry: StadiumGeometry }) {
+  const unit = 1.1
+  const length = 105 * unit
+  const breadth = 68 * unit
+  return (
+    <g className="pitch" pointerEvents="none"
+      transform={`translate(${(geometry.width - length) / 2} ${(geometry.height - breadth) / 2}) scale(${unit})`}>
+      <rect className="pitch-apron" x="-4" y="-4" width="113" height="76" rx="3" />
+      <rect className="pitch-grass" width="105" height="68" />
+      {[1, 3, 5, 7].map(index => <rect key={index} className="pitch-stripe" x={index * 105 / 9} width={105 / 9} height="68" />)}
+      <g className="pitch-lines">
+        <path d="M1 1H104V67H1Z M52.5 1V67" />
+        <circle cx="52.5" cy="34" r="9.15" />
+        <path d="M1 13.85H17.5V54.15H1 M104 13.85H87.5V54.15H104" />
+        <path d="M1 24.85H6.5V43.15H1 M104 24.85H98.5V43.15H104" />
+        <path d="M17.5 26.7A9.15 9.15 0 0 1 17.5 41.3 M87.5 26.7A9.15 9.15 0 0 0 87.5 41.3" />
+      </g>
+    </g>
+  )
 }
 
 const StadiumDrawing = memo(function StadiumDrawing({
-  geometry, detail, inventory, selectedSection, inspected, previewSection, seatsBySection, location, heldSection, pitchPhoto,
-}: { geometry: StadiumGeometry; detail: boolean; inventory: Inventory | null; selectedSection: string; inspected: string | null; previewSection: string | null; seatsBySection: SeatsBySection; location?: string; heldSection?: string; pitchPhoto?: PitchPhoto | null }) {
+  geometry, detail, inventory, selectedSection, inspected, previewSection, seatsBySection, location, heldSection,
+}: { geometry: StadiumGeometry; detail: boolean; inventory: Inventory | null; selectedSection: string; inspected: string | null; previewSection: string | null; seatsBySection: SeatsBySection; location?: string; heldSection?: string }) {
   const { width, height, sections } = geometry
   const id = useId()
   const patternId = (section: MapSection) => `${id}-${section.number}`
@@ -98,7 +107,7 @@ const StadiumDrawing = memo(function StadiumDrawing({
         </defs>
       )}
       <rect width={width} height={height} className="stadium-floor" />
-      <PitchArt geometry={geometry} photo={pitchPhoto} />
+      <Pitch geometry={geometry} />
       {sections.map(section => {
         const seats = seatsBySection.get(section.number) ?? []
         const available = seats.some(seat => getAvailability(inventory, seat) > 0)
@@ -138,29 +147,28 @@ const StadiumDrawing = memo(function StadiumDrawing({
 
 const noSeats: SeatsBySection = new Map()
 
-export function TicketLocationMap({ geometry, offer, assigned, pitchPhoto }: {
-  geometry: StadiumGeometry; offer: SeatOffer; assigned: boolean; pitchPhoto?: PitchPhoto | null
+export function TicketLocationMap({ geometry, offer, assigned }: {
+  geometry: StadiumGeometry; offer: SeatOffer; assigned: boolean
 }) {
   return (
     <div className="seat-map ticket-location-map">
       <svg viewBox={`0 0 ${geometry.width} ${geometry.height}`} role="img"
         aria-label={`Phân khu ${offer.stadiumSection}${assigned ? `, hàng ${offer.row}` : ''} trên sơ đồ MetLife`}>
         <StadiumDrawing geometry={geometry} detail={false} inventory={null} selectedSection=""
-          inspected={null} previewSection={null} seatsBySection={noSeats} location={offer.stadiumSection} pitchPhoto={pitchPhoto} />
+          inspected={null} previewSection={null} seatsBySection={noSeats} location={offer.stadiumSection} />
       </svg>
-      {pitchPhoto && <PitchCredit photo={pitchPhoto} />}
     </div>
   )
 }
 
-const MinimapDrawing = memo(function MinimapDrawing({ geometry, inventory, seatsBySection, pitchPhoto }: {
-  geometry: StadiumGeometry; inventory: Inventory | null; seatsBySection: SeatsBySection; pitchPhoto?: PitchPhoto | null
+const MinimapDrawing = memo(function MinimapDrawing({ geometry, inventory, seatsBySection }: {
+  geometry: StadiumGeometry; inventory: Inventory | null; seatsBySection: SeatsBySection
 }) {
   const { width, height, sections } = geometry
   return (
     <g pointerEvents="none">
       <rect width={width} height={height} className="stadium-floor" />
-      <PitchArt geometry={geometry} photo={pitchPhoto} />
+      <Pitch geometry={geometry} />
       {sections.map(section => (
         <path key={section.number} d={section.outline} className="stadium-section" data-tier={section.number[0]}
           data-available={seatsBySection.get(section.number)?.some(seat => getAvailability(inventory, seat) > 0) ?? false} />
@@ -169,13 +177,12 @@ const MinimapDrawing = memo(function MinimapDrawing({ geometry, inventory, seats
   )
 })
 
-function StadiumMinimap({ geometry, view, inventory, seatsBySection, onMove, pitchPhoto }: {
+function StadiumMinimap({ geometry, view, inventory, seatsBySection, onMove }: {
   geometry: StadiumGeometry
   view: Camera
   inventory: Inventory | null
   seatsBySection: SeatsBySection
   onMove: (position: Point) => void
-  pitchPhoto?: PitchPhoto | null
 }) {
   const { width, height } = geometry
   const drag = useRef<{ pointerId: number; offset: Point } | null>(null)
@@ -224,7 +231,7 @@ function StadiumMinimap({ geometry, view, inventory, seatsBySection, onMove, pit
         event.preventDefault()
         onMove({ x: view.x + direction.x * visibleWidth / 4, y: view.y + direction.y * visibleHeight / 4 })
       }}>
-      <MinimapDrawing geometry={geometry} inventory={inventory} seatsBySection={seatsBySection} pitchPhoto={pitchPhoto} />
+      <MinimapDrawing geometry={geometry} inventory={inventory} seatsBySection={seatsBySection} />
       <path className="minimap-shade" fillRule="evenodd"
         d={`M0 0H${width}V${height}H0Z M${view.x} ${view.y}H${visibleRight}V${visibleBottom}H${view.x}Z`} />
       <rect className="minimap-viewport" x={view.x} y={view.y} width={visibleWidth} height={visibleHeight}
@@ -233,7 +240,7 @@ function StadiumMinimap({ geometry, view, inventory, seatsBySection, onMove, pit
   )
 }
 
-export function StadiumSeatMap({ geometry, inventory, offers, selectedSection, previewSection, focusedOffer, disabled, onSelect, allowWaitlist, heldSection, pitchPhoto }: MapProps) {
+export function StadiumSeatMap({ geometry, inventory, offers, selectedSection, previewSection, focusedOffer, disabled, onSelect, allowWaitlist, heldSection }: MapProps) {
   const { width, height, sections } = geometry
   const center = { x: width / 2, y: height / 2 }
   const sectionsByNumber = useMemo(() => new Map(sections.map(section => [section.number, section])), [sections])
@@ -376,26 +383,26 @@ export function StadiumSeatMap({ geometry, inventory, offers, selectedSection, p
 
   return (
     <div className="seat-map">
-      <div className="seat-map-toolbar">
-        <div className="seat-map-tools" role="group" aria-label="Thu phóng sơ đồ">
-          <Button variant="outline" size="icon" type="button" aria-label="Thu nhỏ" title="Thu nhỏ" disabled={view.zoom <= 1}
-            onClick={() => setView(current => zoomAt(current, current.zoom / 1.45))}><Minus aria-hidden="true" /></Button>
-          <Button variant="outline" size="icon" type="button" aria-label="Phóng to" title="Phóng to" disabled={view.zoom >= maxZoom}
-            onClick={() => setView(current => zoomAt(current, current.zoom * 1.45))}><Plus aria-hidden="true" /></Button>
-          <Button variant="outline" size="icon" type="button" aria-label="Về toàn sân" title="Về toàn sân"
-            onClick={reset}><Scan aria-hidden="true" /></Button>
-        </div>
-      </div>
       <div className="stadium-viewport">
+        <div className="seat-map-toolbar">
+          <div className="seat-map-tools" role="group" aria-label="Thu phóng sơ đồ">
+            <Button variant="outline" size="icon" type="button" aria-label="Thu nhỏ" title="Thu nhỏ" disabled={view.zoom <= 1}
+              onClick={() => setView(current => zoomAt(current, current.zoom / 1.45))}><Minus aria-hidden="true" /></Button>
+            <Button variant="outline" size="icon" type="button" aria-label="Phóng to" title="Phóng to" disabled={view.zoom >= maxZoom}
+              onClick={() => setView(current => zoomAt(current, current.zoom * 1.45))}><Plus aria-hidden="true" /></Button>
+            <Button variant="outline" size="icon" type="button" aria-label="Về toàn sân" title="Về toàn sân"
+              onClick={reset}><Scan aria-hidden="true" /></Button>
+          </div>
+        </div>
         <svg ref={svg} className="stadium-interactive" data-dragging={dragging} data-detail={detail} data-zoomed={shownView.zoom > 1}
           viewBox={`0 0 ${width} ${height}`} tabIndex={0} role="group" aria-label="Sơ đồ sân MetLife"
           onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onKeyDown={mapKey}>
           <g transform={`scale(${shownView.zoom}) translate(${-shownView.x} ${-shownView.y})`}>
-            <StadiumDrawing geometry={geometry} detail={detail} inventory={inventory} selectedSection={selectedSection} inspected={inspected} previewSection={previewSection} seatsBySection={seatsBySection} heldSection={heldSection} pitchPhoto={pitchPhoto} />
+            <StadiumDrawing geometry={geometry} detail={detail} inventory={inventory} selectedSection={selectedSection} inspected={inspected} previewSection={previewSection} seatsBySection={seatsBySection} heldSection={heldSection} />
           </g>
         </svg>
         {shownView.zoom > 1 && (
-          <StadiumMinimap geometry={geometry} view={shownView} inventory={inventory} seatsBySection={seatsBySection} pitchPhoto={pitchPhoto}
+          <StadiumMinimap geometry={geometry} view={shownView} inventory={inventory} seatsBySection={seatsBySection}
             onMove={point => setView(current => place(current.zoom, point.x, point.y))} />
         )}
       </div>
@@ -403,8 +410,9 @@ export function StadiumSeatMap({ geometry, inventory, offers, selectedSection, p
         <div className="seat-map-inspector">
           <div>
             <strong>Phân khu {section.number}{seat && (seat.sectionId === 'A' || seat.sectionId === 'B') && ` · Khu ${seat.sectionId}`}</strong>
-            <p>{zone ? `Còn ${zone.available}/${zone.capacity} vé`
-              : seat ? `Hàng ${seat.row} · Ghế ${seat.number} · ${inventory ? (seatsLeft ? 'Còn vé' : 'Hết vé') : 'Chưa có dữ liệu vé'}`
+            <p>{zone ? `Còn ${zone.available}/${zone.capacity} vé${seat?.sectionId === heldSection ? ', bạn đang giữ 1 vé' : ''}`
+              : seat ? `Hàng ${seat.row} · Ghế ${seat.number} · ${seat.sectionId === heldSection ? 'Bạn đang giữ'
+                : inventory ? (seatsLeft ? 'Còn vé' : 'Hết vé') : 'Chưa có dữ liệu vé'}`
               : 'Khu này chỉ để xem sơ đồ.'}</p>
           </div>
           {seat && !seatSelected && (
@@ -419,8 +427,7 @@ export function StadiumSeatMap({ geometry, inventory, offers, selectedSection, p
         <span><i /> Không có vé</span>
         <span><i data-selected="true" /> Đang chọn</span>
       </div>
-      <p className="seat-map-note">Bấm vào phân khu để xem vé demo. Kéo để di chuyển, dùng hai ngón để phóng to trên màn hình cảm ứng.</p>
-      {pitchPhoto && <PitchCredit photo={pitchPhoto} />}
+      <p className="seat-map-note">Bấm một khu để xem vé. Kéo để di chuyển, cuộn hoặc chụm hai ngón để phóng to.</p>
     </div>
   )
 }

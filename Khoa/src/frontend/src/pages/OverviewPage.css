@@ -1,27 +1,47 @@
 /* Tác giả: Phạm Đức Khoa · Id: 24149170 · Lần truy cập cuối: 28/12/2026 · Nội dung: Trang tổng quan */
-.overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-.overview-panel { min-width: 0; background: var(--panel); border: 1px solid var(--color-border); border-radius: 20px; }
-.overview h2 { font-size: 16px; font-weight: 600; }
-.overview-event { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 20px; }
-.overview-event p, .overview-totals dt, .overview-totals small, .overview-empty, .overview-note { color: var(--color-muted-foreground); font-size: 14px; }
-.overview-event h2 { font-size: clamp(21px, 2vw, 28px); color: var(--brand-ink); letter-spacing: -.025em; }
-.overview-totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-block: 16px; }
-.overview-totals > div { padding-inline: 20px; border-left: 1px solid var(--color-border); }
-.overview-totals > div:first-child { border-left: 0; }
-.overview-totals dd { font-size: 32px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
-.overview-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
-.overview-split > section { min-width: 0; padding: 16px 20px; }
-.overview-split > section + section { border-left: 1px solid var(--color-border); }
-.overview-next { display: grid; justify-items: start; margin-top: 8px; }
-.overview-next > strong { font-size: 32px; font-variant-numeric: tabular-nums; }
-.overview-next button { padding-inline: 0; }
-.overview-empty, .overview-note { margin-top: 8px; }
+.overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; container-type: inline-size; }
+.overview h2 { font-size: var(--fs-l); font-weight: 600; }
+.overview .event h2 { font-size: var(--fs-xl); font-weight: 700; }
+.overview-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 16px; }
+.overview-side { display: grid; min-width: 0; gap: 16px; }
+.overview-panel { min-width: 0; padding: 16px 20px; background: var(--panel); border: 1px solid var(--color-border); border-radius: var(--r-box); }
+.overview-featured { display: grid; justify-items: start; gap: 12px; margin-top: 12px; }
+.overview-featured .ticket-stub-frame { width: 100%; }
+#overview-mine ~ .ticket-list { max-height: 180px; }
+.overview-empty { margin-top: 8px; color: var(--color-muted-foreground); font-size: var(--fs-s); }
 
+/* Thanh theo tầng: phần đã xác nhận xanh, đang giữ cam, còn trống để nền. */
+.tier-list { display: grid; gap: 14px; margin-top: 16px; font-size: var(--fs-s); }
+.tier-list li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) 6.5rem; align-items: center; gap: 12px; }
+.tier-bar { display: flex; height: 12px; overflow: hidden; border-radius: var(--r-pill); background: var(--color-muted); box-shadow: inset 0 0 0 1px var(--color-border); }
+.tier-bar i { display: block; height: 100%; }
+.tier-bar i[data-part='confirmed'], .overview-totals [data-part='confirmed']::before { background: var(--sold); }
+.tier-bar i[data-part='held'], .overview-totals [data-part='held']::before { background: var(--color-primary); }
+.tier-count { color: var(--color-muted-foreground); text-align: right; white-space: nowrap; }
+.overview-totals { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--color-border); font-size: var(--fs-s); }
+.overview-totals > div { display: flex; align-items: center; gap: 6px; }
+.overview-totals > div::before { content: ''; width: 10px; height: 10px; border-radius: 50%; }
+.overview-totals [data-part='available']::before { background: var(--color-muted); box-shadow: inset 0 0 0 1px var(--color-input); }
+.overview-totals [data-part='waiting']::before { display: none; }
+.overview-totals dt { color: var(--color-muted-foreground); }
+.overview-totals dd { font-size: var(--fs-l); font-weight: 700; }
+
+.overview-live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); padding: 0; }
+.overview-live > section { min-width: 0; padding: 16px 20px; }
+.overview-live > section + section { border-left: 1px solid var(--color-border); }
+.overview-recent .ticket-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); column-gap: 32px; }
+.overview-recent .ticket-list li { border-top: 1px solid var(--color-border); }
+.overview-next { display: grid; justify-items: start; gap: 4px; margin-top: 8px; }
+.overview-next > strong { font-size: var(--fs-2xl); line-height: 1.1; }
+.overview-next button { padding-inline: 0; }
+
+@container (max-width: 880px) {
+  .overview-main { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 690px) {
-  .overview { gap: 12px; }
-  .overview-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
-  .overview-totals > div:nth-child(3) { border-left: 0; }
-  .overview-totals > div { padding-inline: 16px; }
-  .overview-split { grid-template-columns: minmax(0, 1fr); }
-  .overview-split > section + section { border-left: 0; border-top: 1px solid var(--color-border); }
+  .overview, .overview-side, .overview-main { gap: 12px; }
+  .overview-panel:not(.overview-live) { padding: 14px 16px; }
+  .overview-live { grid-template-columns: minmax(0, 1fr); }
+  .overview-live > section { padding: 14px 16px; }
+  .overview-live > section + section { border-left: 0; border-top: 1px solid var(--color-border); }
 }

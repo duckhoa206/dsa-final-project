@@ -1,6 +1,6 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 28/12/2026
+// Lần truy cập cuối: 29/12/2026
 // Nội dung: Danh mục World Cup 2026 cho đồ án DSA
 
 import { useEffect, useRef, useState } from 'react'
@@ -13,6 +13,7 @@ import { fifaResultsUrl, fifaTournamentNumbersUrl, finalMatchNumber, stages } fr
 import type { Match, Stage, TournamentStats } from '@/data/world-cup'
 import { loadFifaStatistics } from '@/api/fifa-statistics'
 import type { StatisticGroup } from '@/api/fifa-statistics'
+import { replaceQuery } from '@/lib/routes'
 import './TournamentSchedule.css'
 import { loadTeamFlags } from '@/api/catalog'
 import argentina from '@/assets/teams/ar.svg'
@@ -230,7 +231,7 @@ export function TournamentStandingsTable({ standings, flags = {}, source = fifaR
 const scaleDetails: Record<string, string> = {
   'Đội tuyển': 'đội',
   'Trận đấu': 'trận',
-  'Thành phố': '3 nước',
+  'Thành phố': 'thành phố',
   'Bàn thắng': 'bàn',
   'Bàn/trận': 'bàn/trận',
 }
@@ -246,7 +247,7 @@ export function TournamentScale({ totals, source = fifaTournamentNumbersUrl }: {
       <dl className="tournament-totals">
         {totals.map(({ value, label }) => (
           <div key={label}>
-            <dt>{label === 'Bàn/trận' ? 'Trung bình' : label}</dt>
+            <dt>{label}</dt>
             <dd>
               {formatStat.format(value)}
               {scaleDetails[label] && <small>{scaleDetails[label]}</small>}
@@ -309,8 +310,7 @@ function TeamPreview({ onMore }: { onMore: () => void }) {
 
 type DetailsPage = 'standings' | 'tournament-statistics' | 'team-statistics' | 'player-statistics'
 
-export function TournamentSchedule({ fixtures, statistics, query, onQueryChange, onSelectMatch, onOpenDetails, mock = false }: {
-  mock?: boolean
+export function TournamentSchedule({ fixtures, statistics, query, onQueryChange, onSelectMatch, onOpenDetails }: {
   onOpenDetails: (page: DetailsPage, section?: string) => void
   fixtures: readonly Match[]
   statistics: TournamentStats
@@ -318,9 +318,13 @@ export function TournamentSchedule({ fixtures, statistics, query, onQueryChange,
   onQueryChange: (query: string) => void
   onSelectMatch: (number: number) => void
 }) {
-  const [onlyBookable, setOnlyBookable] = useState(false)
-  const [stage, setStage] = useState<Stage | ''>('')
-  const [newestFirst, setNewestFirst] = useState(false)
+  const [saved] = useState(() => new URLSearchParams(window.location.search))
+  const [onlyBookable, setOnlyBookable] = useState(saved.get('ve') === '1')
+  const [stage, setStage] = useState<Stage | ''>(() => stages.find(round => round === saved.get('vong')) ?? '')
+  const [newestFirst, setNewestFirst] = useState(saved.get('xep') === 'moi')
+  useEffect(() => {
+    replaceQuery({ ve: onlyBookable ? '1' : undefined, vong: stage, xep: newestFirst ? 'moi' : undefined, tim: query })
+  }, [onlyBookable, stage, newestFirst, query])
   const flags = useTeamFlags()
   const searchResult = useRef<HTMLParagraphElement>(null)
   const fixtureWindow = useRef<HTMLDivElement>(null)
@@ -358,7 +362,6 @@ export function TournamentSchedule({ fixtures, statistics, query, onQueryChange,
     <section className="schedule-page" aria-label="Lịch và kết quả World Cup 2026">
       <header className="schedule-overview">
         <div>
-          <div className="page-heading"><h1>Lịch thi đấu</h1>{mock && <Badge variant="outline">Dữ liệu mẫu</Badge>}</div>
           <p className="tournament-note">Lịch và kết quả World Cup 2026. Trận chung kết có vé mô phỏng.</p>
         </div>
         <TournamentScale totals={statistics.totals} source={statistics.totalsSource} />

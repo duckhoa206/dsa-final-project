@@ -65,9 +65,6 @@ export function ToolbarActions({ dark, notices, onSearch, onLookup, onSettings, 
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>
-      <Button className="toolbar-lookup" type="button" variant="outline" aria-label="Tra mã giữ vé" onClick={() => onLookup()}>
-        <Ticket aria-hidden="true" /><span>Tra mã</span>
-      </Button>
       <Popover.Root open={notificationsOpen} onOpenChange={open => {
         setNotificationsOpen(open)
         if (open) setRead(unread)

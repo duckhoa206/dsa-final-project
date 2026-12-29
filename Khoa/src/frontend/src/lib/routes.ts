@@ -1,6 +1,6 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 28/12/2026
+// Lần truy cập cuối: 29/12/2026
 // Nội dung: Đường dẫn của từng trang
 
 import type { Page } from '../components/SidebarNavigation'
@@ -26,6 +26,16 @@ export function parseRoute({ pathname, search }: { pathname: string; search: str
   const page = (Object.keys(paths) as Page[]).find(key => paths[key] === path) ?? home
   const query = new URLSearchParams(search)
   return { page, section: query.get('muc') ?? undefined, code: query.get('ma') ?? undefined }
+}
+
+// Ghi bộ lọc đang chọn lên địa chỉ hiện tại, không thêm mục vào lịch sử.
+export function replaceQuery(values: Record<string, string | undefined>) {
+  const url = new URL(window.location.href)
+  for (const [key, value] of Object.entries(values)) {
+    if (value) url.searchParams.set(key, value)
+    else url.searchParams.delete(key)
+  }
+  window.history.replaceState(null, '', url.pathname + url.search)
 }
 
 export function routePath({ page, section, code }: Route): string {

@@ -1,6 +1,6 @@
 /* Tác giả: Phạm Đức Khoa
    Id: 24149170
-   Lần truy cập cuối: 17/12/2026
+   Lần truy cập cuối: 28/12/2026
    Nội dung: Bố cục tổng quan lịch thi đấu World Cup */
 
 .schedule-overview {
@@ -9,18 +9,17 @@
   margin-bottom: 16px;
 }
 
-.schedule-overview .page-heading { margin-bottom: 6px; }
-.schedule-overview .tournament-note { margin: 0; font-size: 14px; }
+.schedule-overview .tournament-note { margin: 0; font-size: var(--fs-m); }
 .schedule-scale {
   padding: 10px 14px;
   border: 1px solid var(--color-border);
-  border-radius: 14px;
+  border-radius: var(--r-box);
   background: var(--panel);
 }
 .schedule-scale-label, .schedule-scale-label a { display: flex; align-items: center; gap: 6px; }
-.schedule-scale-label { color: var(--color-muted-foreground); font-size: 12px; font-weight: 600; }
+.schedule-scale-label { color: var(--color-muted-foreground); font-size: var(--fs-s); font-weight: 600; }
 .schedule-scale-label > svg { color: var(--brand-accent); }
-.schedule-scale-label a { margin-left: auto; color: var(--success); font-weight: 500; }
+.schedule-scale-label a { margin-left: auto; color: var(--brand-accent); font-weight: 400; }
 .schedule-scale-label a:hover { text-decoration: underline; }
 .schedule-scale .tournament-totals { border: 0; padding: 8px 0 0; }
 .schedule-scale .tournament-totals dd {
@@ -29,14 +28,14 @@
   justify-content: center;
   align-items: baseline;
   gap: 2px 6px;
-  font-size: 19px;
+  font-size: var(--fs-l);
 }
 .schedule-scale .tournament-totals dd small {
   color: var(--color-muted-foreground);
-  font-size: 11px;
+  font-size: var(--fs-s);
   font-weight: 400;
 }
-.schedule-scale .tournament-totals dt { font-size: 11px; }
+.schedule-scale .tournament-totals dt { font-size: var(--fs-s); }
 
 .schedule-overview .schedule-scale {
   display: grid;
@@ -46,23 +45,12 @@
   background: transparent;
 }
 .schedule-overview .schedule-scale-label { padding-inline: 2px; }
-.schedule-overview .tournament-totals {
-  padding: 12px 0;
-  border: 1px solid var(--color-border);
-  border-radius: 14px;
-  background: var(--panel);
-}
-.schedule-overview .tournament-totals div {
-  flex-direction: column;
-  align-items: flex-start;
-  padding-inline: clamp(6px, 1.2cqw, 18px);
-  text-align: left;
-}
-.schedule-overview .tournament-totals dd {
-  justify-content: flex-start;
-  font-size: clamp(19px, 2cqw, 26px);
-  font-variant-numeric: tabular-nums;
-}
+/* Quy mô giải chỉ là phần phụ của lịch nên xếp thành một dòng. */
+.schedule-overview .tournament-totals { display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 0; }
+.schedule-overview .tournament-totals div { display: block; padding: 0; border: 0; text-align: left; }
+.schedule-overview .tournament-totals dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.schedule-overview .tournament-totals dd { justify-content: flex-start; font-size: var(--fs-l); font-variant-numeric: tabular-nums; }
+.schedule-overview .tournament-totals dd small { font-size: var(--fs-s); }
 
 .schedule-page .schedule-columns {
   grid-template-columns: minmax(0, .95fr) minmax(0, 1.8fr);
@@ -78,21 +66,20 @@
 .schedule-cards .tournament-panel { min-width: 0; }
 .schedule-cards > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .schedule-cards .tournament-panel-header { padding: 10px 12px; gap: 7px; }
-.schedule-cards .tournament-panel-header h2 { font-size: 14px; }
-.schedule-cards .tournament-panel-header > svg { width: 27px; height: 27px; padding: 5px; }
+.schedule-cards .tournament-panel-header h2 { font-size: var(--fs-m); }
 .schedule-cards .schedule-more {
   margin-left: auto;
   gap: 3px;
   padding-inline: 5px;
   color: var(--brand-accent);
-  font-size: 12px;
+  font-size: var(--fs-s);
 }
 .schedule-cards .schedule-more svg { width: 13px; height: 13px; }
 .schedule-cards .tournament-metrics { flex-wrap: wrap; gap: 4px; padding: 0 12px 8px; }
 .schedule-cards .tournament-metrics button { min-height: 26px; padding: 3px 7px; line-height: 1.2; }
 .schedule-cards .tournament-standings { flex: 1; }
 .schedule-cards .tournament-team small { line-height: 1.2; }
-.schedule-cards .tournament-stat-value { font-size: 14px; }
+.schedule-cards .tournament-stat-value { font-size: var(--fs-m); }
 .schedule-cards .tournament-standings :is(td,th):first-child { width: auto; padding-left: 12px; }
 .schedule-cards .tournament-standings tbody :is(td,th) { padding-block: 5px; }
 .schedule-cards .tournament-standings tbody th { overflow-wrap: anywhere; }
@@ -109,23 +96,23 @@
   scrollbar-width: thin;
   scrollbar-color: var(--color-border) transparent;
   scrollbar-gutter: stable;
-  border-radius: 14px;
+  border-radius: var(--r-box);
 }
 .schedule-fixture-window:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 2px; }
 .schedule-fixtures .fixture-list { gap: 7px; }
 .schedule-fixtures .fixture-card { padding: 8px 10px; gap: 5px; }
-.schedule-fixtures .fixture-result strong { font-size: 20px; }
+.schedule-fixtures .fixture-result strong { font-size: var(--fs-xl); }
 .schedule-fixtures .fixture-scoreboard { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 7px; }
 .schedule-fixtures .fixture-team { min-width: 0; overflow-wrap: anywhere; }
-.schedule-fixtures .schedule-pagination { font-size: 12px; margin-top: 0; }
-.schedule-fixtures .schedule-pagination button { border-radius: 999px; }
+.schedule-fixtures .schedule-pagination { font-size: var(--fs-s); margin-top: 0; }
+.schedule-fixtures .schedule-pagination button { border-radius: var(--r-control); }
 .schedule-preview-identity { display: flex; align-items: center; gap: 7px; }
 .schedule-preview-identity img { flex: none; }
-.schedule-preview-identity small { display: block; color: var(--color-muted-foreground); font-size: 11px; font-weight: 400; }
-.schedule-flag { width: 24px; height: 16px; object-fit: cover; border-radius: 3px; }
+.schedule-preview-identity small { display: block; color: var(--color-muted-foreground); font-size: var(--fs-s); font-weight: 400; }
+.schedule-flag { width: 24px; height: 16px; object-fit: cover; border-radius: 0; }
 .schedule-portrait { width: 32px; height: 32px; object-fit: cover; border-radius: 50%; background: var(--color-muted); }
 .schedule-preview-table :is(th,td):nth-child(n+2) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.schedule-preview-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px; color: var(--color-muted-foreground); font-size: 13px; }
+.schedule-preview-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px; color: var(--color-muted-foreground); font-size: var(--fs-s); }
 
 @container (width > 960px) {
   .schedule-fixtures:has(.schedule-pagination) {
@@ -150,13 +137,6 @@
   .schedule-page .schedule-columns { grid-template-columns: minmax(0, 1fr); }
   .schedule-fixture-window { max-height: clamp(280px, 48dvh, 440px); }
   .schedule-scale { padding-inline: 10px; }
-}
-
-@container (max-width: 340px) {
-  .schedule-overview .tournament-totals dt {
-    min-height: 2lh;
-    font-size: 10px;
-  }
 }
 
 @media (pointer: coarse) {

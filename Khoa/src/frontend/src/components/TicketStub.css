@@ -1,0 +1,96 @@
+/* Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 28/12/2026
+Nội dung: Hình dạng và màu của tấm vé */
+
+/* Viền dựng bằng bóng 1px để đi theo cả hai khía tròn. */
+.ticket-stub-frame { container-type: inline-size; }
+.ticket-stub {
+  --notch: 9px;
+  --stub-fill: var(--color-primary);
+  --stub-ink: var(--color-primary-foreground);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px;
+  text-align: left;
+  filter: drop-shadow(1px 0 0 var(--color-border)) drop-shadow(-1px 0 0 var(--color-border))
+    drop-shadow(0 1px 0 var(--color-border)) drop-shadow(0 -1px 0 var(--color-border));
+  animation: ticket-in .32s cubic-bezier(.2, .8, .2, 1);
+}
+.ticket-stub-body, .ticket-stub-tear { min-width: 0; padding: 14px 16px; }
+.ticket-stub-body {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  background: var(--color-card);
+  border-radius: var(--r-box) 0 0 var(--r-box);
+  mask: radial-gradient(circle at 100% 0, #0000 var(--notch), #000 calc(var(--notch) + .5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, #0000 var(--notch), #000 calc(var(--notch) + .5px)) bottom / 100% 51% no-repeat;
+}
+.ticket-stub-tear {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+  background: var(--stub-fill);
+  color: var(--stub-ink);
+  text-align: center;
+  border-radius: 0 var(--r-box) var(--r-box) 0;
+  mask: radial-gradient(circle at 0 0, #0000 var(--notch), #000 calc(var(--notch) + .5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at 0 100%, #0000 var(--notch), #000 calc(var(--notch) + .5px)) bottom / 100% 51% no-repeat;
+}
+/* Đường xé nằm giữa hai khía. */
+.ticket-stub-tear::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(var(--notch) + 4px);
+  bottom: calc(var(--notch) + 4px);
+  border-left: 2px dashed color-mix(in srgb, var(--stub-ink) 40%, transparent);
+}
+.ticket-stub-event, .ticket-stub-note, .ticket-stub-seat dt, .ticket-stub-meta { font-size: var(--fs-s); }
+.ticket-stub-event { font-weight: 600; text-wrap: balance; }
+.ticket-stub-note, .ticket-stub-seat dt { color: var(--color-muted-foreground); }
+.ticket-stub-seat { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 16px; }
+.ticket-stub-seat dd { font-size: var(--fs-xl); font-weight: 700; line-height: 1.1; }
+.ticket-stub-section dd { font-size: var(--fs-2xl); }
+.ticket-stub-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding-top: 8px; border-top: 1px solid var(--color-border); }
+.ticket-stub-meta b { font-size: var(--fs-l); }
+.ticket-stub-code { font-size: var(--fs-s); font-weight: 600; }
+.ticket-stub-status { font-size: var(--fs-s); font-weight: 700; }
+.ticket-stub-tear .hold-countdown { font-size: var(--fs-xl); line-height: 1.1; }
+.ticket-stub-wait { font-size: var(--fs-s); line-height: 1.35; }
+
+/* Màu cuống nói trạng thái, chữ trên cuống cũng nói lại. */
+.ticket-stub[data-status='CONFIRMED'] { --stub-fill: var(--pitch); --stub-ink: var(--pitch-ink); }
+.ticket-stub:is([data-status='WAITING'], [data-status='CANCELLED'], [data-status='EXPIRED']) {
+  --stub-fill: var(--color-muted);
+  --stub-ink: var(--color-foreground);
+}
+.ticket-stub:is([data-status='CANCELLED'], [data-status='EXPIRED']) .ticket-stub-body { color: var(--color-muted-foreground); }
+.ticket-stub[data-status='CONFIRMED'] .ticket-stub-tear { animation: ticket-tear .6s cubic-bezier(.3, 1.4, .5, 1); }
+
+@keyframes ticket-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes ticket-tear {
+  0% { transform: none; }
+  45% { transform: translate(7px, 2px) rotate(2.5deg); }
+  100% { transform: none; }
+}
+
+@container (max-width: 360px) {
+  .ticket-stub { grid-template-columns: minmax(0, 1fr) 96px; }
+  .ticket-stub-body { padding: 12px; }
+  .ticket-stub-tear { padding: 12px 4px; }
+  .ticket-stub-code { white-space: nowrap; }
+  .ticket-stub-seat { gap: 4px 12px; }
+}
+@container (min-width: 440px) {
+  .ticket-stub { grid-template-columns: minmax(0, 1fr) 176px; }
+  .ticket-stub-tear .hold-countdown { font-size: var(--fs-2xl); }
+  .ticket-stub-body { padding: 18px 20px; }
+  .ticket-stub-seat { gap: 4px 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticket-stub, .ticket-stub-tear { animation: none !important; }
+}

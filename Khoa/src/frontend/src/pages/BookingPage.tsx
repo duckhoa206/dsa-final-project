@@ -1,19 +1,19 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 28/12/2026
+// Lần truy cập cuối: 29/12/2026
 // Nội dung: Trang đặt vé trận chung kết
 
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import type { Inventory, TicketsClient } from '../api/tickets'
 import type { loadCatalog } from '../api/catalog'
-import { BookingShortcuts } from '../components/BookingOverview'
+import { CancelButton } from '../components/CancelButton'
 import { BookingSteps } from '../components/BookingSteps'
 import { ErrorNotice } from '../components/ErrorNotice'
 import { HoldDetails } from '../components/HoldDetails'
-import type { Page } from '../components/SidebarNavigation'
 import { StadiumSeatMap } from '../components/StadiumSeatMap'
 import { TicketOffers } from '../components/TicketOffers'
 import { sectionLabel } from '../data/demo-seats'
@@ -32,19 +32,17 @@ type Props = {
   chosenMatch: (typeof knockoutMatches)[number]
   offers: readonly SeatOffer[]
   geometry?: Catalog['stadium']['geometry']
-  pitchPhoto?: Catalog['stadium']['pitch_photo']
   inventory: Inventory | null
   inventoryError: string
   loading: boolean
   refreshInventory: () => Promise<void>
-  navigate: (page: Page) => void
   showHold: (hold: Hold) => void
   waiting: OwnedTicket[]
   openTicket: (holdId: number) => void
 }
 
-export function BookingPage({ tickets, mock, booking, chosenMatch, offers, geometry, pitchPhoto,
-  inventory, inventoryError, loading, refreshInventory, navigate, showHold, waiting, openTicket }: Props) {
+export function BookingPage({ tickets, mock, booking, chosenMatch, offers, geometry,
+  inventory, inventoryError, loading, refreshInventory, showHold, waiting, openTicket }: Props) {
   const {
     activeOffer, previewSection, setPreviewSection, customerField, customerId, setCustomerId,
     reviewing, setReviewing, holdDeadline, sending, holdError, setHoldError,
@@ -63,19 +61,14 @@ export function BookingPage({ tickets, mock, booking, chosenMatch, offers, geome
     <>
       <section className="event" aria-labelledby="event-title">
         <div className="event-summary">
-          <p>FIFA World Cup 2026 · Chung kết</p>
           <h2 id="event-title">{chosenMatch.home} – {chosenMatch.away}</h2>
-          <p>02:00 · 20/07/2026 (giờ Việt Nam) · Sân MetLife</p>
+          <p>Chung kết World Cup 2026, 02:00 ngày 20/07/2026 (giờ Việt Nam), sân MetLife</p>
         </div>
-        <dl className="event-stats">
-          <div><dt>Vé còn lại</dt><dd>{remainingSeats ?? '—'} <small>vé</small></dd></div>
-          <div>
-            <dt>Khu còn vé</dt>
-            <dd>{remainingSeats !== null && inventory ? openAreas.size : '—'}
-              {inventory && !inventoryError && <small>/{bookableAreas.size} khu</small>}
-            </dd>
-          </div>
-        </dl>
+        <p className="event-left">
+          <strong>{remainingSeats ?? '—'}</strong> vé còn
+          {remainingSeats !== null && <span>{openAreas.size}/{bookableAreas.size} khu</span>}
+        </p>
+        {!mock && <Badge variant="outline">Mô phỏng</Badge>}
       </section>
       <BookingSteps current={bookingStep}
         reachable={activeHold?.status === 'CONFIRMED' ? 3 : activeHold?.status === 'HELD' ? 2 : 1}
@@ -87,7 +80,7 @@ export function BookingPage({ tickets, mock, booking, chosenMatch, offers, geome
       </p>}
       <div className="booking-grid">
         <Card className="map-panel">
-          <CardHeader className="panel-header">
+          <CardHeader className="sr-only">
             <CardTitle><h2>Sơ đồ khán đài</h2></CardTitle>
           </CardHeader>
           <CardContent className="map-content">
@@ -101,12 +94,12 @@ export function BookingPage({ tickets, mock, booking, chosenMatch, offers, geome
             {geometry && <StadiumSeatMap geometry={geometry} offers={offers} inventory={inventoryError ? null : inventory}
               selectedSection={sectionId ?? ''} previewSection={previewSection} focusedOffer={activeOffer}
               heldSection={activeHold?.status === 'HELD' ? sectionId : undefined}
-              allowWaitlist={Boolean(tickets.operations)} pitchPhoto={pitchPhoto}
+              allowWaitlist={Boolean(tickets.operations)}
               disabled={sending || loading || Boolean(inventoryError)} onSelect={selectSection} />}
           </CardContent>
         </Card>
         <TicketOffers seatOffers={offers} inventory={inventoryError ? null : inventory} active={activeOffer} holding={sending}
-          held={activeHold?.status === 'HELD'}
+          held={activeHold?.status === 'HELD'} hasTicket={Boolean(activeHold)}
           onPreview={setPreviewSection} onOpen={offer => void openOffer(offer)} onBack={() => void openOffer(null)}>
           {activeOffer && (
             <>
@@ -114,21 +107,27 @@ export function BookingPage({ tickets, mock, booking, chosenMatch, offers, geome
               {activeHold && (
                 <div className="booking-result">
                   <HoldDetails hold={activeHold} offers={offers} inventory={inventory} deadline={mock ? undefined : holdDeadline} />
-                  {activeHold.status === 'HELD' && tickets.operations && (reviewing ? (
-                    <>
-                      <Button type="button" disabled={sending || holdDeadline === null} onClick={() => void confirmBooking()}>Xác nhận vé</Button>
-                      <Button variant="outline" type="button" disabled={sending}
-                        onClick={() => void openOffer(null)}>Hủy lượt giữ</Button>
-                    </>
-                  ) : (
-                    <Button type="button" disabled={sending} onClick={() => setReviewing(true)}>Tiếp tục</Button>
-                  ))}
-                  {activeHold.status === 'EXPIRED' && <Button type="button" variant="outline"
-                    disabled={sending} onClick={() => void openOffer(activeOffer)}>Chọn lại vé này</Button>}
-                  {activeHold.status === 'CONFIRMED' && <Button variant="outline" type="button"
-                    onClick={() => showHold(activeHold)}>Tra vé</Button>}
-                  {activeHold.status === 'WAITING' && <Button variant="ghost" type="button"
-                    onClick={() => receiveBookingHold(null)}>Nhập mã khách khác</Button>}
+                  <div className="booking-actions">
+                    {activeHold.status === 'HELD' && tickets.operations && (reviewing ? (
+                      <>
+                        <Button type="button" disabled={sending || holdDeadline === null} onClick={() => void confirmBooking()}>Xác nhận vé</Button>
+                        <CancelButton key={activeHold.hold_id} variant="outline" disabled={sending}
+                          onConfirm={() => void openOffer(null)}>Hủy lượt giữ</CancelButton>
+                      </>
+                    ) : (
+                      <>
+                        <Button type="button" disabled={sending} onClick={() => setReviewing(true)}>Tiếp tục</Button>
+                        <CancelButton key={activeHold.hold_id} disabled={sending}
+                          onConfirm={() => void openOffer(null)}>Hủy lượt giữ</CancelButton>
+                      </>
+                    ))}
+                    {activeHold.status === 'EXPIRED' && <Button type="button" variant="outline"
+                      disabled={sending} onClick={() => void openOffer(activeOffer)}>Chọn lại vé này</Button>}
+                    {activeHold.status === 'CONFIRMED' && <Button variant="outline" type="button"
+                      onClick={() => showHold(activeHold)}>Tra vé</Button>}
+                    {activeHold.status === 'WAITING' && <Button variant="ghost" type="button"
+                      onClick={() => receiveBookingHold(null)}>Nhập mã khách khác</Button>}
+                  </div>
                 </div>
               )}
               {holdError && !(!activeHold && (canWait || mock && selected?.available)) && <ErrorNotice message={holdError} />}
@@ -138,7 +137,7 @@ export function BookingPage({ tickets, mock, booking, chosenMatch, offers, geome
                 <form className="offer-hold-form" onSubmit={submitHold}>
                   <Field>
                     <FieldLabel htmlFor="customer">Mã khách</FieldLabel>
-                    <Input ref={customerField} id="customer" value={customerId} placeholder="Ví dụ: khoa01" aria-invalid={Boolean(holdError)} aria-describedby={holdError ? 'customer-help customer-error' : 'customer-help'}
+                    <Input ref={customerField} id="customer" name="customer" spellCheck={false} value={customerId} placeholder="Ví dụ: khoa01…" aria-invalid={Boolean(holdError)} aria-describedby={holdError ? 'customer-help customer-error' : 'customer-help'}
                       autoComplete="off" disabled={sending}
                       onChange={event => { setCustomerId(event.target.value); setHoldError('') }} />
                     <FieldDescription id="customer-help">
@@ -154,9 +153,6 @@ export function BookingPage({ tickets, mock, booking, chosenMatch, offers, geome
             </>
           )}
         </TicketOffers>
-      </div>
-      <div className="dashboard-lower">
-        <BookingShortcuts onLookup={() => navigate('lookup')} onHelp={() => navigate('help')} />
       </div>
     </>
   )

@@ -1,10 +1,8 @@
 /* Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 20/12/2026
+Lần truy cập cuối: 28/12/2026
 Nội dung: Hiển thị thời gian giữ vé */
-.hold-details dd .hold-countdown {
-  color: var(--brand-accent);
-  font-size: 1.05rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: 750;
-}
+/* Không dùng flex: innerText sẽ tách mỗi chữ số thành một dòng. */
+.hold-countdown { display: inline-block; font-weight: 700; white-space: nowrap; }
+.hold-countdown span { display: inline-block; width: .65em; text-align: center; }
+.hold-countdown span[data-colon] { width: .32em; }

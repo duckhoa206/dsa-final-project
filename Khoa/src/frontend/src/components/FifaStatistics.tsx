@@ -1,6 +1,6 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 16/12/2026
+// Lần truy cập cuối: 29/12/2026
 // Nội dung: Bảng thống kê đội tuyển và cầu thủ World Cup
 
 import { useEffect, useMemo, useState } from 'react'
@@ -12,6 +12,7 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { loadFifaStatistics } from '@/api/fifa-statistics'
 import type { StatisticGroup, StatisticRow, StatisticsDataset, StatisticsKind } from '@/api/fifa-statistics'
+import { replaceQuery } from '@/lib/routes'
 import './FifaStatistics.css'
 
 const pageSize = 12
@@ -178,7 +179,7 @@ export function FifaStatistics({ kind, initialGroup }: { kind: StatisticsKind; i
 
   return (
     <Card className="fifa-panel">
-      <Tabs.Root value={active} onValueChange={setActive}>
+      <Tabs.Root value={active} onValueChange={id => { setActive(id); replaceQuery({ muc: id }) }}>
         <div className="fifa-panel-header">
           <Tabs.List className="fifa-tabs" aria-label="Nhóm chỉ số FIFA">
             {dataset.groups.map(group => <Tabs.Trigger key={group.id} value={group.id}>{group.label}</Tabs.Trigger>)}

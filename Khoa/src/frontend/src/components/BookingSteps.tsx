@@ -1,7 +1,7 @@
 // Lucian UX/UI Prompt #444 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#444
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 20/12/2026
+// Lần truy cập cuối: 28/12/2026
 // Nội dung: Tiến trình đặt vé theo trạng thái giữ vé
 
 import { Fragment, useLayoutEffect, useRef } from 'react'
@@ -41,7 +41,7 @@ export function BookingSteps({ current, reachable, onStep }: {
           : !progress && lineIndex < prior ? (prior - 1 - lineIndex) * .26 * .6 : 0
         return <Fragment key={label}>
           {index > 0 && <li aria-hidden="true" className={`u444-ln${progress ? ' is-on' : ''}`}
-            style={{ left: `calc(${lineIndex * 25 + 12.5}% + 22px)`, '--d': `${delay}s` } as CSSProperties}><i /></li>}
+            style={{ '--d': `${delay}s` } as CSSProperties}><i /></li>}
           <li aria-current={active ? 'step' : undefined} className={`u444-s${done ? ' is-done' : active ? ' is-cur' : ''}`}
             style={{ '--d': `${done && index >= prior ? (index - prior + 1) * .26 : 0}s` } as CSSProperties}>
             <button ref={element => { buttons.current[index] = element }} type="button" className="u444-dot"

@@ -1,6 +1,6 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 28/12/2026
+// Lần truy cập cuối: 29/12/2026
 // Nội dung: Trang tra mã vé
 
 import { Button } from '@/components/ui/button'
@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import type { Inventory, TicketsClient } from '../api/tickets'
 import type { loadCatalog } from '../api/catalog'
 import { ErrorNotice } from '../components/ErrorNotice'
+import { CancelButton } from '../components/CancelButton'
 import { HoldDetails } from '../components/HoldDetails'
 import { MyTicketList } from '../components/MyTicketList'
 import { TicketLocationMap } from '../components/StadiumSeatMap'
@@ -26,13 +27,12 @@ type Props = {
   lookup: ReturnType<typeof useLookup>
   offers: readonly SeatOffer[]
   geometry?: Catalog['stadium']['geometry']
-  pitchPhoto?: Catalog['stadium']['pitch_photo']
   inventory: Inventory | null
   myTickets: OwnedTicket[]
   openTicket: (holdId: number) => void
 }
 
-export function LookupPage({ tickets, mock, lookup, offers, geometry, pitchPhoto, inventory, myTickets, openTicket }: Props) {
+export function LookupPage({ tickets, mock, lookup, offers, geometry, inventory, myTickets, openTicket }: Props) {
   const {
     lookupId, setLookupId, lookupToken, setLookupToken, lookupResult, lookupError,
     lookingUp, updatingHold, promoted, lookupDeadline, needsToken, enteredToken,
@@ -49,7 +49,7 @@ export function LookupPage({ tickets, mock, lookup, offers, geometry, pitchPhoto
           <form onSubmit={submitLookup}>
             <Field>
               <FieldLabel htmlFor="hold-id">Mã giữ vé</FieldLabel>
-              <Input id="hold-id" inputMode="numeric" autoComplete="off" required value={lookupId} disabled={lookingUp || updatingHold}
+              <Input id="hold-id" name="hold-id" inputMode="numeric" autoComplete="off" required value={lookupId} disabled={lookingUp || updatingHold}
                 onChange={event => setLookupId(event.target.value)} />
             </Field>
             <Button type="submit" disabled={lookingUp || updatingHold}>{lookingUp ? 'Đang tra mã…' : 'Tra mã'}</Button>
@@ -65,8 +65,8 @@ export function LookupPage({ tickets, mock, lookup, offers, geometry, pitchPhoto
               </Field>}
               {lookupResult.status === 'HELD' && <Button type="button" disabled={updatingHold || lookupDeadline === null || needsToken && !enteredToken}
                 onClick={() => updateLookup('confirm')}>Xác nhận vé</Button>}
-              <Button type="button" variant="outline" disabled={updatingHold || needsToken && !enteredToken}
-                onClick={() => updateLookup('cancel')}>{lookupResult.status === 'WAITING' ? 'Hủy lượt chờ' : 'Hủy lượt giữ'}</Button>
+              <CancelButton key={lookupResult.hold_id} variant="outline" disabled={updatingHold || needsToken && !enteredToken}
+                onConfirm={() => updateLookup('cancel')}>{lookupResult.status === 'WAITING' ? 'Hủy lượt chờ' : 'Hủy lượt giữ'}</CancelButton>
             </div>
           )}
           {updatingHold && <p role="status">Đang cập nhật lượt…</p>}
@@ -90,8 +90,7 @@ export function LookupPage({ tickets, mock, lookup, offers, geometry, pitchPhoto
               {lookupResult.status === 'WAITING' && ' · Chờ cấp vé'}
             </p>
           </CardHeader>
-          <CardContent><TicketLocationMap geometry={geometry} offer={lookupOffer} assigned={lookupSeated}
-            pitchPhoto={pitchPhoto} /></CardContent>
+          <CardContent><TicketLocationMap geometry={geometry} offer={lookupOffer} assigned={lookupSeated} /></CardContent>
         </Card>
       )}
     </div>

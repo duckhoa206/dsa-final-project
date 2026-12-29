@@ -4,6 +4,10 @@ import App from './App'
 import { createMockTickets, liveTickets } from './api/tickets'
 import { seatOffers } from './data/demo-seats'
 import { keepInMemoryOnly } from './lib/my-tickets'
+// Be Vietnam Pro có đủ dấu tiếng Việt, chỉ nạp ba độ đậm đang dùng.
+import '@fontsource/be-vietnam-pro/400.css'
+import '@fontsource/be-vietnam-pro/600.css'
+import '@fontsource/be-vietnam-pro/700.css'
 import './styles.css'
 
 const mock = import.meta.env.VITE_TICKET_MODE === 'mock'

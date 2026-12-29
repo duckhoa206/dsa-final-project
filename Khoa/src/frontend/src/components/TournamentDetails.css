@@ -1,7 +1,7 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 16/12/2026
+Lần truy cập cuối: 28/12/2026
 Nội dung: Bố cục bảng xếp hạng và thống kê tổng quan World Cup
 */
 
@@ -29,4 +29,12 @@ Nội dung: Bố cục bảng xếp hạng và thống kê tổng quan World Cup
 
 .tournament-detail-toolbar .tournament-source {
   padding: 0;
+}
+
+/* Ở trang này nhãn đã ghi rõ nên bỏ đơn vị lặp lại cạnh số. */
+.tournament-detail .tournament-totals dd small { display: none; }
+
+@media (max-width: 500px) {
+  .tournament-detail .tournament-totals { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
+  .tournament-detail .tournament-totals div:nth-child(4) { border-left: 0; }
 }

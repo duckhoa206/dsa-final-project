@@ -11,9 +11,9 @@ Khoa phụ trách giao diện, lớp gọi API và cấu hình Vite. Đọc [hư
 
 ## Quy tắc thiết kế bắt buộc
 
-1. Dùng nền đặc cho banner, thẻ lớn và vùng đọc. Có thể dùng ảnh nền bóng đá của mẫu [FM26 Community](https://www.figma.com/design/rxQpAdHrg5uw0cLEvCNqpv/Football-Manager-26-UI-recreation--Community-?node-id=4001-326) ở vùng nhận diện trận đấu. Nền trang phẳng theo mặc định. Hai lớp nền chuyển động chỉ bật khi người dùng tự bật trong Cài đặt. Không thêm glow, blob hay gradient trang trí mới.
-2. Căn trái nội dung chính và chừa khoảng trống giữa các phần. Ưu tiên đường kẻ 1 px để phân nhóm. Tránh ba cột thẻ giống hệt nhau và nhiều lớp khung lồng nhau.
-3. Cam là màu chủ đạo, dùng cho nút chính, điểm nhấn và khu còn vé trên sơ đồ. Khu đang chọn dùng xanh dương với viền đậm để khác khu còn vé. Màu nền, thẻ và viền của hai giao diện lấy từ biến trong [`src/styles.css`](src/styles.css), không viết mã màu rời trong component. Chữ trên nền phải đủ tương phản.
+1. Nền trang phẳng theo mặc định, khung và vùng đọc dùng nền đặc. Dải thông tin trận đấu dùng xanh sân và là nơi duy nhất có nền đậm. Hai lớp nền chuyển động chỉ bật khi người dùng tự bật trong Cài đặt. Không thêm glow, blob hay gradient trang trí mới. Bóng đổ chỉ dùng cho lớp nổi (hộp bật ra, bong bóng trợ lý).
+2. Mọi trang dùng chung một cột nội dung rộng tối đa `--content-max`, canh giữa trên màn rộng; bên trong cột thì căn trái nội dung chính và chừa khoảng trống giữa các phần. Ưu tiên đường kẻ 1 px để phân nhóm. Tránh ba cột thẻ giống hệt nhau và nhiều lớp khung lồng nhau. Điểm nhấn duy nhất là tấm vé (`TicketStub`), mọi lượt giữ đang mở hiện bằng component này.
+3. Mọi màu, cỡ chữ và bo góc lấy từ biến trong [`src/styles.css`](src/styles.css), không viết số rời trong component. Chữ dùng Be Vietnam Pro, năm cỡ `--fs-s` đến `--fs-2xl`, ba độ đậm 400, 600, 700. Bo góc dùng `--r-control` cho nút và ô nhập, `--r-box` cho khung, `--r-pill` cho nhãn trạng thái. Cam là màu chủ đạo cho nút chính, khu còn vé và cuống vé. Chữ và liên kết cam dùng `--brand-accent`, không đặt chữ bằng `--color-primary`. Khu đang chọn trên sơ đồ dùng xanh dương viền đậm. Sơ đồ SVG được dùng đơn vị và màu riêng.
 4. Viết nội dung ngắn, cụ thể, tự nhiên và bám thao tác đặt vé. Không dùng từ sáo rỗng như “Next-gen”, “Seamless”, “Revolutionize” hay “Unlock”.
 5. Khi thu gọn hoặc mở thanh bên, giữ nguyên màn hình, lựa chọn và dữ liệu đang xem. Trên canvas Figma, xếp các frame desktop và mobile thành khu riêng, chừa khoảng trống để các trạng thái không che nhau.
 
