@@ -200,6 +200,8 @@ Thêm `GET /api/overview`, chỉ đọc:
 
 ### BE-7 · Bán vé nhiều trận
 
+**Đã bỏ (29/12/2026):** đồ án chỉ bán vé trận chung kết, nên không làm việc này.
+
 Trận 104 và sân MetLife đang viết cứng ở `catalog.py`, `advisor_data.py`, `world-cup.ts`, `App.tsx` và `TournamentSchedule.tsx`. Muốn bán nhiều trận cần:
 
 - Thêm cờ mở bán theo trận trong danh mục thay cho hằng số `FINAL`.
@@ -380,7 +382,9 @@ Hai điểm còn lại theo `web-design-guidelines` đã làm ngày 29/12/2026.
 
 Mỗi đợt dự định một commit cho từng việc UI, nhưng cả đợt 6 được ghép chung vì các việc sửa cùng file.
 
-Còn chờ người khác: Huy xem lại `snapshot.cpp` (BE-2). BE-7 cần cả nhóm duyệt.
+Còn chờ người khác: Huy xem lại `snapshot.cpp` (BE-2). BE-7 đã bỏ.
+
+Ảnh cầu thủ ở bảng thống kê đổi sang ảnh đầu và vai trong khung tròn như FIFA.com.
 
 ## Kiểm tra chung
 

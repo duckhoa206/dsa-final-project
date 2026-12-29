@@ -46,5 +46,6 @@
 | 28/12/2026 | Claude Code, skill frontend-design và web-design-guidelines | Đợt 6 của `plan.md`: làm lại giao diện (font, biến thiết kế, khung trang, tấm vé, trang Đặt vé, Tổng quan, Hướng dẫn, Cài đặt, mobile). Khoa phụ trách. | Build đạt, Playwright 26/26, Python 25/25. Chụp 10 trang ở 1440×900 và 390×844, sáng và tối, không tràn ngang. Thử Tab trên Đặt vé, Tổng quan, Cài đặt qua Crow, FastAPI và Vite thật với bản sao dữ liệu. |
 | 29/12/2026 | Claude Code | Cột nội dung chung tối đa 1040 px. `scripts/demo.py` không tải lại Crow và nlohmann/json khi đã có, ghi vào README. Khoa phụ trách. | Build thư mục trống: lần đầu 31 giây, lần sau 0,4 giây, đổi đường dẫn CMake 0,6 giây và không tải lại. Playwright 26/26. |
 | 29/12/2026 | Claude Code | Nút hủy bấm hai lần, bộ lọc và tab nằm trên địa chỉ trang, đổi cổng demo bằng biến môi trường. Khoa phụ trách. | Build đạt, Playwright 27/27 (thêm ca tải lại giữ bộ lọc), Python 25/25. Thử cổng web 5199 và giá trị sai. Xem nút hỏi lại ở 390×844. |
+| 29/12/2026 | Claude Code | Ảnh cầu thủ FIFA cắt đầu và vai, hiện khung tròn; nhập lại SQLite. Khoa phụ trách. | Xem 60 ảnh mẫu, 1.248 cầu thủ đều có ảnh, số liệu trong SQLite trùng bản trước. |
 
 Bàn giao cho Châu Kim Huy (A) qua commit. Lệnh chạy và kết quả của B nằm trong [test của B](tests/README.md) và [đo MC2](do-hieu-nang/README.md). Dữ liệu benchmark là giả lập.
