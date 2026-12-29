@@ -1,6 +1,6 @@
 # Tác giả: Phạm Đức Khoa
 # Id: 24149170
-# Lần truy cập cuối: 28/12/2026
+# Lần truy cập cuối: 29/12/2026
 # Nội dung: API danh mục World Cup 2026 và giữ vé
 
 import os
@@ -28,6 +28,7 @@ from advisor import (
 from advisor_data import RequestLimits, create_support_ticket, normalize, read_offers, retrieve_reference
 from catalog import DATA, DEFAULT_DB, load_catalog, load_pitch_photo
 from fifa_statistics import catalog_links, load_asset, load_datasets, load_overview, scoring_preview
+from player_analysis import build_player_analysis
 
 
 # Mọi body gửi lên đều là vài trường ngắn.
@@ -49,6 +50,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.catalog["statistics"] = overview
     app.state.fifa_statistics = load_datasets(app.state.db_path)
     app.state.team_flags = catalog_links(app.state.fifa_statistics, app.state.catalog["players"])
+    dataset = app.state.fifa_statistics.get("player")
+    app.state.player_summary, app.state.player_details = (
+        build_player_analysis(dataset) if dataset is not None else (None, {})
+    )
     async with httpx.AsyncClient(
         base_url=os.environ.get("CROW_BASE_URL", "http://127.0.0.1:8080"),
         timeout=5.0,
@@ -123,6 +128,24 @@ def statistics_asset(request: Request, digest: str):
         return api_error(404, "FIFA_ASSET_NOT_FOUND")
     content_type, body = asset
     return Response(body, media_type=content_type, headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+
+@app.get("/api/statistics/players/summary")
+def player_summary(request: Request):
+    summary = request.app.state.player_summary
+    if summary is None:
+        return api_error(503, "FIFA_DATASET_UNAVAILABLE")
+    return summary
+
+
+@app.get("/api/statistics/players/{player_id}")
+def player_detail(request: Request, player_id: str):
+    if request.app.state.player_summary is None:
+        return api_error(503, "FIFA_DATASET_UNAVAILABLE")
+    player = request.app.state.player_details.get(player_id)
+    if player is None:
+        return api_error(404, "PLAYER_NOT_FOUND")
+    return player
 
 
 @app.get("/api/statistics/{kind}")

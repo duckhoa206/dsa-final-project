@@ -153,6 +153,8 @@ Chạy từ thư mục gốc. Tệp tải về mặc định nằm trong `src/ba
 uv run --no-project --with pillow python src/backend/scripts/fetch_fifa_statistics.py
 ```
 
+Thêm `--stats-only` để cập nhật số liệu và đội hình, dùng lại ảnh và cờ từ bundle tại `--output` mà không cần Pillow.
+
 Dùng `--cache-dir` nếu muốn đặt cache ảnh gốc ở thư mục riêng. Dùng `--offline` để dựng lại bộ nhập từ cache hoặc `--full-size` để giữ ảnh gốc trong bộ nhập. Tệp `bundle.json` ghi lại các lượt tải ảnh thất bại. Các chỉ số mà nguồn công khai thiếu giá trị giữ dạng `null` và được hiển thị bằng dấu gạch ngang. Ví dụ, nguồn cầu thủ thiếu số trận giữ sạch lưới và số bàn thua ở nhóm thủ môn, còn nguồn đội tuyển có hai chỉ số này.
 
 Nhập bundle vào SQLite rồi khởi động lại FastAPI để nạp bảng mới.
@@ -166,6 +168,14 @@ SQLite lưu mỗi nội dung ảnh một lần theo mã SHA-256. Nhập lại c�
 Script cũng tạo bảng tổng quan có 48 đội, quy mô giải và sáu bảng dẫn đầu. Bảng chung cuộc dùng kết quả tải từ FIFA Calendar, xếp theo vòng đi tiếp, điểm, hiệu số và bàn thắng. Các trận phân định bằng luân lưu tính là hòa khi cộng điểm. Khi nguồn lịch từ FIFA không mở được, script dùng lịch đã đối chiếu trong danh mục. [Bảng chung cuộc do FIFA công bố](https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/final-tournament-standings) · [Trung tâm thống kê FIFA](https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/statistics)
 
 Lệnh nhập ở trên cập nhật tổng quan, hai bảng chi tiết và ảnh trong cùng giao dịch. Bundle báo tải thiếu ảnh sẽ bị từ chối. `GET /api/catalog/statistics` phục vụ tổng quan. Thêm `?preview=true` vào URL thống kê đội hoặc cầu thủ để nhận bốn dòng ghi bàn cho trang Lịch thi đấu.
+
+## Phân tích cầu thủ
+
+FastAPI tính một lần khi khởi động. `GET /api/statistics/players/summary` trả trung bình theo nhóm, thang biểu đồ và các chỉ số còn thiếu. `GET /api/statistics/players/{player_id}` trả hồ sơ, tổng số và phân tích từng cầu thủ. Chưa nhập thống kê cầu thủ thì cả hai trả 503. Mã cầu thủ lạ trả 404.
+
+Trung bình mỗi 90 phút bằng tổng chỉ số nhân 90 chia tổng phút của những người đã ra sân có số liệu đó. Tỷ lệ chuyền đúng tính từ tổng số đường chuyền đúng và tổng số đường chuyền. Tốc độ tối đa lấy trung bình cộng của người đá từ 180 phút.
+
+Dưới 90 phút chỉ có hồ sơ và tổng số. Từ 90 phút có biểu đồ dùng phân vị 5 và 95 của người đá từ 180 phút. Cầu thủ ngoài sân dùng chung thang, thủ môn dùng thang riêng. Từ 180 phút có thêm thứ hạng theo tỷ lệ người có chỉ số thấp hơn trong số các cầu thủ khác cùng vị trí cũng đá đủ 180 phút.
 
 ## Đồng hồ giữ vé trên web
 
