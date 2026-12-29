@@ -1,6 +1,6 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 16/12/2026
+// Lần truy cập cuối: 29/12/2026
 // Nội dung: Đọc dữ liệu thống kê FIFA đã nhập vào SQLite
 
 export type StatisticsKind = 'team' | 'player'
@@ -13,6 +13,7 @@ export type StatisticRow = {
   teamLabel?: string | null
   position?: string
   jerseyNumber?: number
+  birthDate?: string | null
   photoUrl?: string
   flagUrl?: string
   values: Record<string, StatisticValue>

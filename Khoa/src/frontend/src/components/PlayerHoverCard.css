@@ -1,0 +1,38 @@
+/*
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 29/12/2026
+Nội dung: Bố cục thẻ xem nhanh cầu thủ
+*/
+
+.player-hover-card {
+  display: grid;
+  gap: .5rem;
+  width: min(260px, var(--radix-hover-card-content-available-width));
+  padding: .75rem;
+  pointer-events: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-box);
+  background: var(--panel);
+  color: var(--color-foreground);
+  box-shadow: var(--shadow-float);
+  font-size: var(--fs-s);
+  z-index: 20;
+  animation: player-hover-appear 120ms ease-out;
+}
+
+.player-hover-profile { display: flex; align-items: center; gap: .625rem; }
+.player-hover-profile .fifa-portrait { width: 64px; height: 64px; border-radius: var(--r-pill); }
+.player-hover-profile .fifa-flag { display: inline-block; margin-inline-end: .325rem; }
+.player-hover-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .375rem; }
+.player-hover-stats > div { display: flex; flex-direction: column-reverse; justify-content: start; }
+.player-hover-stats dd { font-weight: 700; font-variant-numeric: tabular-nums; }
+.player-hover-stats dt, .player-hover-hint { color: var(--color-muted-foreground); }
+
+@keyframes player-hover-appear {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-hover-card { animation: none; }
+}

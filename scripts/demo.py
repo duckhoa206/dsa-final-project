@@ -226,6 +226,11 @@ def main():
             with (BUILD / "prepare.lock").open("a") as setup_lock:
                 fcntl.flock(setup_lock, fcntl.LOCK_EX)
                 prepare(local)
+            if args.test_fe:
+                database = local / "worldcup.sqlite"
+                python = BACKEND / ".venv/bin/python"
+                command(python, BACKEND / "catalog.py", "--db", database)
+                command(python, ROOT / "tests/fixtures/fifa_players.py", "--db", database)
             serve(local, test_fe=args.test_fe)
     except KeyboardInterrupt:
         print("\nĐã dừng.", flush=True)

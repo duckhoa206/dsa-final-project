@@ -2,7 +2,7 @@
 Tác giả: Phạm Đức Khoa
 Id: 24149170
 Lần truy cập cuối: 29/12/2026
-Nội dung: Bố cục hai bảng thống kê World Cup
+Nội dung: Bố cục bảng thống kê và vùng chọn cầu thủ World Cup
 */
 
 .fifa-panel {
@@ -90,3 +90,28 @@ Nội dung: Bố cục hai bảng thống kê World Cup
   .fifa-table th, .fifa-table td { padding-inline: .55rem; }
   .fifa-team-filter { max-width: 65%; }
 }
+
+.fifa-player-layout[data-narrow='false'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+}
+
+.fifa-player-tables { grid-area: 1 / 1; min-width: 0; }
+.fifa-player-tables .fifa-table-viewport { min-width: 0; }
+.fifa-player-tables tbody tr:has(button) { cursor: pointer; }
+.fifa-player-tables tbody tr:hover:has(button),
+.fifa-player-tables tbody tr:hover .fifa-name-column { background: var(--color-muted); }
+.fifa-player-tables .fifa-table tbody tr[data-selected],
+.fifa-player-tables .fifa-table tbody tr[data-selected] .fifa-name-column { background: var(--color-accent); }
+.fifa-player-tables .fifa-name-column { max-width: 215px; }
+.fifa-player-tables .fifa-identity > span { min-width: 0; }
+.fifa-player-tables .fifa-identity-name { color: var(--color-foreground); font-weight: 600; }
+.fifa-player-tables .fifa-identity-name:is(:hover, :focus-visible) { text-decoration: underline; }
+.fifa-player-tables .fifa-identity-meta { display: block; }
+.fifa-player-tables .fifa-identity-meta .fifa-flag { display: inline-block; margin-inline-end: .325rem; }
+
+.fifa-player-panel:has([data-narrow='true']) :is(button, input, select, .fifa-source) { min-height: 44px; }
+.fifa-player-layout[data-narrow='true'] .fifa-search > svg { top: 14px; }
+.fifa-player-layout[data-narrow='true'] .fifa-name-column { min-width: 170px; max-width: 170px; }
+.fifa-player-layout[data-narrow='true'] .fifa-identity .fifa-portrait { width: 32px; height: 32px; }

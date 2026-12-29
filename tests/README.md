@@ -4,6 +4,8 @@
 
 Đặt các ca chạy qua nhiều mô-đun và dữ liệu mẫu nhỏ dùng chung tại đây. D chuẩn bị kịch bản tích hợp hai khu, các thành viên liên quan đối chiếu kết quả mong đợi.
 
+`scripts/demo.py --test-fe` nạp [thống kê FIFA mẫu](fixtures/fifa_players.py) vào SQLite tạm để kiểm tra trang Thống kê cầu thủ và Lịch thi đấu. Bộ mẫu gồm 16 cầu thủ hư cấu ở bốn vị trí, đủ bốn mức số phút thi đấu, và hai đội.
+
 | Những phần phối hợp | Ca cần có |
 | --- | --- |
 | A, B và D | Lưu rồi nạp lại vẫn tra được mã cũ, xem đúng lượt gần hạn và giữ nguyên thứ tự chờ. |

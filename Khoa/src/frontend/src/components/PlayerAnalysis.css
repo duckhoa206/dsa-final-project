@@ -1,0 +1,121 @@
+/*
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 29/12/2026
+Nội dung: Khung phân tích, mạng nhện và thứ hạng cầu thủ
+*/
+
+.analysis-panel {
+  grid-area: 1 / 2;
+  position: sticky;
+  top: 12px;
+  min-width: 0;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  border-left: 1px solid var(--color-border);
+}
+
+.analysis-details { border-bottom: 1px solid var(--color-border); }
+.analysis-details summary {
+  min-height: 44px;
+  padding: .75rem 1rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+.analysis-details .analysis-header h2 { display: none; }
+.analysis-details .player-analysis { padding-top: 0; }
+.analysis-sheet {
+  max-height: 85dvh;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-radius: var(--r-box) var(--r-box) 0 0;
+  background: var(--panel);
+  box-shadow: none;
+}
+
+.player-analysis {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .875rem;
+  padding: 1rem;
+  font-size: var(--fs-s);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.player-analysis button {
+  padding: .4rem .625rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-control);
+  background: var(--color-card);
+  font-weight: 600;
+}
+.player-analysis button:hover { background: var(--color-muted); }
+.player-analysis button[aria-pressed='true'] {
+  border-color: var(--selected-border);
+  background: var(--color-accent);
+  color: var(--color-accent-foreground);
+}
+.player-analysis .analysis-back {
+  justify-self: start;
+  border: 0;
+  padding-inline: 0;
+}
+.player-analysis .analysis-back:hover { text-decoration: underline; background: var(--color-card); }
+:is(.analysis-sheet, .analysis-details) .player-analysis button { min-height: 44px; }
+.analysis-options, .analysis-profile { display: flex; align-items: center; gap: .75rem; }
+.analysis-options { flex-wrap: wrap; gap: .375rem; }
+.analysis-header { display: grid; gap: .5rem; }
+.analysis-header h2 { font-size: var(--fs-l); font-weight: 700; line-height: 1.35; }
+.analysis-profile > div { min-width: 0; }
+.analysis-profile .fifa-portrait { width: 72px; height: 72px; border-radius: var(--r-pill); }
+.analysis-header > p, .analysis-note, .analysis-rank, .analysis-average { color: var(--color-muted-foreground); }
+.analysis-totals { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-top: .25rem; }
+.analysis-totals dt { color: var(--color-muted-foreground); }
+.analysis-totals dd { font-size: var(--fs-l); font-weight: 700; }
+
+.analysis-chart { margin-inline: -.75rem; }
+.analysis-radar { display: block; max-width: 380px; margin-inline: auto; font-size: var(--fs-s); }
+.analysis-radar path { transition: d 250ms ease; }
+.analysis-chart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .25rem .875rem;
+  padding-inline: .75rem;
+  color: var(--color-muted-foreground);
+}
+.analysis-chart figcaption span { display: flex; align-items: center; gap: .375rem; }
+.analysis-chart figcaption span::before { content: ''; flex: none; width: 22px; border-top: 2px dashed; }
+.analysis-chart .analysis-primary { color: var(--color-foreground); }
+.analysis-chart .analysis-primary[data-kind='player'] { color: var(--brand-accent); }
+.analysis-chart .analysis-primary::before { border-top-style: solid; }
+.analysis-chart .analysis-primary[data-kind='player']::before { border-top-color: var(--color-primary); }
+.analysis-chart .analysis-primary[data-dashed='true']::before { border-top-style: dashed; }
+
+.analysis-group, .player-analysis footer {
+  border-top: 1px solid var(--color-border);
+  padding-top: .875rem;
+}
+.analysis-group h3 { font-size: var(--fs-m); font-weight: 700; margin-bottom: .625rem; }
+.analysis-group dl { display: grid; gap: .625rem; }
+.analysis-metric {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: .125rem .625rem;
+}
+.analysis-metric:has(.analysis-average) { grid-template-columns: minmax(0, 1fr) auto auto; }
+.analysis-metric dd { text-align: right; white-space: nowrap; }
+.analysis-metric dd:first-of-type { font-weight: 600; }
+.analysis-percent { grid-column: 1 / -1; }
+.analysis-rank { display: flex; align-items: center; gap: .75rem; }
+.analysis-rank > span { flex: 1; background: var(--color-muted); }
+.analysis-rank > span, .analysis-rank > span > span { display: block; height: 5px; border-radius: var(--r-pill); }
+.analysis-rank > span > span { background: var(--color-primary); }
+
+@media (prefers-reduced-motion: reduce) {
+  .analysis-radar path, .analysis-sheet { transition: none; animation: none; }
+}
