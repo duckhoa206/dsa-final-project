@@ -43,4 +43,4 @@ CTest đạt 6/6. Cùng kịch bản đã được kiểm qua Vite → FastAPI �
 | 10.000 | 0,0336 / 4,0727 | 0,0015 / 0,7907 |
 | 100.000 | 0,1376 / 198,3950 | 0,0017 / 7,3024 |
 
-Báo cáo Word còn mô tả CSV và cần cập nhật theo JSON đang dùng. Bản test riêng `Thiện/tests/test_c.cpp` và benchmark hủy của Thiện dùng mô hình thử nghiệm chưa khớp các kiểu trong lõi chung. Kiểm thử tích hợp sử dụng `test_waitlist_release`. Hồ sơ nộp còn cần đối chiếu minh chứng D1, phần biện minh cá nhân trong D3, nhật ký debug và AI-audit, D6–D7, xác nhận quy mô đo với giảng viên và gói D9.
+Báo cáo Word còn mô tả CSV và cần cập nhật theo JSON đang dùng. Bản test riêng `Thiện/tests/test_c.cpp` dùng mô hình thử nghiệm chưa khớp các kiểu trong lõi chung. [Benchmark hủy](../Thiện/so-sanh-khi-huy/README.md) đã chạy trên bảng băm và heap của lõi. Kiểm thử tích hợp sử dụng `test_waitlist_release`. Hồ sơ nộp còn cần đối chiếu minh chứng D1, phần biện minh cá nhân trong D3, nhật ký debug và AI-audit, D6–D7, xác nhận quy mô đo với giảng viên và gói D9.

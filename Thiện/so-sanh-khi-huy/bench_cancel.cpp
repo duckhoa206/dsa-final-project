@@ -1,146 +1,236 @@
-// So sánh hai cách xử lý lượt đã hủy:
-//   Eager = gỡ ngay khỏi heap lúc hủy.
-//   Lazy  = chỉ đổi trạng thái, dọn mục cũ khi truy vấn/tick.
-// Cùng tập lượt giữ hợp lệ, cùng chuỗi hủy cho cả hai cách (README mục 1).
+/*
+Tác giả: Nguyễn Ngọc Thiện
+Id: 24126216
+Lần truy cập cuối: 29/12/2026
+Nội dung: So sánh gỡ ngay và xóa lười sau một đợt hủy (Phạm Đức Khoa nối vào lõi dùng chung)
+*/
+
+// eager: hủy xong gỡ ngay mã khỏi ExpiryIndex, heap có chỉ mục vị trí đang dùng trong lõi.
+// lazy:  hủy chỉ đổi trạng thái trong HoldIndex, mục cũ nằm lại heap đến khi truy vấn mới dọn.
+// Hai cách nhận cùng tập lượt giữ và cùng chuỗi hủy.
+
+#include "expiry_index.hpp"
+#include "hold_index.hpp"
+#include "hold_rules.hpp"
+
+#include <algorithm>
 #include <chrono>
-#include <cstdio>
-#include <string>
+#include <cstdint>
+#include <cstdlib>
+#include <functional>
+#include <iostream>
+#include <limits>
+#include <queue>
+#include <random>
 #include <vector>
 
-#include "xac_nhan_huy/HoldService.hpp"
+namespace {
+constexpr unsigned seed = 230179;
+constexpr int repetitions = 7;
+constexpr int state_count = 8;
 
-using namespace ticket;
+using Entry = ExpiryIndex::Entry;
 using Clock = std::chrono::steady_clock;
 
-static double msSince(Clock::time_point t0) {
-    return std::chrono::duration<double, std::milli>(Clock::now() - t0).count();
-}
+struct Eager {
+    static constexpr const char* name = "eager";
+    ExpiryIndex index;
 
-// Sắp xếp trộn (merge sort) tự cài: dùng để lấy trung vị các lần đo và để xếp thứ tự hủy theo hạn.
-template <class T, class Less>
-static void mergeSort(std::vector<T>& v, Less less) {
-    if (v.size() < 2) return;
-    std::vector<T> tmp(v.size());
-    for (std::size_t w = 1; w < v.size(); w *= 2) {
-        for (std::size_t lo = 0; lo < v.size(); lo += 2 * w) {
-            std::size_t mid = std::min(lo + w, v.size()), hi = std::min(lo + 2 * w, v.size());
-            std::size_t i = lo, j = mid, k = lo;
-            while (i < mid && j < hi) tmp[k++] = less(v[j], v[i]) ? v[j++] : v[i++];  // ổn định
-            while (i < mid) tmp[k++] = v[i++];
-            while (j < hi) tmp[k++] = v[j++];
+    void add(const Entry& entry) { index.add(entry.second, entry.first); }
+    void on_cancel(HoldId id) { index.remove(id); }
+    std::optional<Entry> earliest(const HoldIndex&, std::size_t&) { return index.peek(); }
+    std::vector<HoldId> drain(const HoldIndex&) {
+        return index.pop_due(std::numeric_limits<Minute>::max());
+    }
+};
+
+struct Lazy {
+    static constexpr const char* name = "lazy";
+    // Xóa lười không cần gỡ ở giữa nên heap này không phải trả chi phí giữ chỉ mục vị trí.
+    std::priority_queue<Entry, std::vector<Entry>, std::greater<Entry>> heap;
+
+    void add(const Entry& entry) { heap.push(entry); }
+    void on_cancel(HoldId) {}
+    std::optional<Entry> earliest(const HoldIndex& holds, std::size_t& stale) {
+        while (!heap.empty()) {
+            if (holds.get(heap.top().second)->status == HoldStatus::HELD) return heap.top();
+            heap.pop();
+            ++stale;
         }
-        v.swap(tmp);
+        return std::nullopt;
     }
-}
-
-static double median(std::vector<double> v) {
-    mergeSort(v, [](double a, double b) { return a < b; });
-    return v[v.size() / 2];
-}
-
-struct Lcg {  // bộ sinh số giả ngẫu nhiên cố định -> mọi lần chạy cùng dữ liệu
-    std::uint64_t s;
-    std::uint64_t next() {
-        s = s * 6364136223846793005ULL + 1442695040888963407ULL;
-        return s >> 33;
+    std::vector<HoldId> drain(const HoldIndex& holds) {
+        std::vector<HoldId> due;
+        std::size_t stale = 0;
+        while (const auto next = earliest(holds, stale)) {
+            due.push_back(next->second);
+            heap.pop();
+        }
+        return due;
     }
 };
 
-struct Run {
-    double cancelMs = 0, firstQueryUs = 0, drainMs = 0;
-    std::size_t staleFirst = 0, heapAfterCancel = 0;
-    std::vector<State> finalStates;
+struct State {
+    HoldIndex holds;
+    std::vector<Entry> held;
+    std::vector<HoldId> cancelled;
 };
 
-static Run runOnce(CancelMode mode, const std::vector<std::string>& codes, const std::vector<Time>& ttl,
-                   const std::vector<std::size_t>& cancelIdx) {
-    const std::size_t n = codes.size();
-    HoldService svc(static_cast<int>(n), mode);
-    for (std::size_t i = 0; i < n; ++i) svc.request(codes[i], ttl[i], 0);
+struct Result {
+    std::int64_t cancel_ns = 0;
+    std::int64_t first_query_ns = 0;
+    std::int64_t drain_ns = 0;
+    std::size_t stale = 0;
+    std::vector<std::optional<Entry>> earliest;
+    std::vector<std::vector<HoldId>> drained;
 
-    Run r;
-    auto t0 = Clock::now();
-    for (std::size_t i : cancelIdx) svc.cancel(codes[i], 0);
-    r.cancelMs = msSince(t0);
-    r.heapAfterCancel = svc.expirySize();
-
-    Time next;
-    t0 = Clock::now();
-    svc.nextExpiry(next, &r.staleFirst);  // "truy vấn đầu tiên sau đợt hủy"
-    r.firstQueryUs = msSince(t0) * 1000.0;
-
-    t0 = Clock::now();
-    svc.tick(1'000'000'000);  // cho mọi lượt còn lại hết hạn: dọn nốt mục cũ
-    r.drainMs = msSince(t0);
-
-    std::string why;
-    if (!svc.checkInvariants(&why) || svc.available() != svc.capacity()) {
-        std::printf("LOI bat bien: %s\n", why.c_str());
-        std::exit(1);
+    bool same_answers(const Result& other) const {
+        return earliest == other.earliest && drained == other.drained;
     }
-    for (const std::string& c : codes) r.finalStates.push_back(svc.lookup(c)->state());
-    return r;
+};
+
+std::int64_t elapsed_ns(Clock::time_point start) {
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - start).count();
+}
+
+template<class Method>
+Result run(std::vector<State>& states) {
+    std::vector<Method> methods(states.size());
+    std::vector<std::vector<Hold>> originals(states.size());
+    for (std::size_t i = 0; i < states.size(); ++i) {
+        for (const auto& entry : states[i].held) methods[i].add(entry);
+        for (auto id : states[i].cancelled) originals[i].push_back(*states[i].holds.get(id));
+    }
+
+    Result result;
+    result.earliest.resize(states.size());
+    result.drained.resize(states.size());
+
+    auto start = Clock::now();
+    for (std::size_t i = 0; i < states.size(); ++i) {
+        for (auto id : states[i].cancelled) {
+            const auto closed = close_hold(*states[i].holds.get(id), 0, HoldStatus::CANCELLED);
+            states[i].holds.put(*closed.value);
+            methods[i].on_cancel(id);
+        }
+    }
+    result.cancel_ns = elapsed_ns(start);
+
+    start = Clock::now();
+    for (std::size_t i = 0; i < states.size(); ++i) {
+        result.earliest[i] = methods[i].earliest(states[i].holds, result.stale);
+    }
+    result.first_query_ns = elapsed_ns(start);
+
+    start = Clock::now();
+    for (std::size_t i = 0; i < states.size(); ++i) {
+        result.drained[i] = methods[i].drain(states[i].holds);
+    }
+    result.drain_ns = elapsed_ns(start);
+
+    // Trả trạng thái ban đầu để lần chạy sau dùng cùng dữ liệu.
+    for (std::size_t i = 0; i < states.size(); ++i) {
+        for (const auto& hold : originals[i]) states[i].holds.put(hold);
+    }
+    return result;
+}
+
+// Đáp án độc lập với cả hai heap: bỏ các lượt đã hủy rồi sắp theo (hạn, mã).
+Result expected(const std::vector<State>& states) {
+    Result result;
+    for (const auto& state : states) {
+        auto cancelled = state.cancelled;
+        std::sort(cancelled.begin(), cancelled.end());
+        std::vector<Entry> remaining;
+        for (const auto& entry : state.held) {
+            if (!std::binary_search(cancelled.begin(), cancelled.end(), entry.second)) {
+                remaining.push_back(entry);
+            }
+        }
+        std::sort(remaining.begin(), remaining.end());
+        result.earliest.push_back(remaining.empty() ? std::nullopt : std::optional(remaining.front()));
+        auto& ids = result.drained.emplace_back();
+        for (const auto& entry : remaining) ids.push_back(entry.second);
+    }
+    return result;
+}
+
+struct Scenario {
+    const char* name;
+    int percent;
+    bool soonest;
+};
+
+bool benchmark(int records) {
+    std::mt19937 random(seed);
+    std::vector<State> states(state_count);
+    for (auto& state : states) {
+        // Cùng quy tắc chọn khoảng 10% HELD và khoảng hạn 10–309 như MC1, MC2.
+        for (HoldId id = 1; id <= records; ++id) {
+            const Minute expiry = 10 + random() % 300;
+            const bool held = (id / 2) % 10 == 0;
+            state.holds.put({id, id % 2 ? "A" : "B", "khach-" + std::to_string(id), 0, expiry,
+                             held ? HoldStatus::HELD : HoldStatus::EXPIRED});
+            if (held) state.held.emplace_back(expiry, id);
+        }
+    }
+
+    const Scenario scenarios[] = {
+        {"random_10", 10, false},
+        {"random_50", 50, false},
+        {"random_90", 90, false},
+        {"soonest_50", 50, true},
+    };
+    for (const auto& scenario : scenarios) {
+        for (auto& state : states) {
+            auto order = state.held;
+            // Chọn lượt sắp hết hạn nhất, nhưng vẫn hủy theo thứ tự ngẫu nhiên.
+            if (scenario.soonest) std::sort(order.begin(), order.end());
+            else std::shuffle(order.begin(), order.end(), random);
+            order.resize(order.size() * scenario.percent / 100);
+            std::shuffle(order.begin(), order.end(), random);
+            state.cancelled.clear();
+            for (const auto& entry : order) state.cancelled.push_back(entry.second);
+        }
+
+        const auto answer = expected(states);
+        if (!run<Eager>(states).same_answers(answer) || !run<Lazy>(states).same_answers(answer)) {
+            return false;
+        }
+
+        bool matched = true;
+        const auto measure = [&](int repetition, auto method) {
+            using Method = decltype(method);
+            const auto result = run<Method>(states);
+            matched = matched && result.same_answers(answer);
+            std::cout << records << ',' << states.front().held.size() << ',' << scenario.name << ','
+                      << states.front().cancelled.size() << ',' << repetition << ',' << Method::name
+                      << ',' << state_count << ',' << result.cancel_ns << ','
+                      << result.first_query_ns << ',' << result.drain_ns << ',' << result.stale << '\n';
+        };
+        for (int repetition = 1; repetition <= repetitions; ++repetition) {
+            if (repetition % 2 == 1) {
+                measure(repetition, Eager{});
+                measure(repetition, Lazy{});
+            } else {
+                measure(repetition, Lazy{});
+                measure(repetition, Eager{});
+            }
+        }
+        if (!matched) return false;
+    }
+    return true;
+}
 }
 
 int main() {
-    const std::size_t N = 200000;
-    const int REPEAT = 5;
-
-    std::vector<std::string> codes(N);
-    std::vector<Time> ttl(N);
-    Lcg rng{12345};
-    for (std::size_t i = 0; i < N; ++i) {
-        codes[i] = "VE" + std::to_string(i);
-        ttl[i] = 1 + static_cast<Time>(rng.next() % 1'000'000);
-    }
-
-    // Thứ tự các lượt theo hạn tăng dần (cho kịch bản "hủy các lượt sắp hết hạn nhất").
-    std::vector<std::size_t> byDeadline(N);
-    for (std::size_t i = 0; i < N; ++i) byDeadline[i] = i;
-    mergeSort(byDeadline, [&](std::size_t a, std::size_t b) { return ttl[a] < ttl[b]; });
-
-    // Thứ tự ngẫu nhiên (Fisher–Yates).
-    std::vector<std::size_t> shuffled(N);
-    for (std::size_t i = 0; i < N; ++i) shuffled[i] = i;
-    for (std::size_t i = N - 1; i > 0; --i) std::swap(shuffled[i], shuffled[rng.next() % (i + 1)]);
-
-    std::printf("N = %zu lượt giữ, mỗi số liệu là trung vị của %d lần đo\n\n", N, REPEAT);
-    std::printf("%-26s %-6s %9s %12s %14s %12s %10s\n", "kich ban", "cach", "huy(ms)", "truy van 1(us)",
-                "muc cu don o TV1", "heap sau huy", "don not(ms)");
-
-    struct Scenario { const char* name; const std::vector<std::size_t>* order; double frac; };
-    const Scenario scenarios[] = {
-        {"huy 10% ngau nhien", &shuffled, 0.10},
-        {"huy 50% ngau nhien", &shuffled, 0.50},
-        {"huy 90% ngau nhien", &shuffled, 0.90},
-        {"huy 50% sap het han nhat", &byDeadline, 0.50},
-    };
-
-    for (const Scenario& sc : scenarios) {
-        std::size_t k = static_cast<std::size_t>(N * sc.frac);
-        std::vector<std::size_t> cancelIdx(sc.order->begin(), sc.order->begin() + k);
-
-        Run first[2];
-        std::vector<double> cm[2], qm[2], dm[2];
-        for (int rep = 0; rep < REPEAT; ++rep) {
-            for (int m = 0; m < 2; ++m) {
-                Run r = runOnce(m == 0 ? CancelMode::Eager : CancelMode::Lazy, codes, ttl, cancelIdx);
-                if (rep == 0) first[m] = r;
-                cm[m].push_back(r.cancelMs);
-                qm[m].push_back(r.firstQueryUs);
-                dm[m].push_back(r.drainMs);
-            }
+    std::cout << "records,held,scenario,cancelled,repetition,method,states,"
+                 "cancel_ns,first_query_ns,drain_ns,stale_removed\n";
+    for (int records : {10000, 100000}) {
+        if (!benchmark(records)) {
+            std::cerr << "Hai cách trả kết quả khác đáp án tại N=" << records << '\n';
+            return EXIT_FAILURE;
         }
-        // README mục 2: so kết quả TRƯỚC khi đo -> hai cách phải ra cùng trạng thái cuối.
-        if (first[0].finalStates != first[1].finalStates) {
-            std::printf("KET QUA KHONG KHOP o kich ban '%s'\n", sc.name);
-            return 1;
-        }
-        for (int m = 0; m < 2; ++m)
-            std::printf("%-26s %-6s %9.2f %12.2f %14zu %12zu %10.2f\n", m == 0 ? sc.name : "",
-                        m == 0 ? "Eager" : "Lazy", median(cm[m]), median(qm[m]), first[m].staleFirst,
-                        first[m].heapAfterCancel, median(dm[m]));
     }
-    std::printf("\nKet qua cuoi cua hai cach KHOP o moi kich ban.\n");
-    return 0;
+    return EXIT_SUCCESS;
 }

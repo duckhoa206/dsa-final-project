@@ -102,3 +102,6 @@ target_link_libraries(benchmark_lookup PRIVATE ticket_core)
 
 add_executable(benchmark_expiry EXCLUDE_FROM_ALL Khoa/do-hieu-nang/benchmark_expiry.cpp)
 target_link_libraries(benchmark_expiry PRIVATE ticket_core)
+
+add_executable(benchmark_cancel EXCLUDE_FROM_ALL "Thiện/so-sanh-khi-huy/bench_cancel.cpp")
+target_link_libraries(benchmark_cancel PRIVATE ticket_core)
