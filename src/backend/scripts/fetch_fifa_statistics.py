@@ -13,7 +13,7 @@ from io import BytesIO
 import json
 from pathlib import Path
 import re
-from tempfile import NamedTemporaryFile
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 from urllib.error import URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
@@ -118,7 +118,7 @@ EXTRAS = {
     "attack": ("Goals", "PenaltiesScored", "Penalties", "AttemptAtGoalOffTarget",
                "AttemptAtGoalBlocked", "AttemptAtGoalInsideThePenaltyArea", "AttemptAtGoalOutsideThePenaltyArea",
                "HeadedAttemptAtGoal", "GoalsInsideThePenaltyArea", "GoalsOutsideThePenaltyArea",
-               "GoalsFromDirectFreeKicks"),
+               "GoalsFromDirectFreeKicks", "TakeOnsCompleted"),
     "distribution": ("PassesCompleted", "CrossesCompleted", "AttemptedBallProgressions",
                      "CompletedBallProgressions", "LinebreaksAttempted", "LinebreaksAttemptedCompleted",
                      "DirectFreeKicks", "IndirectFreeKicks", "ThrowIns"),
@@ -141,6 +141,7 @@ EXTRA_LABELS = {
     "GoalsInsideThePenaltyArea": "Bàn thắng trong vòng cấm",
     "GoalsOutsideThePenaltyArea": "Bàn thắng ngoài vòng cấm",
     "GoalsFromDirectFreeKicks": "Bàn thắng từ đá phạt trực tiếp",
+    "TakeOnsCompleted": "Rê bóng qua người",
     "PassesCompleted": "Đường chuyền thành công",
     "CrossesCompleted": "Quả tạt thành công",
     "AttemptedBallProgressions": "Lần đưa bóng tiến lên",
@@ -361,7 +362,7 @@ def collect_assets(urls, output, cache, options, image_module):
     return assets, linked, failures
 
 
-def make_groups(group_config, records, statistics, assets_by_url):
+def make_groups(group_config, records, statistics):
     labels = {**EXTRA_LABELS, **{metric: label for metric, label in GLOSSARY.values()}}
     available = {key for values in statistics.values() for key, value in values.items() if value is not None}
     result = []
@@ -384,8 +385,6 @@ def make_groups(group_config, records, statistics, assets_by_url):
             values = statistics.get(record["id"], {})
             rows.append({
                 **record,
-                "flag": assets_by_url.get(record.get("flag")),
-                "photo": assets_by_url.get(record.get("photo")),
                 "values": {key: values.get(key) for key in columns},
             })
         if category == "top_scorer":
@@ -424,6 +423,31 @@ def refresh_photos(options, cache, image_module):
     print(f"{len(assets)} ảnh cầu thủ đã làm lại · {options.output}")
 
 
+def reuse_assets(bundle, kind, records):
+    """Gắn lại ảnh và cờ theo mã dòng trong từng loại bảng."""
+    fields = ("flag", "photo")
+    previous = {}
+    groups = bundle["datasets"].get(kind, {}).get("groups", [])
+    record_ids = {record["id"] for record in records}
+    for group in groups:
+        for row in group["rows"]:
+            row_id = row["id"]
+            links = previous.setdefault(row_id, dict.fromkeys(fields))
+            for field in fields:
+                digest = row.get(field)
+                if not digest:
+                    continue
+                if (row_id not in record_ids or digest not in bundle["assets"]
+                        or links[field] not in (None, digest)):
+                    label = "cờ" if field == "flag" else "ảnh"
+                    raise SystemExit(f"Không gắn lại được {label} cũ cho {kind} mã {row_id}.")
+                links[field] = digest
+    for record in records:
+        if record["id"] not in previous:
+            raise SystemExit(f"Mã {kind} mới {record['id']} chưa có trong bundle cũ.")
+    return [{**record, **previous[record["id"]]} for record in records]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=DEFAULT_BUNDLE, help="Path of bundle.json")
@@ -433,11 +457,14 @@ def main():
     parser.add_argument("--full-size", action="store_true", help="Store the original player images")
     parser.add_argument("--photos-only", action="store_true", help="Only rebuild player photos in an existing bundle")
     parser.add_argument("--no-assets", action="store_true", help="Fetch statistics only for testing")
+    parser.add_argument("--stats-only", action="store_true", help="Cập nhật số liệu và đội hình, dùng lại ảnh và cờ")
     options = parser.parse_args()
     if not 1 <= options.workers <= 24:
         parser.error("--workers must be between 1 and 24")
+    if options.stats_only and (options.photos_only or options.no_assets or options.full_size):
+        parser.error("--stats-only không đi cùng --photos-only, --no-assets, --full-size")
     image_module = None
-    if not options.no_assets and not options.full_size:
+    if not options.stats_only and not options.no_assets and not options.full_size:
         try:
             from PIL import Image as image_module
         except ImportError:
@@ -447,6 +474,19 @@ def main():
         if not image_module:
             parser.error("--photos-only cần Pillow và không đi cùng --full-size, --no-assets")
         return refresh_photos(options, cache, image_module)
+    bundle = None
+    if options.stats_only:
+        if not options.output.is_file():
+            raise SystemExit(f"Không tìm thấy bundle cũ tại {options.output}.")
+        bundle = json.loads(options.output.read_bytes())
+        if not options.offline:
+            # Dùng cache tạm để tải số liệu mới và giữ cache cũ.
+            with TemporaryDirectory() as temporary_cache:
+                return rebuild_bundle(options, Path(temporary_cache), image_module, bundle)
+    return rebuild_bundle(options, cache, image_module, bundle)
+
+
+def rebuild_bundle(options, cache, image_module, bundle):
     teams, players = roster(cache, options.offline, options.workers)
     datasets = {}
     for kind, records in (("team", teams), ("player", players)):
@@ -462,25 +502,36 @@ def main():
         player_or_team_ids = {record["id"] for record in records}
         unknown = sorted(statistic_rows.keys() - player_or_team_ids)
         datasets[kind] = (route, upstream, records, group, statistic_rows, unknown)
-    urls = {record[field] for record in players + teams for field in ("photo", "flag") if record.get(field)}
-    assets, linked, failures = ({}, {}, []) if options.no_assets else collect_assets(
-        urls, options.output.parent, cache, options, image_module,
-    )
-    bundle = {
-        "datasets": {}, "assets": assets, "missingAssets": failures,
-        "overview": tournament_overview(cache, options.offline),
-    }
+    if bundle is None:
+        urls = {record[field] for record in players + teams for field in ("photo", "flag") if record.get(field)}
+        assets, linked, failures = ({}, {}, []) if options.no_assets else collect_assets(
+            urls, options.output.parent, cache, options, image_module,
+        )
+        bundle = {
+            "datasets": {}, "assets": assets, "missingAssets": failures,
+            "overview": tournament_overview(cache, options.offline),
+        }
+    rebuilt = {}
     for kind, (route, upstream, records, group, stats, unknown) in datasets.items():
-        groups = make_groups(group, records, stats, linked)
-        bundle["datasets"][kind] = {
+        if options.stats_only:
+            records = reuse_assets(bundle, kind, records)
+        else:
+            records = [{
+                **record,
+                "flag": linked.get(record.get("flag")),
+                "photo": linked.get(record.get("photo")),
+            } for record in records]
+        groups = make_groups(group, records, stats)
+        rebuilt[kind] = {
             "source": f"https://www.fifa.com{route}",
             "statisticsSource": upstream,
             "unmatchedStatisticIds": unknown,
             "groups": groups,
         }
         print(f"{kind}: {len(records)} bản ghi · {len(groups)} tab · {len(unknown)} mã chưa xác minh")
+    bundle["datasets"] = rebuilt
     write_file(options.output, json.dumps(bundle, ensure_ascii=False, separators=(",", ":")).encode() + b"\n")
-    print(f"{len(assets)} asset khác nhau · {len(failures)} lỗi tải · {options.output}")
+    print(f"{len(bundle['assets'])} asset khác nhau · {len(bundle['missingAssets'])} lỗi tải · {options.output}")
 
 
 if __name__ == "__main__":
