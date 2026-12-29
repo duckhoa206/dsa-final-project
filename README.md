@@ -13,7 +13,7 @@
 
 ## Chạy local
 
-Trên Linux, macOS hoặc WSL, cài **Git, Python 3.11+, uv, Node.js 22.12+ và npm**, cùng **trình biên dịch C++17 và Make**. Lệnh dùng CMake có sẵn trong PATH hoặc để uv tải CMake. Lần đầu cần mạng để tải các thư viện còn thiếu.
+Trên Linux, macOS hoặc WSL, cài **Git, Python 3.11+, uv, Node.js 22.12+ và npm**, cùng **trình biên dịch C++17 và Make**. Lệnh dùng CMake có sẵn trong PATH hoặc để uv tải CMake.
 
 Từ thư mục gốc của repo:
 
@@ -21,7 +21,24 @@ Từ thư mục gốc của repo:
 npm run demo
 ```
 
+Không cần cài hay build gì trước. **Lần chạy đầu cần mạng** và lâu hơn vì phải tải Asio, Crow, nlohmann/json, thư viện Python, gói npm rồi biên dịch lõi C++. Từ lần sau lệnh này dùng lại những gì đã tải và mở web sau vài giây.
+
+Chỉ phải tải lại khi:
+
+- thư mục `build/`, `node_modules/` hoặc `src/backend/.venv/` bị xóa;
+- phiên bản thư viện trong `CMakeLists.txt`, `package-lock.json` hoặc `uv.lock` thay đổi.
+
+Máy chưa cài CMake thì uv chạy một bản tạm và đôi khi phải tải lại bản đó. Muốn tránh, cài cố định một lần bằng `uv tool install cmake`.
+
 Lệnh build và chạy **Crow (C++)**, **FastAPI** và **Vite**, đồng thời chuẩn bị SQLite từ dữ liệu trong repo nếu máy chưa có database. Mở URL sau dòng **Mở web**. Vite ưu tiên cổng 5174, FastAPI 8000 và Crow 8080. Mỗi dịch vụ tự dùng cổng trống nếu cổng ưu tiên đang bận. Nhấn **Ctrl+C** để dừng cả ba.
+
+Đổi cổng bằng biến môi trường đặt trước lệnh:
+
+```bash
+TICKETING_WEB_PORT=3000 npm run demo
+```
+
+`TICKETING_WEB_PORT` là cổng của trang web. `TICKETING_API_PORT` (FastAPI) và `TICKETING_CROW_PORT` (Crow) đổi tương tự, có thể đặt cùng lúc.
 
 Để bật Gemini và OpenRouter cho trợ lý tư vấn vé, dùng [tệp mẫu `.env.example`](src/backend/.env.example) theo [hướng dẫn cấu hình API](src/backend/README.md#cấu-hình-gemini-và-openrouter).
 

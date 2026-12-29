@@ -1,6 +1,6 @@
 # Tác giả: Phạm Đức Khoa
 # Id: 24149170
-# Lần truy cập cuối: 20/12/2026
+# Lần truy cập cuối: 29/12/2026
 # Nội dung: Chạy local hệ thống đặt vé sự kiện thể thao
 
 import argparse
@@ -9,6 +9,7 @@ import hashlib
 import os
 from pathlib import Path
 from contextlib import nullcontext
+import re
 import shutil
 import signal
 import socket
@@ -52,6 +53,17 @@ def asio_include():
     return include
 
 
+def fetched_libraries():
+    """Phiên bản thư viện C++ mà CMakeLists.txt cần, và đã tải đủ hay chưa."""
+    tags = " ".join(re.findall(r"GIT_TAG\s+(\S+)", (ROOT / "CMakeLists.txt").read_text()))
+    stamp = BUILD / ".fetched-libraries"
+    ready = stamp.is_file() and stamp.read_text() == tags and all(
+        (BUILD / "_deps" / f"{name}-src/CMakeLists.txt").is_file()
+        for name in ("nlohmann_json", "crow")
+    )
+    return stamp, tags, ready
+
+
 def prepare(local):
     missing = [tool for tool in ("git", "uv", "node", "npm") if not shutil.which(tool)]
     if missing:
@@ -59,8 +71,12 @@ def prepare(local):
 
     print("Đang build lõi C++…", flush=True)
     cmake = ["cmake"] if shutil.which("cmake") else ["uv", "tool", "run", "--from", "cmake", "cmake"]
+    # Không cho CMake tải lại khi thư viện đã có: đường dẫn CMake do uv cấp có thể đổi giữa các lần chạy.
+    stamp, tags, ready = fetched_libraries()
     command(*cmake, "-S", ROOT, "-B", BUILD, "-DTICKETING_BUILD_HTTP=ON",
+            f"-DFETCHCONTENT_FULLY_DISCONNECTED={'ON' if ready else 'OFF'}",
             f"-DASIO_INCLUDE_DIR={asio_include()}")
+    stamp.write_text(tags)
     command(*cmake, "--build", BUILD, "--target", "ticket_http", "--parallel", "2")
 
     print("Đang kiểm tra thư viện Python và frontend…", flush=True)
@@ -78,6 +94,13 @@ def prepare(local):
     bundle = local / "fifa/bundle.json"
     if not database.exists() and bundle.is_file():
         command(sys.executable, BACKEND / "fifa_statistics.py", bundle, "--db", database)
+
+
+def preferred_port(name, default):
+    value = os.environ.get(name, str(default))
+    if not value.isdigit() or not 0 < int(value) < 65536:
+        raise RuntimeError(f"{name} phải là số cổng từ 1 đến 65535, đang là {value!r}.")
+    return int(value)
 
 
 def reserve_port(preferred):
@@ -140,7 +163,9 @@ def stop(services):
 
 def serve(local, *, test_fe=False):
     services = []
-    with reserve_port(8080) as crow, reserve_port(8000) as api, reserve_port(5174) as web:
+    with reserve_port(preferred_port("TICKETING_CROW_PORT", 8080)) as crow, \
+            reserve_port(preferred_port("TICKETING_API_PORT", 8000)) as api, \
+            reserve_port(preferred_port("TICKETING_WEB_PORT", 5174)) as web:
         try:
             core_url = start(services, "Crow", crow, "/api/sections",
                              lambda _: [BUILD / "ticket_http", FRONTEND / "src/assets/demo-seats.json",
