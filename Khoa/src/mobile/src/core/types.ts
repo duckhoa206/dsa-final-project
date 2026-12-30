@@ -1,6 +1,6 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 29/12/2026
+// Lần truy cập cuối: 30/12/2026
 // Nội dung: Kiểu dữ liệu chung của ứng dụng và nhãn vé
 
 export type Section = {
@@ -27,6 +27,25 @@ export type Release = {
   hold: Hold
   freed_section_id: string | null
   promoted: Hold | null
+}
+
+// Lượt vừa đóng trên máy này. waited là bị hủy khi còn xếp hàng, promoted là mã lượt chờ nhận vé thay.
+export type Outcome = { hold: Hold; waited: boolean; promoted?: number }
+
+// Nhật ký hiện trong nút chuông. PROMOTED là lượt chờ được cấp vé, LEFT là tự rời hàng chờ.
+export const noticeKinds = {
+  HELD: 'đã được giữ', WAITING: 'đã vào hàng chờ', PROMOTED: 'đã được cấp vé', CONFIRMED: 'đã xác nhận',
+  CANCELLED: 'đã hủy', LEFT: 'đã rời hàng chờ', EXPIRED: 'đã hết hạn giữ',
+} as const
+export type NoticeKind = keyof typeof noticeKinds
+export type Notice = { hold_id: number; section_id: string; kind: NoticeKind; at: number; seen: boolean }
+export const noticeTitle = ({ hold_id, kind }: Notice) => `Mã ${hold_id} ${noticeKinds[kind]}`
+
+export function noticeTime(at: number) {
+  const date = new Date(at)
+  const pad = (value: number) => String(value).padStart(2, '0')
+  const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`
+  return date.toDateString() === new Date().toDateString() ? time : `${time} ngày ${pad(date.getDate())}/${pad(date.getMonth() + 1)}`
 }
 
 export type Overview = {

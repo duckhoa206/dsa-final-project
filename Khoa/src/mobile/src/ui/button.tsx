@@ -1,6 +1,6 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 29/12/2026
+// Lần truy cập cuối: 30/12/2026
 // Nội dung: Nút bấm, nút biểu tượng và nút phải bấm hai lần
 
 import { useEffect, useState } from 'react'
@@ -66,8 +66,8 @@ export function Button({ title, onPress, kind = 'primary', icon, busy, disabled,
   </Pressable>
 }
 
-export function IconButton({ name, label, onPress, disabled, color, plain }: {
-  name: IconName; label: string; onPress: () => void; disabled?: boolean; color?: string; plain?: boolean
+export function IconButton({ name, label, onPress, disabled, color, plain, dot }: {
+  name: IconName; label: string; onPress: () => void; disabled?: boolean; color?: string; plain?: boolean; dot?: boolean
 }) {
   const theme = useTheme()
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }}
@@ -77,6 +77,7 @@ export function IconButton({ name, label, onPress, disabled, color, plain }: {
         backgroundColor: theme.card, borderColor: theme.line }),
     })}>
     <Icon name={name} color={color} />
+    {dot && <View style={{ position: 'absolute', top: 9, right: 9, width: 10, height: 10, borderRadius: 5, borderWidth: 1, borderColor: theme.background, backgroundColor: theme.alert }} />}
   </Pressable>
 }
 

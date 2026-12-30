@@ -1,6 +1,6 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 28/12/2026
+// Lần truy cập cuối: 30/12/2026
 // Nội dung: Luồng chọn vị trí, giữ và xác nhận vé
 
 import { useEffect, useRef, useState } from 'react'
@@ -8,6 +8,7 @@ import type { FormEvent } from 'react'
 import { errorMessage } from '../api/tickets'
 import type { Hold, Inventory, TicketsClient } from '../api/tickets'
 import type { SeatOffer } from '../data/demo-seats'
+import { announceOutcome } from '../lib/outcomes'
 import { listTickets, readActiveHold, storedToken, writeActiveHold } from '../lib/my-tickets'
 
 type Options = {
@@ -79,6 +80,7 @@ export function useBooking({ tickets, offers, inventory, loading, inventoryError
         if (cancelled) return
         if (next.status !== hold!.status || next.remaining_ms != null && holdDeadline === null) {
           receiveBookingHold(next)
+          if (next.status === 'EXPIRED') announceOutcome({ hold: next })
           void refreshInventory()
           return
         }
@@ -108,10 +110,13 @@ export function useBooking({ tickets, offers, inventory, loading, inventoryError
     try {
       if (existing && operations) {
         try {
-          await operations.cancelHold(existing.hold_id)
+          const release = await operations.cancelHold(existing.hold_id)
+          // Đổi sang ghế khác cũng nhả ghế cũ, nhưng người dùng đang chọn tiếp nên không chen ngang.
+          if (!offer) announceOutcome({ hold: release.hold, promoted: release.promoted?.hold_id })
         } catch (error) {
           const state = await tickets.lookupHold(String(existing.hold_id))
           if (state.status === 'HELD') throw error
+          if (state.status === 'EXPIRED' || !offer && state.status === 'CANCELLED') announceOutcome({ hold: state })
         }
       }
       receiveBookingHold(null)
@@ -170,12 +175,18 @@ export function useBooking({ tickets, offers, inventory, loading, inventoryError
     setSending(true)
     setHoldError('')
     try {
-      receiveBookingHold(await tickets.operations.confirmHold(id))
+      const confirmed = await tickets.operations.confirmHold(id)
+      receiveBookingHold(confirmed)
+      announceOutcome({ hold: confirmed })
       setReviewing(false)
     } catch (error) {
       setHoldError(errorMessage(error))
       const readBack = await tickets.lookupHold(String(id)).catch(() => null)
-      if (readBack) receiveBookingHold(readBack)
+      if (readBack) {
+        receiveBookingHold(readBack)
+        // Mất kết nối giữa chừng thì trạng thái đọc lại mới là kết quả thật.
+        if (readBack.status !== 'HELD') announceOutcome({ hold: readBack })
+      }
     } finally {
       await refreshInventory()
       holdPending.current = false

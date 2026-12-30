@@ -1,6 +1,6 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 28/12/2026
+// Lần truy cập cuối: 30/12/2026
 // Nội dung: Các lượt tạo trên trình duyệt này
 
 export type MyTicket = {
@@ -17,7 +17,7 @@ const activeKey = 'dsa-active-hold'
 const limit = 20
 // Bản trong bộ nhớ dùng khi trình duyệt chặn localStorage hoặc đang chạy dữ liệu mẫu.
 let memory: MyTicket[] = []
-let persist = true
+export let persist = true
 const listeners = new Set<() => void>()
 
 // Dữ liệu mẫu đặt lại mỗi lần tải trang nên không ghi đè vé thật đã lưu.

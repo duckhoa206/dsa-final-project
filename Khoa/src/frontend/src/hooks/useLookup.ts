@@ -1,6 +1,6 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 28/12/2026
+// Lần truy cập cuối: 30/12/2026
 // Nội dung: Tra mã, xác nhận và hủy lượt
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -8,6 +8,7 @@ import type { Dispatch, FormEvent, SetStateAction } from 'react'
 import { errorMessage } from '../api/tickets'
 import type { Hold, Release, TicketsClient } from '../api/tickets'
 import { storedToken } from '../lib/my-tickets'
+import { announceOutcome } from '../lib/outcomes'
 
 type Options = {
   tickets: TicketsClient
@@ -129,10 +130,12 @@ export function useLookup({ tickets, active, code, showCode, onReleases, refresh
       if (action === 'confirm') {
         const confirmed = await operations.confirmHold(id, enteredToken)
         setLookupResult(confirmed)
+        announceOutcome({ hold: confirmed })
         onReleases(current => current?.hold_id === id ? confirmed : current)
       } else {
         const release = await operations.cancelHold(id, enteredToken)
         updateAfterReleases([release])
+        announceOutcome({ hold: release.hold, promoted: release.promoted?.hold_id, waited: lookupResult.status === 'WAITING' })
         setPromoted(release.promoted)
       }
     } catch (error) {

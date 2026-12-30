@@ -1,6 +1,6 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 29/12/2026
+// Lần truy cập cuối: 30/12/2026
 // Nội dung: Thanh tab khi mở app bằng trình duyệt, thay cho thanh tab gốc của iOS
 
 import { Tabs } from 'expo-router/js-tabs'
@@ -21,7 +21,7 @@ export default function TabsLayout() {
   const open = useMyTickets().tickets.filter(({ hold }) => hold.status === 'HELD' || hold.status === 'WAITING').length
   return <Tabs screenOptions={{
     headerShown: false, tabBarActiveTintColor: theme.accent, tabBarInactiveTintColor: theme.muted,
-    tabBarStyle: { height: 64, paddingTop: 6, paddingBottom: 10, backgroundColor: theme.card, borderTopColor: theme.line }, tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11, lineHeight: 16 },
+    tabBarStyle: { height: 76, paddingTop: 4, paddingBottom: 12, backgroundColor: theme.card, borderTopColor: theme.line }, tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11, lineHeight: 16 },
   }}>
     {tabs.map(tab => <Tabs.Screen key={tab.name} name={tab.name} options={{
       title: tab.title, tabBarBadge: tab.name === 'tickets' && open ? open : undefined,

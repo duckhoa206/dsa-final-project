@@ -1,14 +1,15 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 29/12/2026
+// Lần truy cập cuối: 30/12/2026
 // Nội dung: Khôi phục và đối chiếu vé trên máy, theo dõi hạn và lượt chờ được cấp vé
 
 import { asError, failure, newId, request, validHold } from './api'
 import { dropToken, getToken, putToken, read, write } from './storage'
 import { delayUntil, Query, same, Store } from './store'
-import type { CoreError, Hold, OwnedTicket, Release } from './types'
+import { noticeKinds, type CoreError, type Hold, type Notice, type NoticeKind, type Outcome, type OwnedTicket, type Release } from './types'
 
 const key = 'tickets-v1'
+const noticeKey = 'notices-v1'
 const limit = 20
 const unreadable = 'Không đọc được danh sách vé đã lưu trên máy.'
 const open = (h: Hold) => h.status === 'WAITING' || h.status === 'HELD'
@@ -32,6 +33,8 @@ export class Tickets {
   list = new Store<OwnedTicket[]>([])
   error = new Store<CoreError | null>(null)
   promotions = new Store<Hold[]>([])
+  outcomes = new Store<Outcome[]>([])
+  notices = new Store<Notice[]>([])
   private queries = new Map<number, Query<OwnedTicket>>()
   private watching = new Map<number, () => void>()
   private tokens = new Map<number, string>()
@@ -56,6 +59,7 @@ export class Tickets {
       return
     }
     this.loaded = true
+    await this.loadNotices()
     if (this.storageWarning?.message === unreadable) this.error.set(this.storageWarning = null)
     const created = this.list.get()
     try {
@@ -77,6 +81,29 @@ export class Tickets {
     } catch {
       this.warn(unreadable)
     }
+  }
+
+  private async loadNotices() {
+    try {
+      const saved: unknown = JSON.parse(await read(noticeKey) ?? '[]')
+      if (Array.isArray(saved)) this.notices.set(saved.filter((item): item is Notice =>
+        typeof item?.hold_id === 'number' && typeof item.section_id === 'string' && typeof item.at === 'number' && item.kind in noticeKinds))
+    } catch { /* Mất nhật ký thì vé vẫn dùng được. */ }
+  }
+
+  private setNotices(notices: Notice[]) {
+    this.notices.set(notices)
+    write(noticeKey, JSON.stringify(notices)).catch(() => {})
+  }
+
+  private note(hold: Hold, kind = hold.status as NoticeKind) {
+    if (kind in noticeKinds) this.setNotices([
+      { hold_id: hold.hold_id, section_id: hold.section_id, kind, at: Date.now(), seen: false }, ...this.notices.get()].slice(0, limit))
+  }
+
+  markSeen = () => {
+    const notices = this.notices.get()
+    if (notices.some(item => !item.seen)) this.setNotices(notices.map(item => ({ ...item, seen: true })))
   }
 
   private warn(message?: string) {
@@ -159,14 +186,19 @@ export class Tickets {
     const { data, error } = query.state.get()
     if (error?.code === 'HOLD_NOT_FOUND' || data && !data.owned) {
       this.list.set(tickets.filter(t => t !== old))
+      if (this.notices.get().some(item => item.hold_id === id)) this.setNotices(this.notices.get().filter(item => item.hold_id !== id))
       this.syncWatches()
       this.save(id)
     } else if (data && old !== data) {
       this.list.set(tickets.map(t => t === old ? data : t))
       if (old.hold.status !== data.hold.status) {
-        if (old.hold.status === 'WAITING' && data.hold.status === 'HELD') {
+        const waited = old.hold.status === 'WAITING'
+        this.note(data.hold, !waited ? undefined : data.hold.status === 'HELD' ? 'PROMOTED' : data.hold.status === 'CANCELLED' ? 'LEFT' : undefined)
+        if (waited && data.hold.status === 'HELD') {
           this.promotions.set([...this.promotions.get(), data.hold])
         }
+        // Gồm cả vé hết hạn lúc app đang ở nền hoặc đã đóng.
+        if (!open(data.hold)) this.outcomes.set([...this.outcomes.get(), { hold: data.hold, waited: waited && data.hold.status === 'CANCELLED' }])
         this.save(open(data.hold) ? undefined : id)
       }
     }
@@ -178,6 +210,7 @@ export class Tickets {
     this.error.set(issue ?? this.storageWarning)
   }
 
+  dismissOutcome = () => this.outcomes.set(this.outcomes.get().slice(1))
   dismiss = () => this.promotions.set(this.promotions.get().slice(1))
 
   async create(path: '/holds' | '/waitlist', section_id: string) {
@@ -216,6 +249,7 @@ export class Tickets {
     await this.writes
     this.list.set(this.withNewTicket())
     this.saving = undefined
+    this.note(ticket.hold)
     query.replace(ticket)
     this.syncWatches(id)
     return ticket.hold
@@ -240,6 +274,8 @@ export class Tickets {
           hold.status !== (action === 'cancel' ? 'CANCELLED' : 'CONFIRMED')) throw failure('UNCERTAIN')
       query.replace(ticketOf(hold, previous))
       if ('promoted' in result && validHold(result.promoted)) {
+        const next = result.promoted.hold_id
+        this.outcomes.set(this.outcomes.get().map(item => item.hold.hold_id === id ? { ...item, promoted: next } : item))
         const promoted = this.queries.get(result.promoted.hold_id)
         if (promoted) promoted.replace(ticketOf(result.promoted, promoted.state.get().data ?? undefined))
       }

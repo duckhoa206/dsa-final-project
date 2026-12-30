@@ -1,9 +1,10 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 28/12/2026
+// Lần truy cập cuối: 30/12/2026
 // Nội dung: Danh mục World Cup 2026 cho đồ án DSA
 
 import { rememberTicket, storedToken } from '../lib/my-tickets'
+import { addNotice } from '../lib/notices'
 
 type Section = {
   section_id: string
@@ -170,6 +171,7 @@ async function createTicket(path: string, sectionId: string, customerId: string)
   const hold = await postJson<Hold>(path, { section_id: sectionId, customer_id: customerId })
   if (hold.access_token) {
     rememberTicket({ holdId: hold.hold_id, token: hold.access_token, customerId: hold.customer_id, status: hold.status })
+    addNotice(hold)
   }
   return hold
 }
@@ -241,6 +243,7 @@ export function createMockTickets(fixture: HoldFixture): TicketsClient {
       }
       holds.set(String(hold.hold_id), hold)
       rememberTicket({ holdId: hold.hold_id, token: '', customerId, status: hold.status })
+      addNotice(hold)
       return { ...hold }
     },
     // Dữ liệu mẫu chỉ tạo được lượt đang giữ.

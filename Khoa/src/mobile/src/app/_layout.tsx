@@ -1,6 +1,6 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 29/12/2026
+// Lần truy cập cuối: 30/12/2026
 // Nội dung: Khung ngoài của app: phông chữ, giao diện sáng tối và các màn chi tiết
 
 import { BeVietnamPro_400Regular } from '@expo-google-fonts/be-vietnam-pro/400Regular'
@@ -10,12 +10,14 @@ import { useFonts } from 'expo-font'
 import { SplashScreen, Stack } from 'expo-router'
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router/react-navigation'
 import { StatusBar } from 'expo-status-bar'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { CoreProvider } from '@/core'
+import { AdvisorBubble } from '@/ui/advisor-bubble'
+import { OutcomeDialog } from '@/ui/outcome-dialog'
 import { PromotionBanner } from '@/ui/promotion-banner'
 import { headerOptions } from '@/ui/tab-stack'
-import { useIsDark, useTheme } from '@/ui/theme'
+import { loadScheme, useIsDark, useTheme } from '@/ui/theme'
 
 void SplashScreen.preventAutoHideAsync()
 
@@ -26,7 +28,9 @@ export default function RootLayout() {
   const dark = useIsDark()
   const [loaded, failed] = useFonts({ BeVietnamPro_400Regular, BeVietnamPro_600SemiBold, BeVietnamPro_700Bold })
   // Thiếu phông thì vẫn chạy bằng phông hệ thống thay vì đứng ở màn chờ.
-  const ready = loaded || Boolean(failed)
+  const [themed, setThemed] = useState(false)
+  useEffect(() => { void loadScheme().then(() => setThemed(true)) }, [])
+  const ready = themed && (loaded || Boolean(failed))
   useEffect(() => { if (ready) void SplashScreen.hideAsync() }, [ready])
   if (!ready) return null
   const base = dark ? DarkTheme : DefaultTheme
@@ -39,11 +43,13 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Trang chủ' }} />
           <Stack.Screen name="section/[id]" options={{ title: 'Chi tiết khu' }} />
           <Stack.Screen name="ticket/[id]" options={{ title: 'Chi tiết vé' }} />
-          <Stack.Screen name="advisor" options={{ title: 'Trợ lý vé' }} />
+          <Stack.Screen name="notifications" options={{ title: 'Thông báo' }} />
           <Stack.Screen name="settings" options={{ title: 'Cài đặt' }} />
         </Stack>
+        <AdvisorBubble />
         <PromotionBanner />
-        <StatusBar style="auto" />
+        <OutcomeDialog />
+        <StatusBar style={dark ? 'light' : 'dark'} />
       </CoreProvider>
     </ThemeProvider>
   </GestureHandlerRootView>

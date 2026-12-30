@@ -1,37 +1,38 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 28/12/2026
+// Lần truy cập cuối: 30/12/2026
 // Nội dung: Tìm kiếm, thông báo và tài khoản trên thanh đầu trang
 
 import { AccountAvatar } from './AccountAvatar'
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Bell, CircleHelp, Moon, Search, Settings, Sun, Ticket } from 'lucide-react'
+import { Bell, CircleHelp, Moon, Search, Settings } from 'lucide-react'
 import { Popover } from 'radix-ui'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-
-export type Notice = { holdId: number; text: string }
+import { Switch } from '@/components/ui/switch'
+import { sectionLabel } from '../data/demo-seats'
+import type { SeatOffer } from '../data/demo-seats'
+import { markNoticesSeen, noticeTime, noticeTitle, useNotices } from '../lib/notices'
 
 type ToolbarActionsProps = {
   dark: boolean
-  notices: Notice[]
+  offers: readonly SeatOffer[]
   onSearch: (query: string) => void
-  onLookup: (holdId?: number) => void
+  onLookup: (holdId: number) => void
   onSettings: () => void
   onHelp: () => void
   onToggleTheme: () => void
 }
 
-export function ToolbarActions({ dark, notices, onSearch, onLookup, onSettings, onHelp, onToggleTheme }: ToolbarActionsProps) {
+export function ToolbarActions({ dark, offers, onSearch, onLookup, onSettings, onHelp, onToggleTheme }: ToolbarActionsProps) {
   const [query, setQuery] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
-  const [read, setRead] = useState('')
-  const unread = notices.map(notice => notice.text).join('|')
+  const notices = useNotices()
+  const unread = notices.some(notice => !notice.seen)
   const openingSettings = useRef(false)
-  const themeLabel = dark ? 'Bật chế độ sáng' : 'Bật chế độ tối'
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -67,22 +68,25 @@ export function ToolbarActions({ dark, notices, onSearch, onLookup, onSettings, 
       </Popover.Root>
       <Popover.Root open={notificationsOpen} onOpenChange={open => {
         setNotificationsOpen(open)
-        if (open) setRead(unread)
+        // Khi đóng cũng đánh dấu, cho thông báo tới lúc danh sách đang mở.
+        markNoticesSeen()
       }}>
         <Popover.Trigger asChild>
-          <Button className="toolbar-icon toolbar-bell" type="button" variant="ghost" size="icon" aria-label="Thông báo">
-            <Bell aria-hidden="true" />{unread && unread !== read && <span className="toolbar-unread" aria-hidden="true" />}
+          <Button className="toolbar-icon toolbar-bell" type="button" variant="ghost" size="icon" aria-label={unread ? 'Thông báo, có thông báo mới' : 'Thông báo'}>
+            <Bell aria-hidden="true" />{unread && <span className="toolbar-unread" aria-hidden="true" />}
           </Button>
         </Popover.Trigger>
         <Popover.Portal>
-          <Popover.Content className="toolbar-popover" aria-label="Thông báo" align="end" sideOffset={8}>
+          <Popover.Content className="toolbar-popover toolbar-notices" aria-label="Thông báo" align="end" sideOffset={8}>
             <h2>Thông báo</h2>
-            {notices.length ? notices.map(notice => (
-              <Button key={notice.holdId} className="toolbar-popover-row" variant="ghost" type="button" onClick={() => {
-                setNotificationsOpen(false)
-                onLookup(notice.holdId)
-              }}><Ticket aria-hidden="true" />{notice.text}</Button>
-            )) : <p>Chưa có thông báo.</p>}
+            {notices.length ? <ul>{notices.map(notice => (
+              <li key={`${notice.holdId}-${notice.customerId}-${notice.kind}`}>
+                <Button className="toolbar-notice" data-kind={notice.kind} variant="ghost" type="button" onClick={() => {
+                  setNotificationsOpen(false)
+                  onLookup(notice.holdId)
+                }}><span>{noticeTitle(notice)}<small>{sectionLabel(offers, notice.sectionId)} · {noticeTime(notice.at)}</small></span></Button>
+              </li>
+            ))}</ul> : <p>Chưa có thông báo.</p>}
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>
@@ -109,8 +113,8 @@ export function ToolbarActions({ dark, notices, onSearch, onLookup, onSettings, 
               setAccountOpen(false)
               onSettings()
             }}><Settings aria-hidden="true" />Hồ sơ &amp; cài đặt</Button>
-            <Button className="toolbar-popover-row" variant="ghost" type="button" onClick={onToggleTheme}>
-              {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}{themeLabel}
+            <Button asChild className="toolbar-popover-row toolbar-theme" variant="ghost">
+              <label><Moon aria-hidden="true" />Chế độ tối<Switch checked={dark} onCheckedChange={onToggleTheme} /></label>
             </Button>
             <Button className="toolbar-popover-row" variant="ghost" type="button" onClick={() => {
               setAccountOpen(false)

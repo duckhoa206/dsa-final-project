@@ -1,11 +1,11 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 29/12/2026
+// Lần truy cập cuối: 30/12/2026
 // Nội dung: Trang chủ: trận chung kết, vé đang giữ và tình hình vé
 
 import { router, Stack } from 'expo-router'
 import { View } from 'react-native'
-import { sectionLabel, statusLabels, useMatches, useMyTickets, useOverview, useStadium } from '@/core'
+import { sectionLabel, statusLabels, useMatches, useMyTickets, useNotices, useOverview, useStadium } from '@/core'
 import { Button, IconButton } from '@/ui/button'
 import { Card, Empty, ErrorNotice, Row, Screen, Skeleton } from '@/ui/screen'
 import { Txt } from '@/ui/text'
@@ -64,6 +64,7 @@ function Totals({ onRetry }: { onRetry: () => void }) {
 export default function Home() {
   const theme = useTheme()
   const { tickets, error, refresh } = useMyTickets()
+  const { unread } = useNotices()
   const overview = useOverview()
   const matches = useMatches()
   // Lần mở đầu mất mạng thì tên hai đội cũng phải được tải lại cùng số vé.
@@ -91,8 +92,10 @@ export default function Home() {
             right={<Txt size="s" color={theme.muted}>{statusLabels[item.status] ?? item.status}</Txt>}
             onPress={() => router.push(`/ticket/${item.hold_id}`)} />)}</View>}
       </Card>}
-      <Button title="Hỏi trợ lý vé" kind="secondary" icon="chat" onPress={() => router.push('/advisor')} />
     </Screen>
-    <Stack.Screen options={{ headerRight: () => <IconButton plain name="settings" label="Cài đặt" color={theme.accent} onPress={() => router.push('/settings')} /> }} />
+    <Stack.Screen options={{ headerRight: () => <View style={{ flexDirection: 'row' }}>
+      <IconButton plain name="bell" dot={unread} label={unread ? 'Thông báo, có thông báo mới' : 'Thông báo'} color={theme.accent} onPress={() => router.push('/notifications')} />
+      <IconButton plain name="settings" label="Cài đặt" color={theme.accent} onPress={() => router.push('/settings')} />
+    </View> }} />
   </>
 }

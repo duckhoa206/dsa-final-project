@@ -1,10 +1,9 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 28/12/2026
+// Lần truy cập cuối: 30/12/2026
 // Nội dung: Trang hồ sơ và cài đặt ứng dụng đặt vé
 
-import { Field } from '@/components/ui/field'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Switch } from '@/components/ui/switch'
 import type { BackgroundSettings } from '@/lib/background-settings'
 import { AccountAvatar } from './AccountAvatar'
 import { BackgroundSettingsPanel } from './BackgroundSettingsPanel'
@@ -29,14 +28,10 @@ export function SettingsPage({ theme, onThemeChange, background, onBackgroundCha
       </section>
       <section aria-labelledby="appearance-heading">
         <h2 id="appearance-heading">Giao diện</h2>
-        <Field className="settings-surface settings-appearance">
-          <span id="theme-label">Chế độ hiển thị</span>
-          <RadioGroup className="settings-themes" aria-labelledby="theme-label" value={theme}
-            onValueChange={value => { if (value === 'light' || value === 'dark') onThemeChange(value) }}>
-            <label><RadioGroupItem value="light" /> Sáng</label>
-            <label><RadioGroupItem value="dark" /> Tối</label>
-          </RadioGroup>
-        </Field>
+        <label className="settings-surface settings-appearance">
+          Chế độ tối
+          <Switch checked={theme === 'dark'} onCheckedChange={dark => onThemeChange(dark ? 'dark' : 'light')} />
+        </label>
       </section>
       <section aria-labelledby="application-heading">
         <h2 id="application-heading">Ứng dụng</h2>

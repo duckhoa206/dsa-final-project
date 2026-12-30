@@ -1,23 +1,34 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 29/12/2026
+// Lần truy cập cuối: 30/12/2026
 // Nội dung: Cài đặt: tình trạng kết nối và thông tin đồ án
 
-import { View } from 'react-native'
+import { Platform, Switch, View } from 'react-native'
 import { serverUrl, useConnection } from '@/core'
 import { Button } from '@/ui/button'
 import { Icon } from '@/ui/icon'
 import { Card, Screen } from '@/ui/screen'
 import { Txt } from '@/ui/text'
-import { space, useTheme } from '@/ui/theme'
+import { setDark, space, touch, useIsDark, useTheme } from '@/ui/theme'
 
 const members = 'Phạm Đức Khoa, Châu Kim Huy, Nguyễn Ngọc Thiện và Nguyễn Hoàng Quân'
 
+// Bản trình duyệt tô núm gạt bằng thuộc tính riêng, kiểu của iOS không có.
+const webThumb = Platform.OS === 'web' ? { activeThumbColor: '#ffffff' } : null
+
 export default function Settings() {
   const theme = useTheme()
+  const dark = useIsDark()
   const { state, check } = useConnection()
   const online = state === 'online'
   return <Screen>
+    <Card title="Giao diện">
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: touch }}>
+        <Txt style={{ flex: 1 }}>Chế độ tối</Txt>
+        <Switch accessibilityLabel="Chế độ tối" value={dark} onValueChange={setDark}
+          trackColor={{ false: theme.line, true: theme.primary }} thumbColor="#ffffff" {...webThumb} ios_backgroundColor={theme.line} />
+      </View>
+    </Card>
     <Card title="Kết nối">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
         <Icon name={online ? 'done' : 'offline'} color={online ? theme.sold : state === 'offline' ? theme.danger : theme.muted} />
@@ -32,7 +43,7 @@ export default function Settings() {
     <Card title="Đồ án">
       <Txt>Hệ thống giữ vé có thời hạn, môn Cấu trúc dữ liệu và giải thuật, nhóm 06.</Txt>
       <Txt>Thực hiện: {members}.</Txt>
-      <Txt size="s" color={theme.muted}>Giảng viên hướng dẫn: ThS. Nguyễn Trần Thi Văn. Giao diện sáng tối theo cài đặt của máy.</Txt>
+      <Txt size="s" color={theme.muted}>Giảng viên hướng dẫn: ThS. Nguyễn Trần Thi Văn.</Txt>
     </Card>
   </Screen>
 }

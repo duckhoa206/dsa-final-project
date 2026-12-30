@@ -1,6 +1,6 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 29/12/2026
+// Lần truy cập cuối: 30/12/2026
 // Nội dung: Khung ứng dụng và điều hướng giữa các trang
 
 import { useEffect, useRef, useState } from 'react'
@@ -19,6 +19,7 @@ import { AccountAvatar } from './components/AccountAvatar'
 import { ErrorNotice } from './components/ErrorNotice'
 import { HoldCountdown } from './components/HoldCountdown'
 import { FifaStatistics } from './components/FifaStatistics'
+import { OutcomeDialog } from './components/OutcomeDialog'
 import { SettingsPage } from './components/SettingsPage'
 import { pages, SidebarNavigation, useSidebarDock } from './components/SidebarNavigation'
 import type { Page } from './components/SidebarNavigation'
@@ -132,11 +133,6 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
   const myTickets = useMyTickets(tickets)
   const promoted = myTickets.filter(item => item.promoted && item.hold.status === 'HELD')
   const waiting = myTickets.filter(item => item.hold.status === 'WAITING' && item.hold.hold_id !== booking.activeHold?.hold_id)
-  const notices = [
-    ...promoted.map(item => ({ holdId: item.hold.hold_id, text: `Mã ${item.hold.hold_id} đã được cấp vé` })),
-    ...(booking.hold && !promoted.some(item => item.hold.hold_id === booking.hold!.hold_id)
-      ? [{ holdId: booking.hold.hold_id, text: `Lượt giữ vé #${booking.hold.hold_id}` }] : []),
-  ]
   const openTicket = (holdId: number) => go({ page: 'lookup', code: String(holdId) })
 
   function chooseMatch(number: number) {
@@ -190,12 +186,12 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
           </Sheet>
           <h1 ref={pageHeading} className="toolbar-page" tabIndex={-1}>{page === 'settings' ? 'Hồ sơ & Cài đặt' : pages.find(item => item.id === page)?.label}</h1>
           {mock && <Badge variant="outline">Dữ liệu mẫu</Badge>}
-          <ToolbarActions dark={theme === 'dark'} notices={notices} onSettings={() => {
+          <ToolbarActions dark={theme === 'dark'} offers={offers} onSettings={() => {
             navigate('settings')
             if (page === 'settings') pageHeading.current?.focus({ preventScroll: true })
           }}
             onToggleTheme={() => setTheme(current => current === 'light' ? 'dark' : 'light')}
-            onHelp={() => navigate('help')} onLookup={id => go({ page: 'lookup', code: id == null ? undefined : String(id) })}
+            onHelp={() => navigate('help')} onLookup={openTicket}
             onSearch={query => {
               if (/^\d+$/.test(query)) {
                 go({ page: 'lookup', code: query })
@@ -256,6 +252,10 @@ export default function App({ tickets = liveTickets, mock = false }: AppProps) {
         {page === 'settings' && <SettingsPage theme={theme} onThemeChange={setTheme}
           background={backgroundSettings} onBackgroundChange={setBackgroundSettings} />}
       </main>
+      <OutcomeDialog offers={offers} inventory={inventory} onBook={() => {
+        if (booking.hold?.status !== 'HELD') void booking.openOffer(null)
+        navigate('booking')
+      }} />
       {!mock && <TicketChat offers={offers} onHelp={() => navigate('help')}
         onSchedule={() => navigate('schedule')}
         onMap={showSection}

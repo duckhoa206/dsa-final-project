@@ -1,6 +1,6 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 29/12/2026
+// Lần truy cập cuối: 30/12/2026
 // Nội dung: Cung cấp trạng thái dùng chung cho các màn hình và dừng tải khi vào nền
 
 import { createContext, createElement, use, useEffect, useState, type PropsWithChildren } from 'react'
@@ -99,6 +99,18 @@ export function usePromotion() {
   const { tickets } = useCore()
   useEffect(tickets.watch, [tickets])
   return { hold: useStore(tickets.promotions)[0] ?? null, dismiss: tickets.dismiss }
+}
+
+export function useOutcomes() {
+  const { tickets } = useCore()
+  useEffect(tickets.watch, [tickets])
+  return { outcomes: useStore(tickets.outcomes), dismiss: tickets.dismissOutcome }
+}
+
+export function useNotices() {
+  const { tickets } = useCore()
+  const notices = useStore(tickets.notices)
+  return { notices, unread: notices.some(item => !item.seen), markSeen: tickets.markSeen }
 }
 
 // Khóa ngay trong lần bấm, kể cả khi React chưa kịp vẽ lại nút ở màn hình khác.

@@ -1,6 +1,6 @@
 // Tác giả: Phạm Đức Khoa
 // Id: 24149170
-// Lần truy cập cuối: 29/12/2026
+// Lần truy cập cuối: 30/12/2026
 // Nội dung: Khung màn hình cuộn, thẻ, dòng báo lỗi và khung chờ
 
 import { useState, type ReactNode } from 'react'
@@ -13,6 +13,9 @@ import { radius, space, useTheme } from './theme'
 
 export const content = { padding: space.l, gap: space.l, width: '100%', maxWidth: 640, alignSelf: 'center' } as const
 
+// Chừa chỗ cuối trang để bong bóng trợ lý không che nút cuối cùng.
+const bubbleSpace = 88
+
 // ScrollView phải là phần tử ngoài cùng để iOS tự chừa tiêu đề lớn và thanh tab.
 export function Screen({ children, onRefresh, style }: {
   children: ReactNode; onRefresh?: () => Promise<unknown>; style?: StyleProp<ViewStyle>
@@ -23,7 +26,7 @@ export function Screen({ children, onRefresh, style }: {
     setRefreshing(true)
     try { await onRefresh!() } finally { setRefreshing(false) }
   }
-  return <ScrollView style={{ flex: 1, backgroundColor: theme.background }} contentContainerStyle={[content, style]}
+  return <ScrollView style={{ flex: 1, backgroundColor: theme.background }} contentContainerStyle={[content, { paddingBottom: bubbleSpace }, style]}
     contentInsetAdjustmentBehavior="automatic" automaticallyAdjustKeyboardInsets
     keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
     refreshControl={onRefresh && <RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={theme.muted} />}>
@@ -77,8 +80,8 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 }
 
 // Dòng bấm được trong danh sách, đổi nền khi chạm thay vì co lại.
-export function Row({ title, detail, right, onPress, label, first }: {
-  title: string; detail?: ReactNode; right?: ReactNode; onPress: () => void; label?: string; first?: boolean
+export function Row({ title, detail, left, right, onPress, label, first }: {
+  title: string; detail?: ReactNode; left?: ReactNode; right?: ReactNode; onPress: () => void; label?: string; first?: boolean
 }) {
   const theme = useTheme()
   return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => ({
@@ -86,6 +89,7 @@ export function Row({ title, detail, right, onPress, label, first }: {
     marginHorizontal: -space.l, paddingHorizontal: space.l,
     borderTopWidth: first ? 0 : 1, borderColor: theme.line, backgroundColor: pressed ? theme.soft : 'transparent',
   })}>
+    {left}
     <View style={{ flex: 1, gap: 2 }}>
       <Txt weight="semibold">{title}</Txt>
       {typeof detail === 'string' ? <Txt size="s" color={theme.muted}>{detail}</Txt> : detail}
