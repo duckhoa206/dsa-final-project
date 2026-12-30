@@ -90,3 +90,7 @@ jobs:
           curl -sf http://127.0.0.1:5180/ >/dev/null
           curl -sf http://127.0.0.1:5174/api/holds -H 'Content-Type: application/json' \
             -d '{"section_id":"DEMO-128","customer_id":"an"}' | grep HELD
+      - name: Tắt demo để uv dọn được cache
+        if: always()
+        shell: pwsh
+        run: Get-Process uv -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
