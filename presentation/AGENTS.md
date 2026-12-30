@@ -1,12 +1,18 @@
 # Hướng dẫn phần slide
 
-Slide báo cáo 12 trang, viết bằng React + Vite, ba chiều dùng Three.js. Chữ trên slide, chú thích và tài liệu viết bằng tiếng Việt. Mở bằng `npm run demo` ở gốc repo, hoặc `npm run dev` trong thư mục này. Kiểm bằng `npm run build`.
+Slide báo cáo 13 trang, viết bằng React + Vite, ba chiều dùng Three.js. Chữ trên slide, chú thích và tài liệu viết bằng tiếng Việt. Mở bằng `npm run demo` ở gốc repo, hoặc `npm run dev` trong thư mục này. Kiểm bằng `npm run build`.
 
 | Thư mục | Nội dung |
 | --- | --- |
-| `src/deck/`, `src/three/`, `src/slides/` | Khung deck, laptop 3D, từng slide |
-| `blender/`, `trace/` | Script dựng laptop và chương trình C++ sinh dữ liệu cho hoạt ảnh |
-| `recording/` | Script quay clip từ web, cần `ffmpeg` trong PATH hoặc biến `FFMPEG` |
+| `src/deck/`, `src/three/`, `src/slides/` | Khung deck, laptop và iPhone 3D, từng slide |
+
+## iPhone ở bìa
+
+`src/three/Phone.tsx` dựng máy bằng Three.js theo kích thước iPhone 16 Pro, không dùng tệp mô hình. Sửa vị trí và góc nghiêng ở `rest`, điểm bay vào ở `outside`.
+
+## Laptop ở hai slide demo
+
+Slide 9 đặt laptop bên trái, slide 10 đặt bên phải (`demo` và `demoRight` trong `src/three/Stage.tsx`). Chuyển qua lại giữa hai slide thì laptop và bảng lõi trượt đổi chỗ, chung nhịp `glide`.
 
 ## Mô hình laptop
 
@@ -21,7 +27,7 @@ Slide báo cáo 12 trang, viết bằng React + Vite, ba chiều dùng Three.js.
 
 ## Clip
 
-`public/clips/clips.json`: `{"clips":[{"id":"A1","src":"/clips/A1.mp4","poster":"/clips/A1.jpg","duration":8.0,"caption":"câu ngắn"}]}`. Mã clip là `C0` (bìa), `A1`–`A5`, `B1`–`B6`. MP4 H.264 yuv420p 1920×1200 30 khung/giây, không tiếng, `+faststart`. Poster là **khung hình cuối**.
+`public/clips/clips.json`: `{"clips":[{"id":"A1","src":"/clips/A1.mp4","poster":"/clips/A1.jpg","duration":8.0,"caption":"câu ngắn"}]}`. Mã clip là `C0` (laptop ở bìa), `P0` (iPhone ở bìa), `A1`–`A5`, `B1`–`B6`. MP4 H.264 yuv420p 1920×1200 (`P0` là 786×1704) 30 khung/giây, không tiếng, `+faststart`. Poster là **khung hình cuối**.
 
 ## Mỗi slide một file
 

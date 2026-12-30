@@ -1,7 +1,7 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 28/12/2026
+Lần truy cập cuối: 30/12/2026
 Nội dung: Giao diện HTTP cho hệ thống đặt vé sự kiện thể thao
 */
 
@@ -461,5 +461,7 @@ int main(int argc, char* argv[]) {
         }, 200, releases_json);
     });
 
+    // Khi chạy demo, log từng request sẽ đẩy danh sách địa chỉ trôi khỏi terminal.
+    if (std::getenv("TICKET_CLOCK_MS")) app.loglevel(crow::LogLevel::Warning);
     app.bindaddr("127.0.0.1").port(port).run();
 }

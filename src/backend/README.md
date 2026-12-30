@@ -1,6 +1,6 @@
 # Backend C++ dùng chung
 
-[Trang chính](../../README.md) · [Bộ kiểm thử chung](../../tests/README.md) · [Kế hoạch kỹ thuật](../../docs/ke-hoach-trien-khai-chi-tiet.md)
+[Trang chính](../../README.md) · Bộ kiểm thử chung · Kế hoạch kỹ thuật
 
 Cả nhóm dùng chung mô hình lượt giữ, cấu hình khu, trạng thái kết quả và bộ điều phối luồng đặt vé. Đây là nơi thống nhất giao diện giữa các phần. Bộ điều phối gọi các mô-đun do thành viên duy trì tại đường dẫn chính thức của họ.
 
@@ -18,7 +18,7 @@ Lõi dùng C++17. CMake build trực tiếp các mô-đun trong workspace thành
 
 ## Giao diện dùng chung
 
-Dùng [quy ước tích hợp A–D](../../docs/quy-uoc-tich-hop.md) để lấy kiểu dữ liệu C++, giao diện HTTP, mã lỗi, mẫu JSON và ca ghép chuẩn. [Frontend](../../Khoa/src/frontend/README.md) gọi HTTP qua `/api`.
+Dùng quy ước tích hợp A–D để lấy kiểu dữ liệu C++, giao diện HTTP, mã lỗi, mẫu JSON và ca ghép chuẩn. [Frontend](../../Khoa/src/frontend/README.md) gọi HTTP qua `/api`.
 
 ## Chạy mốc giữ vé trực tiếp
 
@@ -91,7 +91,7 @@ curl -i "$base/api/clock/advance" -H 'Content-Type: application/json' -d '{"to_m
 curl -i -X POST "$base/api/holds/2/confirm" -H "X-Hold-Token: $token2"
 ```
 
-Hai lệnh đầu tạo mã 1 đang giữ và mã 2 đang chờ. Lượt gần hạn nhất ban đầu là mã 1. Hủy mã 1 cấp lại vé cho mã 2, còn tra mã 1 trả `CANCELLED`. Sau khi tiến đúng phút 5, xác nhận mã 2 trả `409 HOLD_EXPIRED`. Xem [hợp đồng đầy đủ](../../docs/quy-uoc-tich-hop.md#giao-diện-http-cho-react).
+Hai lệnh đầu tạo mã 1 đang giữ và mã 2 đang chờ. Lượt gần hạn nhất ban đầu là mã 1. Hủy mã 1 cấp lại vé cho mã 2, còn tra mã 1 trả `CANCELLED`. Sau khi tiến đúng phút 5, xác nhận mã 2 trả `409 HOLD_EXPIRED`. Xem hợp đồng đầy đủ.
 
 Chạy kịch bản tương đương bằng CLI với `printf 'hold A an\nwait A binh\nnext\ncancel 1\nlookup 1\nclock 5\nconfirm 2\n' | ./build/ticket_cli`.
 
@@ -141,7 +141,7 @@ python3 src/backend/catalog.py --pitch-photo ./mat-san.webp \
   --photo-license-url 'https://example.com/giay-phep'
 ```
 
-[Bài thực hành SQLite](../../docs/thuc-hanh-sqlite-worldcup.md) có ví dụ tự chạy để xem quan hệ giữa trận, sân và ghế.
+Bài thực hành SQLite có ví dụ tự chạy để xem quan hệ giữa trận, sân và ghế.
 
 ## Nhập thống kê đội tuyển và cầu thủ FIFA
 
@@ -214,5 +214,3 @@ Trình duyệt chỉ gửi câu hỏi đến `/api/advisor`. Nếu frontend và 
 `POST /api/support/tickets` tạo phiếu cho thanh toán, trùng ghế, đổi hoàn và đặt đoàn. SQLite chỉ lưu mã phiếu, mã phiên, loại yêu cầu, mã giao dịch nếu có và thời điểm tạo. Chưa có giao diện tổng đài hoặc kênh gửi thông báo cho nhân viên. Có thể tra các phiếu nội bộ trong bảng `support_tickets`.
 
 FastAPI giới hạn theo IP kết nối và mã phiên trình duyệt cho chat, phiếu và các yêu cầu giữ/chờ. Gemini có giới hạn riêng 10 lượt/phút và 2 lượt đồng thời trên mỗi tiến trình. OpenRouter dự phòng giới hạn 5 lượt/phút, 1 lượt đồng thời và áp dụng thời gian chờ khi nhận HTTP 429. Triển khai nhiều worker hoặc sau reverse proxy cần bộ đếm dùng chung và xác định IP từ proxy đáng tin cậy.
-
-Chạy `uv run --project src/backend python -m unittest discover -s tests -p 'test_*.py'` để kiểm danh mục, truy vấn trợ lý, chức năng Gemini giả lập và phiếu hỗ trợ. Chạy `npm run test:fe` để kiểm trên trình duyệt.

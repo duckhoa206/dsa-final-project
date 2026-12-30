@@ -1,6 +1,6 @@
 # Frontend đặt vé
 
-[Không gian Khoa](../../README.md) · [Kế hoạch frontend](../../../docs/ke-hoach-frontend.md) · [Hợp đồng HTTP FastAPI](../../../docs/quy-uoc-tich-hop.md#giao-diện-http-cho-react)
+[Không gian Khoa](../../README.md) · Kế hoạch frontend · Hợp đồng HTTP FastAPI
 
 Phạm Đức Khoa phụ trách frontend React + Vite, TypeScript và CSS. Màn hình 2D cho phép chọn khu, giữ chỗ và xem mã vé cùng hạn do C++ trả về.
 
@@ -75,7 +75,7 @@ Trang Tra mã vé hiển thị phân khu trên sơ đồ MetLife, mã khách, th
 | `/thong-ke/bang-xep-hang`, `/thong-ke/giai-dau`, `/thong-ke/doi-tuyen`, `/thong-ke/cau-thu` | Bảng xếp hạng và thống kê |
 | `/huong-dan`, `/cai-dat` | Hướng dẫn, Cài đặt |
 
-**Vé của tôi** lưu tối đa 20 lượt tạo trên trình duyệt này (`localStorage`), trạng thái luôn đọc lại từ máy chủ. Tải lại trang khi đang giữ hoặc chờ thì lượt đó được mở lại. Lượt chờ được cấp vé sẽ có thông báo trên đầu trang và ở chuông.
+**Vé của tôi** lưu tối đa 20 lượt tạo trên trình duyệt này (`localStorage`), trạng thái luôn đọc lại từ máy chủ. Tải lại trang khi đang giữ hoặc chờ thì lượt đó được mở lại. Lượt chờ được cấp vé sẽ có thông báo trên đầu trang. Chuông ghi 20 thay đổi gần nhất của các lượt này (giữ, chờ, được cấp, xác nhận, hủy, hết hạn), chấm đỏ báo có mục chưa xem.
 
 ## Bối cảnh World Cup 2026
 
@@ -99,11 +99,10 @@ Chế độ **Dữ liệu mẫu** có 15 vé, mỗi vị trí trong danh sách c
 
 Danh sách bên phải dùng các phân khu và giá USD từ ảnh tham khảo Ticketmaster. Rê chuột hoặc dùng Tab để làm nổi khu tương ứng. Khi chạy với backend thật, chỉ hai vị trí A/B nhận giữ vé. Các vị trí khác hiển thị giá mẫu. Trên desktop, danh sách cuộn riêng trong chiều cao của sơ đồ.
 
-## Bong bóng trợ lý và kiểm thử frontend
+## Bong bóng trợ lý
 
 Bấm **Mở trợ lý vé** ở góc dưới bên phải. Giữ và kéo bằng chuột hoặc cảm ứng, hoặc dùng Alt và phím mũi tên khi bong bóng có focus. Vị trí kéo chỉ có hiệu lực đến khi tải lại trang. Mở hoặc tải lại web sẽ đưa bong bóng về góc dưới bên phải. Khung chat theo mẫu Lucian #086, có hiệu ứng hiện dần câu trả lời và nút **Dừng**, **Tạo lại**. Khi bật giảm chuyển động, nội dung hiện đầy đủ sau khi API phản hồi. Các câu về số chỗ, lượt chờ, tra mã và thời hạn được trả lời từ quy tắc và sức chứa hiện tại. Với câu hỏi mở hoặc đề nghị tư vấn, backend thử Gemini và tự trả lời cục bộ nếu dịch vụ chưa được cấu hình hoặc lỗi. [Cấu hình Gemini](../../../src/backend/README.md#trợ-lý-tư-vấn-vé).
 
-Chạy `npm run test:fe` từ root. Lệnh dùng React, FastAPI và C++ với SQLite và snapshot tạm. Đồng hồ của bộ test tăng tốc để kiểm hết hạn và cấp lại tự động. Playwright ghi ảnh và trace trong `build/local/playwright/`. Các ca bố cục kiểm ở 390, 768 và 1440 px trong chế độ sáng/tối và giảm chuyển động.
 
 
 Chọn **Cách đặt vé** để xem các bước từ Lịch thi đấu, chọn ghế, xác nhận đến tra mã vé. Bạn có thể thử “Còn ghế nào trống?”, “Giữ vé bao lâu?”, “Tìm 2 vé dưới 100 USD”, “Nội quy mang túi ra sao?” và “Thanh toán bị lỗi”. Thẻ vé đưa đến khu tương ứng trên sơ đồ. Phiếu hỗ trợ hiển thị mã để đối chiếu trong SQLite.

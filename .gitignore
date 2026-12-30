@@ -55,3 +55,25 @@ Thumbs.db
 *.swo
 ~$*.docx
 .~lock.*#
+
+# Tài liệu làm việc và phần không cần để chạy demo, chỉ giữ trên máy
+/.claude/
+/.agents/
+/skills-lock.json
+/plan.md
+/PLAN_*.md
+/bao_cao/
+/docs/
+/benchmarks/
+/tests/*
+!/tests/direct_hold_fixture.json
+/Khoa/nhat-ky-ai.md
+/Khoa/tests/
+/Khoa/do-hieu-nang/
+/Khoa/src/frontend/e2e/
+/Khoa/src/frontend/playwright.config.ts
+/Khoa/src/frontend/scripts/
+/Khoa/src/mobile/__tests__/
+/presentation/recording/
+/presentation/blender/
+/presentation/trace/

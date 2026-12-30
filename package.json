@@ -2,9 +2,9 @@
   "name": "dsa-ticketing-demo",
   "private": true,
   "scripts": {
-    "setup": "python3 scripts/demo.py --setup",
-    "demo": "python3 scripts/demo.py",
-    "app": "python3 scripts/demo.py --app",
-    "test:fe": "python3 scripts/demo.py --test-fe"
+    "setup": "uv run --no-project --python \">=3.11\" scripts/demo.py --setup",
+    "demo": "uv run --no-project --python \">=3.11\" scripts/demo.py",
+    "app": "uv run --no-project --python \">=3.11\" scripts/demo.py --app",
+    "test:fe": "uv run --no-project --python \">=3.11\" scripts/demo.py --test-fe"
   }
 }

@@ -1,11 +1,12 @@
 # App iPhone đặt vé
 
-Đọc [hướng dẫn gốc](../../../AGENTS.md), [PLAN_APP.md](../../../PLAN_APP.md) và [hợp đồng HTTP](../../../docs/quy-uoc-tich-hop.md#giao-diện-http-cho-react) trước khi sửa.
+Đọc [hướng dẫn gốc](../../../AGENTS.md) và hợp đồng HTTP trước khi sửa.
 
 - App dùng **Expo SDK 58** vì Expo Go trên App Store chỉ mở được một bản SDK. Chỉ thêm gói có sẵn trong Expo Go, cài bằng `npx expo install`.
 - `src/app/` chỉ chứa màn hình. `src/ui/` chứa giao diện dùng lại. `src/core/` gọi API, lưu vé và giữ trạng thái, không nhập gì từ `src/ui/`.
 - App không tự tính sức chứa, hạn giữ hay hàng chờ. Mọi số liệu đọc từ lõi C++.
-- Màu, cỡ chữ và khoảng cách lấy từ `src/ui/theme.ts`.
+- Màu, cỡ chữ và khoảng cách lấy từ `src/ui/theme.ts`. Chế độ tối theo máy cho tới khi người dùng gạt trong Cài đặt.
+- Trợ lý vé là bong bóng nổi `src/ui/advisor-bubble.tsx`, đặt ở khung ngoài nên có ở mọi màn, không có đường dẫn riêng.
 
 ## Phần lõi mà giao diện dùng
 
@@ -24,6 +25,8 @@ Mọi thứ nhập từ `@/core`. Kiểu `Hold`, `Release`, `Inventory`, `Overvi
 | `useAdvisor()` | `{ messages, busy, send(text), stop(), createSupport(messageId), clear() }` |
 | `useCountdown(deadline)` | Số giây còn lại, `null` khi không có hạn |
 | `usePromotion()` | `{ hold: Hold \| null, dismiss }`, lượt chờ vừa được cấp vé |
+| `useOutcomes()` | `{ outcomes: Outcome[], dismiss }`, các vé vừa xác nhận, hủy hoặc hết hạn, `OutcomeDialog` hiện lần lượt |
+| `useNotices()` | `{ notices, unread, markSeen }`, nhật ký 20 thay đổi gần nhất của vé trên máy, hiện ở nút chuông và màn `/notifications` |
 | `serverUrl`, `useConnection()` | Địa chỉ API đang dùng; `{ state: 'checking' \| 'online' \| 'offline', check }` |
 
 `error` là `{ code: string, message: string } | null`, `message` là câu tiếng Việt hiện thẳng cho người dùng. `OwnedTicket` là `{ hold: Hold, deadline: number | null, owned: boolean, promoted: boolean }`, `deadline` tính theo đồng hồ của máy.

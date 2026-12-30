@@ -4,8 +4,8 @@
 
 ## Bắt đầu
 
-1. Đọc [README](README.md), [đề cương](docs/de-cuong-bao-cao.md) và phần việc liên quan trong [kế hoạch triển khai](docs/ke-hoach-trien-khai-chi-tiet.md). Tra phân công, mốc và trạng thái bàn giao trong kế hoạch.
-2. Kiểm tra `git status --short`, mã và test liên quan. Đọc hướng dẫn module trước khi sửa. Đối chiếu kiểu dữ liệu, chữ ký, API và mã lỗi với [quy ước tích hợp](docs/quy-uoc-tich-hop.md).
+1. Đọc [README](README.md), đề cương và phần việc liên quan trong kế hoạch triển khai. Tra phân công, mốc và trạng thái bàn giao trong kế hoạch.
+2. Kiểm tra `git status --short`, mã và test liên quan. Đọc hướng dẫn module trước khi sửa. Đối chiếu kiểu dữ liệu, chữ ký, API và mã lỗi với quy ước tích hợp.
 3. Ghi mã việc, kết quả cần thấy, người phụ trách, phạm vi file, phần phụ thuộc, người duyệt và tiêu chí nghiệm thu. Nếu một phần phụ thuộc chưa sẵn sàng, làm phần độc lập hoặc kiểm bằng fixture theo hợp đồng chung.
 
 ## Sơ đồ repo và trách nhiệm
@@ -17,7 +17,7 @@
 | [`Khoa/src/mobile/`](Khoa/src/mobile/AGENTS.md) | App iPhone chạy bằng Expo, dùng chung API với web. |
 | [`presentation/`](presentation/AGENTS.md) | Slide báo cáo chạy trên Vite. |
 | [Huy](Huy/README.md), [Khoa](Khoa/README.md), [Thiện](Thiện/README.md), [Quân](Quân/README.md) | Theo thứ tự, tra mã và lưu/nạp, theo dõi hạn và frontend, nghiệp vụ vé, hàng chờ và CLI. Đặt mã C++ và test riêng trong `src/backend/` và `tests/` của workspace tương ứng. |
-| [`tests/`](tests/README.md), [`benchmarks/`](benchmarks/README.md) | Test qua nhiều module, fixture chung và quy ước đo hiệu năng. |
+| `tests/`, `benchmarks/` | Test qua nhiều module, fixture chung và quy ước đo hiệu năng. |
 
 Giữ thay đổi đang có của đồng đội. Khi nhiều người cùng làm, chỉ định một người sửa mỗi file chung dễ xung đột như hợp đồng, entrypoint, cấu hình build hoặc lockfile. Khoa là đầu mối ghép bộ điều phối, HTTP và build chung cho luồng giữ vé trực tiếp. Khi hợp đồng thay đổi, phối hợp với người triển khai và người gọi, rồi cập nhật hợp đồng, fixture, mã gọi và test liên quan trong cùng đợt ghép.
 
@@ -25,7 +25,7 @@ Giữ thay đổi đang có của đồng đội. Khi nhiều người cùng là
 
 - UI và CLI nhận thao tác và hiển thị kết quả. Lõi DSA xử lý nghiệp vụ. Tầng lưu trữ đọc và ghi JSON, lõi dựng lại các chỉ mục khi nạp. Phân tích đánh đổi và tự cài ít nhất hai cấu trúc dữ liệu cốt lõi.
 - Tệp và hàm C++ dùng `snake_case`, kiểu dùng `PascalCase`, tệp test dùng `test_*.cpp`. Đặt fixture nhỏ dùng chung trong `tests/` và giữ kết quả mong đợi nhất quán giữa các tầng.
-- Bám yêu cầu R1–R4 và các ca biên trong [kế hoạch kiểm thử](docs/ke-hoach-trien-khai-chi-tiet.md#5-kế-hoạch-kiểm-thử). Dùng đồng hồ giả lập cho ca hết hạn. Khi đo MC1 và MC2, so với quét tuyến tính ở 10.000 và 100.000 bản ghi giả lập.
+- Bám yêu cầu R1–R4 và các ca biên trong kế hoạch kiểm thử. Dùng đồng hồ giả lập cho ca hết hạn. Khi đo MC1 và MC2, so với quét tuyến tính ở 10.000 và 100.000 bản ghi giả lập.
 
 ## Kiểm tra và bàn giao
 

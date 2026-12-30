@@ -32,5 +32,3 @@ npm run build:ios     # dựng thử bản iOS, kết quả ở dist/ios
 ```
 
 Xem nhanh trên trình duyệt: chạy `npm run app` rồi mở `http://localhost:8081`. Bản trình duyệt dùng thanh tab riêng, còn iPhone dùng thanh tab gốc của iOS.
-
-Kiến trúc, phạm vi và kết quả nghiệm thu ở [PLAN_APP.md](../../../PLAN_APP.md).

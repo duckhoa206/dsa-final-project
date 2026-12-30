@@ -1,17 +1,17 @@
 # B · Tìm lượt sắp hết hạn
 
-[Trang chính](../README.md) · [Tiến độ bàn giao](../docs/ke-hoach-trien-khai-chi-tiet.md#tiến-độ-bàn-giao)
+[Trang chính](../README.md) · Tiến độ bàn giao
 
-**Đọc trước khi viết mã:** [Quy ước tích hợp A–D](../docs/quy-uoc-tich-hop.md). Dùng đúng thứ tự `(expires_at, hold_id)` và các hàm của `ExpiryIndex`.
+**Đọc trước khi viết mã:** Quy ước tích hợp A–D. Dùng đúng thứ tự `(expires_at, hold_id)` và các hàm của `ExpiryIndex`.
 
 **Phụ trách:** Phạm Đức Khoa (B) · **Người duyệt:** Châu Kim Huy (A). Khoa duy trì heap và đồng hồ C++, đồng thời phụ trách frontend React + Vite.
 
 ## Bắt đầu
 
-1. Đọc quy tắc thời gian và trùng hạn trong [đề cương báo cáo](../docs/de-cuong-bao-cao.md).
+1. Đọc quy tắc thời gian và trùng hạn trong đề cương báo cáo.
 2. Dùng các mã mẫu để thử gỡ một lượt giữa heap và lấy danh sách lượt đến hạn mà chưa cần gọi mã hủy của C.
 3. Tự cài heap theo cặp `(expires_at, hold_id)`. Nối thao tác xem lượt gần hạn và tiến đồng hồ theo [giao diện dùng chung](../src/backend/README.md).
-4. Với giao diện web, đọc [kế hoạch frontend](../docs/ke-hoach-frontend.md) và chạy khung React theo [README frontend](src/frontend/README.md).
+4. Với giao diện web, đọc kế hoạch frontend và chạy khung React theo [README frontend](src/frontend/README.md).
 
 ## Thư mục theo phần việc
 
@@ -19,8 +19,8 @@
 | --- | --- |
 | [`src/backend/theo_doi_han/`](src/backend/theo_doi_han/README.md) | Heap, chỉ mục vị trí và thao tác xem hạn gần nhất. |
 | [`src/backend/tien_dong_ho/`](src/backend/tien_dong_ho/README.md) | Đồng hồ giả lập và xử lý hết hạn. |
-| [`tests/`](tests/README.md) | Kiểm thử heap và các mốc thời gian. |
-| [`do-hieu-nang/`](do-hieu-nang/README.md) | Mã đo tốc độ tìm lượt gần hạn và xử lý lượt đến hạn. |
+| `tests/` | Kiểm thử heap và các mốc thời gian. |
+| `do-hieu-nang/` | Mã đo tốc độ tìm lượt gần hạn và xử lý lượt đến hạn. |
 | [`src/frontend/`](src/frontend/README.md) | Giao diện đặt vé React + Vite, từ luồng 2D tới tùy chọn 3D. |
 
 ## Nghiệm thu và bàn giao

@@ -9,4 +9,4 @@ B duy trì mã chính thức tại đây. A duyệt. Chương trình chung dùng
 | [theo_doi_han/](theo_doi_han/README.md) | Heap và truy vấn hạn gần nhất. |
 | [tien_dong_ho/](tien_dong_ho/README.md) | Đồng hồ giả lập và xử lý lượt đến hạn. |
 
-Bắt đầu từ README của phần việc cần làm. Đặt kiểm thử riêng trong [Khoa/tests/](../../tests/README.md).
+Bắt đầu từ README của phần việc cần làm. Đặt kiểm thử riêng trong Khoa/tests/.
