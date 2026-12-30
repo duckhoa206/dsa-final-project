@@ -1,8 +1,8 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 29/12/2026
-Nội dung: Điều kiện đổi phương án, phân công nhóm và lời cảm ơn.
+Lần truy cập cuối: 30/12/2026
+Nội dung: Điều kiện đổi phương án, phân công nhóm.
 */
 import './S12.css'
 
@@ -33,9 +33,5 @@ export default function S12() {
         <dd>{role}</dd>
       </div>)}
     </dl>
-    <div className="s12-close">
-      <h2>Cảm ơn thầy cô và các bạn.</h2>
-      <p>Mời thầy cô và các bạn đặt câu hỏi.</p>
-    </div>
   </div>
 }

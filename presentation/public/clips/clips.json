@@ -83,6 +83,13 @@
       "poster": "/clips/B6.jpg",
       "duration": 8,
       "caption": "Tra lại mã của An và thấy trạng thái đã hủy"
+    },
+    {
+      "id": "P0",
+      "src": "/clips/P0.mp4",
+      "poster": "/clips/P0.jpg",
+      "duration": 11,
+      "caption": "Giữ và xác nhận vé trên app iPhone"
     }
   ]
 }

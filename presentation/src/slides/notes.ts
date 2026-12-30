@@ -1,12 +1,12 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 29/12/2026
+Lần truy cập cuối: 30/12/2026
 Nội dung: Lời nói từng bước cho cột ghi chú. Mỗi dòng ứng với một bước cùng thứ tự trong plan.ts.
 */
 export const notes: string[][] = [
   // 1 · Bìa
-  ['Chào thầy cô và các bạn. Nhóm 06 xin trình bày đồ án hệ thống quản lý đặt vé sự kiện thể thao. Trên màn hình là trang web của nhóm, chạy trên lõi C++ do nhóm tự viết.'],
+  ['Chào thầy và các bạn. Nhóm 06 xin trình bày đồ án hệ thống quản lý đặt vé sự kiện thể thao. Trang web và app iPhone trên màn hình dùng chung một lõi C++ do nhóm tự viết.'],
   // 2 · Bài toán
   ['Khách giữ vé trong một khoảng thời gian. Lượt đang giữ có thể được xác nhận, bị hủy hoặc hết hạn. Khu hết vé thì khách vào hàng chờ, và có thể bỏ chờ.',
     'Ở mỗi khu, còn trống cộng đang giữ cộng đã xác nhận luôn bằng sức chứa. Mọi thao tác đều phải giữ đúng điều này.',
@@ -38,13 +38,13 @@ export const notes: string[][] = [
   // 9 · Demo 1
   ['Đây là web thật, quay với lõi C++ thật. Đồng hồ được tăng tốc, 5 phút còn 30 giây. Bên phải là ba cấu trúc, lúc này đều trống. Trước hết, mình chọn trận có bán vé.',
     'Chọn một vé khu 124. Hệ thống cấp mã 1. Bảng băm có thêm mã, heap có thêm hạn.',
-    'Bấm xác nhận. Heap bỏ hạn của mã 1, còn bảng băm vẫn giữ bản ghi.',
+    'Bấm xác nhận, khung báo thành công hiện ra. Heap bỏ hạn của mã 1, còn bảng băm vẫn giữ bản ghi.',
     'Bây giờ tra lại mã 1. Hàm băm chỉ thẳng tới ô 12, lấy ra bản ghi và hiện đúng khu 124.',
     'Thử mã 999999, một mã không có. Ô 10 trống nên hệ thống báo không tìm thấy.'],
   // 10 · Demo 2
   ['Khu 113 chỉ có một vé và An, mã 2, đang giữ. Dũng giữ mã 1 ở khu khác. Bình thấy hết vé nên đăng ký chờ, nhận mã 3. Chi vào sau với mã 4.',
     'Trang Tổng quan báo hai người đang chờ. Lượt sắp hết hạn là của Dũng, đúng với đỉnh heap.',
-    'An hủy lượt giữ. Mã 2 không nằm ở đỉnh, nhưng heap vẫn gỡ được ngay. Vé trống được cấp luôn cho Bình.',
+    'An hủy lượt giữ. Mã 2 không nằm ở đỉnh, nhưng heap vẫn gỡ được ngay. Khung báo cho thấy vé đã chuyển cho mã 3, là Bình.',
     'Bên máy Bình, thông báo đã có vé, vẫn là mã 3. Bình rời hàng chờ và có hạn trong heap.',
     'Bình không xác nhận, đồng hồ chạy về 0. Heap lấy lượt của Bình ra khỏi đỉnh. Vé chuyển cho Chi, người kế tiếp trong hàng.',
     'Tra lại mã 2 của An, vẫn thấy trạng thái đã hủy. Lịch sử còn nguyên.'],
@@ -55,6 +55,7 @@ export const notes: string[][] = [
   // 12 · Kết luận
   [`Huy: Nếu cần tra theo khoảng mã, nhóm sẽ chuyển sang cây cân bằng.
 Thiện: Nếu hủy nhiều mà ít xem hạn, xóa lười có lợi hơn.
-Khoa: Hiện mọi lượt đều giữ 5 phút, nên hàng đợi cũng đủ. Heap có ích khi thời lượng giữ khác nhau.
-Quân: Nhóm em cảm ơn thầy cô và các bạn, xin mời đặt câu hỏi.`],
+Khoa: Hiện mọi lượt đều giữ 5 phút, nên hàng đợi cũng đủ. Heap có ích khi thời lượng giữ khác nhau.`],
+  // 13 · Cảm ơn
+  ['Nhóm em cảm ơn thầy và các bạn đã lắng nghe. Mời thầy và các bạn đặt câu hỏi.'],
 ]

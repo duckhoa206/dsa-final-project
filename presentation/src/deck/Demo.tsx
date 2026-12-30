@@ -1,7 +1,7 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 29/12/2026
+Lần truy cập cuối: 30/12/2026
 Nội dung: Đồng bộ hình bảng băm, heap và hàng chờ với thời gian phát của clip A1–B6.
 */
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
@@ -73,7 +73,7 @@ export function Demo({ cue, reduced, screen }: Props) {
   useLayoutEffect(() => { data.then(setTrace).catch(() => setMissing(true)) }, [])
   const id = cue.clip as Id
   const script = scripts[id]
-  return <section className="demo">
+  return <section className="demo" data-side={cue.page === 10 ? 'right' : 'left'}>
     <h1>{numbers(cue.slide.title)}</h1>
     <div className="demo-action">
       <b>{id}</b>

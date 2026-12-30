@@ -1,11 +1,9 @@
-/* Hallmark · theme: HCMUTE (by request) · shape: app screen · posture: Committed · copy: verbatim · surface: absolute
+/*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 29/12/2026
+Lần truy cập cuối: 30/12/2026
 Nội dung: Bố cục trình chiếu 1920 × 1080 và các trạng thái điều khiển.
 */
-/* Hallmark · waive 7b · surface: absolute · Nền trắng khớp tuyệt đối với lockup trường trên trang trong */
-/* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V4 · weakest: E, kiểm tra chữ trên màn hình */
 * { box-sizing: border-box; }
 html, body { overflow-x: clip; margin: 0; height: 100%; overflow-y: hidden; }
 body {
@@ -41,8 +39,31 @@ b { font: 700 1em/1.2 var(--font-mono); }
 .screen { position: absolute; inset: 0 auto auto 0; width: 1920px; height: 1200px; transform-origin: 0 0; }
 .screen :is(video,img) { display: block; width: 100%; }
 .screen video[data-front=false] { display: none; }
+.screen canvas { position: absolute; inset: 0; width: 100%; }
+.phone-shell { position: absolute; top: 0; }
+.phone-screen { position: absolute; inset: 0 auto auto 0; width: 786px; height: 1704px; transform-origin: 0 0; opacity: 0;
+  border-radius: 104px; overflow: hidden; }
+.phone-screen :is(video,img) { display: block; width: 100%; }
 .stage[data-flat] .screen { width: 1100px; height: auto; left: 55px; top: 255px; border: 14px solid var(--backdrop); }
+.stage[data-flat][data-side=right] .screen { left: 765px; }
 .cover .stage[data-flat] .screen { width: 1000px; left: 815px; top: 180px; }
+/* Giữa hai trang demo, bảng lõi trượt phía sau laptop thay vì nổi lên. */
+:is(.page[data-enter=morph], .page[aria-hidden=true]) .stage { z-index: 1; }
+/* Giữ sẵn các lớp trên GPU, nếu không màn hình laptop tối vài khung khi bắt đầu trượt. */
+.page { will-change: opacity; }
+:is(.stage .screen, .core) { will-change: transform; }
+.page[data-enter=morph] .core { animation: none !important; }
+/* Vào trang: từng khối nổi nhẹ lên sau khi trang cũ đã mờ. Không khai khung cuối để giữ độ đục slide tự đặt. */
+@keyframes rise { from { opacity: 0; translate: 0 22px; } }
+.page[data-enter] :is(.title-page > *, .demo > *, .analysis > h1, .analysis tr, .s07-conflict > section, .s12-body > dl > div,
+  .analysis > :not(h1, .s12-body) > :not(.s07-conflict, table)) {
+  animation: rise 560ms cubic-bezier(.22, .8, .3, 1) calc(220ms + var(--order, 0) * 65ms) backwards;
+}
+.page[data-enter] .analysis > :not(h1) :is(svg, tr, div, section, aside, b, p) { --order: 1; }
+.page[data-enter] :is(.title-page, .demo, .analysis tbody, .analysis > div, .analysis dl, .s07-conflict) > :nth-child(2) { --order: 2; }
+.page[data-enter] :is(.title-page, .demo, .analysis tbody, .analysis > div, .analysis dl, .s07-conflict) > :nth-child(3) { --order: 3; }
+.page[data-enter] :is(.title-page, .demo, .analysis tbody, .analysis > div, .analysis dl, .s07-conflict) > :nth-child(n + 4) { --order: 4; }
+.page[data-enter] .s12-members > div { --order: 5; }
 .title-page { position: absolute; left: var(--gutter); top: 204px; width: 645px; }
 .title-page h1 { font-size: 82px; line-height: 1.07; white-space: pre-line; margin-bottom: 32px; }
 .title-page p { font-size: 30px; }
@@ -143,6 +164,18 @@ body.idle, body.idle * { cursor: none; }
 }
 .notes button:hover, .notes button[aria-current] { background: var(--bar-hover); }
 .notes button[aria-current] { color: var(--white); }
+.notes .note-action {
+  display: inline-flex; width: auto; min-height: 36px; margin-top: var(--space-sm); padding: 0 var(--space-md);
+  border: 1px solid var(--muted); border-radius: 999px; font-size: 16px; font-weight: 700; color: var(--white);
+}
+.notes .note-action[aria-pressed=true] { background: var(--white); color: var(--bar); }
+.note-edit { padding: var(--space-sm); }
+.note-edit label { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 16px; font-weight: 700; }
+.notes textarea {
+  display: block; width: 100%; min-height: 96px; field-sizing: content; resize: vertical; padding: var(--space-sm);
+  border: 1px solid var(--muted); border-radius: 12px; background: var(--bar-hover); color: var(--white); font: inherit;
+}
+.notes textarea:focus-visible { outline: 2px solid var(--yellow); outline-offset: 1px; }
 .notes span { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; margin-bottom: 4px; }
 .notes button[aria-current] span { color: var(--yellow); }
 dialog {

@@ -1,18 +1,18 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 29/12/2026
+Lần truy cập cuối: 30/12/2026
 Nội dung: Bố cục kết luận trên nền xanh của khung chiếu.
 */
-.s12-body { margin-top: 44px; color: var(--white); }
+.s12-body { margin-top: 56px; color: var(--white); }
 .s12-alternatives { border-top: 2px solid var(--faint); }
 .s12-alternatives > div {
   display: grid;
   grid-template-columns: 680px 1fr;
   align-items: baseline;
-  padding: 22px 0;
+  padding: 32px 0;
   border-bottom: 1px solid var(--faint);
-  font-size: 36px;
+  font-size: 40px;
 }
 .s12-alternatives dt { font-weight: 780; }
 .s12-alternatives dd { display: flex; align-items: baseline; gap: 36px; }
@@ -22,11 +22,8 @@ Nội dung: Bố cục kết luận trên nền xanh của khung chiếu.
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 38px;
-  margin-top: 53px;
+  margin-top: 96px;
 }
-.s12-members > div { border-top: 1px solid var(--faint); padding-top: 15px; }
-.s12-members dt { font-size: 34px; font-weight: 800; }
-.s12-members dd { margin-top: 4px; font-size: 30px; }
-.s12-close { margin-top: 64px; }
-.s12-close h2 { font-size: 56px; }
-.s12-close p { margin-top: 8px; font-size: 32px; }
+.s12-members > div { border-top: 1px solid var(--faint); padding-top: 24px; }
+.s12-members dt { font-size: 40px; font-weight: 800; }
+.s12-members dd { margin-top: 8px; font-size: 34px; }

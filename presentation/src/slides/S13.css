@@ -1,0 +1,12 @@
+/*
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 30/12/2026
+Nội dung: Bố cục trang cảm ơn.
+*/
+.s13 { top: 300px; width: 1760px; }
+.s13 h1 { font-size: 148px; margin-bottom: 44px; }
+.s13 p { font-size: 44px; }
+.s13 dl { display: grid; grid-template-columns: 1.5fr .7fr 1fr; gap: var(--space-xl); margin-top: 120px; padding-top: 32px; border-top: 2px solid var(--line); }
+.s13 dt { font-size: 28px; color: var(--faint); }
+.s13 dd { margin-top: 4px; font-size: 34px; font-weight: 700; }

@@ -1,0 +1,21 @@
+/*
+Tác giả: Phạm Đức Khoa
+Id: 24149170
+Lần truy cập cuối: 30/12/2026
+Nội dung: Khung thành và chữ ăn mừng ở trang cuối.
+*/
+.goal { position: absolute; inset: 0; pointer-events: none; }
+.goal > svg { position: absolute; inset: 0; fill: none; stroke: var(--white); animation: goal-in 600ms ease-out 200ms backwards; }
+@keyframes goal-in { from { opacity: 0; } }
+.goal-net, .goal-sides { stroke-width: 2px; stroke-opacity: .42; }
+.goal-frame { stroke-width: 14px; stroke-linejoin: round; stroke-linecap: round; }
+.goal-ball { position: absolute; left: -21px; top: -21px; width: 42px; height: 42px; opacity: 0; }
+.goal-ball svg { display: block; }
+.goal strong {
+  position: absolute; left: 1065px; width: 800px; top: 580px; margin-top: -90px; line-height: 180px; text-align: center; white-space: nowrap;
+  font-weight: 900; letter-spacing: -.02em; color: var(--yellow); -webkit-text-stroke: 18px var(--blue); paint-order: stroke fill;
+}
+.goal-word { font-size: 190px; opacity: 0; }
+.goal-cheer { font-size: 128px; }
+.goal-cheer span { display: inline-block; }
+@media (prefers-reduced-motion: reduce) { .goal > svg { animation: none; } }

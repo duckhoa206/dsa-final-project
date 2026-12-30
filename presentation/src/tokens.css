@@ -1,10 +1,9 @@
-/* Hallmark · theme: HCMUTE (by request) · shape: app screen · genre: editorial · posture: Committed · copy: verbatim · signature: một mã vé trên cây và trong mảng · surface: absolute
+/*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
 Lần truy cập cuối: 29/12/2026
 Nội dung: Màu lấy từ các lockup của trường và kiểu chữ cho máy chiếu.
 */
-/* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V4 · weakest: E, giữ khuôn hình laptop khi đổi góc */
 :root {
   --cover: #0072bc;
   --blue: #0973ba;

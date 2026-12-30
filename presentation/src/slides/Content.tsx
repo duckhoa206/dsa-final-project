@@ -1,8 +1,8 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 29/12/2026
-Nội dung: Ghép bìa, hai demo và thân các trang phân tích.
+Lần truy cập cuối: 30/12/2026
+Nội dung: Ghép bìa, trang cảm ơn, hai demo và thân các trang phân tích.
 */
 import type { Cue } from './plan'
 import { Demo } from '../deck/Demo'
@@ -16,6 +16,7 @@ import S07 from './S07'
 import S08 from './S08'
 import S11 from './S11'
 import S12 from './S12'
+import Closing from './S13'
 
 const bodies: Record<number, ComponentType<{ step: number; reduced: boolean }>> = {
   2: S02, 3: S03, 4: S04, 5: Heap, 6: S06, 7: S07, 8: S08, 11: S11, 12: S12,
@@ -44,6 +45,7 @@ function Cover({ title }: { title: string }) {
 
 export function Content({ cue, reduced, screen }: { cue: Cue; reduced: boolean; screen: RefObject<HTMLVideoElement | null> }) {
   if (cue.page === 1) return <Cover title={cue.slide.title} />
+  if (cue.page === 13) return <Closing title={cue.slide.title} />
   if (cue.clip) return <Demo {...{ cue, reduced, screen }} />
   const Body = bodies[cue.page]
   return <section className="analysis">

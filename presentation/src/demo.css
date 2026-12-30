@@ -1,10 +1,9 @@
-/* Hallmark · theme: HCMUTE (by request) · shape: app screen · genre: editorial · signature: mã rời hàng vào heap
+/*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 29/12/2026
+Lần truy cập cuối: 30/12/2026
 Nội dung: Khung hình demo và ba cấu trúc trong lõi.
 */
-/* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V4 · weakest: E, kiểm tra hai nút khi cấp vé */
 .demo { position: absolute; inset: 0; }
 .demo h1 { position: absolute; left: 790px; top: 56px; font-size: 58px; }
 .demo-action {
@@ -18,6 +17,8 @@ Nội dung: Khung hình demo và ba cấu trúc trong lõi.
   position: absolute; right: 0; top: 161px; bottom: 60px; width: 680px; padding: 28px 44px 0;
   color: var(--ink); background: var(--white);
 }
+.demo[data-side=right] .demo-action { left: 790px; width: 1070px; }
+.demo[data-side=right] .core { right: auto; left: 0; }
 .core header {
   display: flex; align-items: baseline; justify-content: space-between;
   padding-bottom: 20px; border-bottom: 2px solid var(--line);

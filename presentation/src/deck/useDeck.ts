@@ -1,7 +1,7 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 29/12/2026
+Lần truy cập cuối: 30/12/2026
 Nội dung: Điều khiển theo vị trí tuyệt đối và đồng hồ đơn điệu, bù độ trễ khi tự chạy.
 */
 import { useEffect, useLayoutEffect, useReducer, useState } from 'react'
@@ -102,6 +102,11 @@ export function useDeck() {
     const changeMotion = () => send('motion')
     function key(event: KeyboardEvent) {
       if (event.ctrlKey || event.altKey || event.metaKey) return
+      // Đang gõ ghi chú thì phím mũi tên và chữ cái thuộc về ô nhập.
+      if (event.target instanceof HTMLTextAreaElement) {
+        if (event.key === 'Escape') event.target.blur()
+        return
+      }
       const key = event.key.toLowerCase()
       if (event.target instanceof HTMLButtonElement && (key === 'enter' || key === ' ')) return
       if (key === 'f') {

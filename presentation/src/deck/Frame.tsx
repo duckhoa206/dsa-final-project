@@ -1,12 +1,13 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 29/12/2026
+Lần truy cập cuối: 30/12/2026
 Nội dung: Nhận diện HCMUTE, vạch tiến độ, thanh điều khiển, cột ghi chú và mục lục.
 */
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { cues, slides, total, type Cue } from '../slides/plan'
 import { notes } from '../slides/notes'
+import { readEdits, writeEdit } from './noteEdits'
 import { notesWidth, toggleFullscreen, type Deck } from './useDeck'
 
 export function Brand({ cue }: { cue: Cue }) {
@@ -37,6 +38,15 @@ export function Footer({ cue }: { cue: Cue }) {
   </footer>
 }
 
+export function Ball({ style }: { style?: CSSProperties }) {
+  return <svg viewBox="0 0 48 48" style={style}>
+    <circle cx="24" cy="24" r="23" fill="var(--white)" />
+    <path fill="var(--bar)" d="M24.0 15.6L32.0 21.4L28.9 30.8L19.1 30.8L16.0 21.4ZM24.0 8.2L31.7 6.6L31.9 2.4L24.0 1.0L16.1 2.4L16.3 6.6ZM39.0 19.1L42.9 26.0L47.0 24.8L45.9 16.9L42.1 9.8L38.1 11.3ZM33.3 36.8L28.0 42.6L30.3 46.1L37.5 42.6L43.1 36.9L40.5 33.5ZM14.7 36.8L7.5 33.5L4.9 36.9L10.5 42.6L17.7 46.1L20.0 42.6ZM9.0 19.1L9.9 11.3L5.9 9.8L2.1 16.9L1.0 24.8L5.1 26.0Z" />
+    <path fill="none" stroke="var(--bar)" strokeWidth="1.8" d="M24.0 16.0L24.0 8.0M31.6 21.5L39.2 19.1M28.7 30.5L33.4 36.9M19.3 30.5L14.6 36.9M16.4 21.5L8.8 19.1M31.7 6.6L38.1 11.3M42.9 26.0L40.5 33.5M28.0 42.6L20.0 42.6M7.5 33.5L5.1 26.0M9.9 11.3L16.3 6.6" />
+    <circle cx="24" cy="24" r="22.8" fill="none" stroke="var(--bar)" strokeWidth="2" />
+  </svg>
+}
+
 // Vạch dừng trước góc đỏ để quả bóng không đè số trang ở slide cuối.
 const track = 1740
 const radius = 21
@@ -47,12 +57,7 @@ function Progress({ page }: { page: number }) {
     <i style={{ transform: `scaleX(${page / slides.length})` }} />
     <span style={{ transform: `translateX(${x - radius * 2}px)` }}>
       {/* Góc quay bằng quãng đường chia bán kính, nên bóng lăn mà không trượt. */}
-      <svg viewBox="0 0 48 48" style={{ transform: `rotate(${x / radius}rad)` }}>
-        <circle cx="24" cy="24" r="23" fill="var(--white)" />
-        <path fill="var(--bar)" d="M24.0 15.6L32.0 21.4L28.9 30.8L19.1 30.8L16.0 21.4ZM24.0 8.2L31.7 6.6L31.9 2.4L24.0 1.0L16.1 2.4L16.3 6.6ZM39.0 19.1L42.9 26.0L47.0 24.8L45.9 16.9L42.1 9.8L38.1 11.3ZM33.3 36.8L28.0 42.6L30.3 46.1L37.5 42.6L43.1 36.9L40.5 33.5ZM14.7 36.8L7.5 33.5L4.9 36.9L10.5 42.6L17.7 46.1L20.0 42.6ZM9.0 19.1L9.9 11.3L5.9 9.8L2.1 16.9L1.0 24.8L5.1 26.0Z" />
-        <path fill="none" stroke="var(--bar)" strokeWidth="1.8" d="M24.0 16.0L24.0 8.0M31.6 21.5L39.2 19.1M28.7 30.5L33.4 36.9M19.3 30.5L14.6 36.9M16.4 21.5L8.8 19.1M31.7 6.6L38.1 11.3M42.9 26.0L40.5 33.5M28.0 42.6L20.0 42.6M7.5 33.5L5.1 26.0M9.9 11.3L16.3 6.6" />
-        <circle cx="24" cy="24" r="22.8" fill="none" stroke="var(--bar)" strokeWidth="2" />
-      </svg>
+      <Ball style={{ transform: `rotate(${x / radius}rad)` }} />
     </span>
   </div>
 }
@@ -107,18 +112,29 @@ export function Notes({ deck: { cue, send } }: { deck: Deck }) {
   const current = useRef<HTMLButtonElement>(null)
   useLayoutEffect(() => { current.current?.scrollIntoView({ block: 'nearest' }) }, [cue])
   const steps = cues.filter(c => c.page === cue.page)
+  const [editing, setEditing] = useState(false)
+  const [edits, setEdits] = useState(readEdits)
+  const original = (c: Cue) => notes[c.page - 1][c.step - 1]
+  const change = (c: Cue, text?: string) => setEdits(writeEdit(c.hash, text === original(c) ? undefined : text))
   return <aside className="notes" aria-label="Ghi chú" style={{ width: notesWidth() }}>
     <header>
       <p>Slide {cue.page}, tổng <b>{total(steps)}</b> giây</p>
       <h2>{cue.slide.title}</h2>
       <p>Phụ trách: <strong>{cue.slide.speaker}</strong></p>
+      <button className="note-action" aria-pressed={editing} onClick={event => { event.currentTarget.blur(); setEditing(!editing) }}>
+        {editing ? 'Xong' : 'Chỉnh sửa'}</button>
     </header>
-    <div>{steps.map(c => <button key={c.step} ref={c === cue ? current : undefined}
+    {editing ? <div>{steps.map(c => <div key={c.hash} className="note-edit">
+      <label htmlFor={c.hash}>Bước {c.step}<b>{c.duration} giây</b></label>
+      <textarea id={c.hash} value={edits[c.hash] ?? original(c)} onChange={event => change(c, event.target.value)} />
+      {edits[c.hash] !== undefined && <button className="note-action" onClick={() => change(c)}>Về bản gốc</button>}
+    </div>)}</div>
+    : <div>{steps.map(c => <button key={c.step} ref={c === cue ? current : undefined}
       aria-current={c === cue ? 'step' : undefined}
       onMouseDown={event => event.preventDefault()} onClick={() => send(cues.indexOf(c))}>
       <span>Bước {c.step}<b>{c.duration} giây</b></span>
-      {notes[c.page - 1][c.step - 1]}
-    </button>)}</div>
+      {edits[c.hash] ?? original(c)}
+    </button>)}</div>}
   </aside>
 }
 

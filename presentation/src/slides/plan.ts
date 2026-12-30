@@ -1,7 +1,7 @@
 /*
 Tác giả: Phạm Đức Khoa
 Id: 24149170
-Lần truy cập cuối: 29/12/2026
+Lần truy cập cuối: 30/12/2026
 Nội dung: Thứ tự, người trình bày, bước và toàn bộ thời lượng tính bằng giây.
 */
 export type ClipId = 'C0' | `A${1|2|3|4|5}` | `B${1|2|3|4|5|6}`
@@ -36,7 +36,8 @@ export const slides: Slide[] = [
   ] },
   { title: 'Dữ liệu gấp 10, quét chậm hẳn, tra cứu vẫn nhanh',
     speaker: 'Huy', short: true, steps: steps(18, 18, 14) },
-  { title: 'Lựa chọn này hết đúng khi nào?', speaker: 'Cả nhóm', theme: 'blue', steps: steps(30) },
+  { title: 'Lựa chọn này hết đúng khi nào?', speaker: 'Cả nhóm', theme: 'blue', steps: steps(24) },
+  { title: 'Cảm ơn thầy và các bạn', speaker: 'Quân', theme: 'blue', steps: steps(6) },
 ]
 
 // Chỉ số công khai bắt đầu từ 1. Camera vào trước khi chạy clip đầu, cùng một lần bấm.
